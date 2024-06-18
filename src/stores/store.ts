@@ -6,7 +6,7 @@ import themeReducer from "./themeSlice";
 import authReducer from "./auth/authReducer";
 import reporterReducer from "./reporters/reporterReducer";
 import journalClassificationReducer from "./journalclassification/journalsClassificationReducer";
-import categoryReducer from "./categories/categoryReducer";
+import editorialBoardReducer from "./editorialBoard/editorialBoardReducer";
 import subcategoryreducer from "./subcategory/subcategoryreducer";
 import newscontentreducer from "./newscontent/newscontentreducer";
 import dashboardReducer from "./dashboard/dashboardReducer";
@@ -20,7 +20,7 @@ export const store = configureStore({
     auth: authReducer,
     reporter : reporterReducer,
     journalclassification : journalClassificationReducer,
-    category : categoryReducer,
+    editorialBoard : editorialBoardReducer,
     subcategory : subcategoryreducer,
     newscontent : newscontentreducer,
     dashboard : dashboardReducer

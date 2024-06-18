@@ -202,7 +202,7 @@ import {
                               </div>
                           )}
                         </div>
-                      </div>
+                       </div>
                         <div className="grid grid-cols-12 gap-6 mt-5">
                             <div className="col-span-12 intro-y lg:col-span-6"></div>
                             <div className="col-span-12 intro-y lg:col-span-6">

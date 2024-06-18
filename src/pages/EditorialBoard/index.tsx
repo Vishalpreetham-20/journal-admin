@@ -11,22 +11,23 @@ import  {Link}  from "react-router-dom";
 import { FiEdit } from "react-icons/fi";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
-import { categoryList } from "@/stores/categories/action";
+import { editorialboardList } from "@/stores/editorialBoard/action";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 
-interface CategoryInterface{
+interface EditorialBoardInterface{
   _id: string,
-  language_uuid: string,
-  category_name: string,
+  name: string,
   image: string,
+  about: string,
+  biography: string,
+  research_interest: string,
   is_active: boolean,
   createdAt: string,
   updatedAt: string,
   uuid: string,
-  image_url: string,
-  language: string
+  image_url: string
 }
 
 function Main() {
@@ -37,8 +38,8 @@ function Main() {
   const [search, setSearch] = useState<string>("");
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const categoryListData: CategoryInterface[] =  useSelector((state: RootState) =>(state.category?.categoryData!=undefined)?state.category?.categoryData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.category?.categoryData!=undefined)?state.category?.categoryData?.count:0)
+  const editorialBoardListData: EditorialBoardInterface[] =  useSelector((state: RootState) =>(state.editorialBoard?.editorialBoardData!=undefined)?state.editorialBoard?.editorialBoardData?.data:[]);
+  const totalItems = useSelector((state: RootState) =>(state.editorialBoard?.editorialBoardData!=undefined)?state.editorialBoard?.editorialBoardData?.count:0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   // Handle page change
@@ -66,7 +67,7 @@ function Main() {
   };
 
   useEffect(()=>{
-    dispatch(categoryList(currentPage,itemsPerPage,search))
+    dispatch(editorialboardList(currentPage,itemsPerPage,search))
   },[currentPage,itemsPerPage,search])
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -79,7 +80,7 @@ function Main() {
     if(deleteItemUUID !== ""){
       try {
         const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/categoryDelete/${deleteItemUUID}`, {
+        const response = await fetch(`${API_BASE_URL}/admin/editorialBoardDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`
@@ -92,20 +93,26 @@ function Main() {
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(categoryList(currentPage,itemsPerPage,search))
+        dispatch(editorialboardList(currentPage,itemsPerPage,search))
       } catch (error:any) {
         toastFailed(error.message);
       }
     }
   }
+  const truncateText = (text:any, maxLength:any) => {
+    if(text !== undefined){
+      if (text.length <= maxLength) return text;
+      return text.substr(0, maxLength) + '...';
+    }
+  };
   return (
     <>
   
       <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                     <h2 className="mr-auto text-base font-medium">
-                    Categories  
+                    Editorial Board  
                     </h2>
-                    <Link to="/category-add">
+                    <Link to="/editorialBoard-add">
                       <Button variant="primary">
                           <Lucide icon="Plus" />
                       </Button>
@@ -144,14 +151,23 @@ function Main() {
           <Table className="border-spacing-y-[10px] border-separate -mt-2">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th className="border-b-0 whitespace-nowrap">
-                  Language
+              <Table.Th className="border-b-0 whitespace-nowrap">
+                  Sr. No.
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  CATEGORY NAME
+                  Name
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
                   Image
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  About
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  Biography
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  Research Interest
                 </Table.Th>
                 <Table.Th className="text-center border-b-0 whitespace-nowrap">
                   STATUS
@@ -162,25 +178,54 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-            {map(categoryListData, (item, index) => (
+            {map(editorialBoardListData, (item, index) => (
                 <Table.Tr key={index} className="intro-x">
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                    {item.language}
+                    {(currentPage-1 *0)+index}
                   </Table.Td>
-                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                     {item.category_name}
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    {item.name}
                   </Table.Td>
+                  
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                    <div className="w-10 h-10 image-fit zoom-in">
-                        <Tippy
-                          as="img"
-                          alt="Midone Tailwind HTML Admin Template"
-                          className="rounded-full shadow-[0px_0px_0px_2px_#fff,_1px_1px_5px_rgba(0,0,0,0.32)] dark:shadow-[0px_0px_0px_2px_#3f4865,_1px_1px_5px_rgba(0,0,0,0.32)]"
-                          src={item.image_url}
-                          content={``}
-                          crossOrigin="anonymous"
-                        />
-                      </div>
+                      <img 
+                       src={item.image_url} 
+                       crossOrigin="anonymous"
+                       style={{ width: '100px', height: '50px', objectFit: 'cover' }}
+                       />
+                  </Table.Td>
+                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600"
+                  style={{
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '10rem', // Adjust as needed
+                  }}
+                  title={item.about}
+                  >
+                     <div dangerouslySetInnerHTML={{ __html: truncateText(item.about, 20) }} />
+                  </Table.Td>
+                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600"
+                  style={{
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '10rem', // Adjust as needed
+                  }}
+                  title={item.biography}
+                  >
+                     <div dangerouslySetInnerHTML={{ __html: truncateText(item.biography, 20) }} />
+                  </Table.Td>
+                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600"
+                  style={{
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '10rem', // Adjust as needed
+                  }}
+                  title={item.research_interest}
+                  >
+                     <div dangerouslySetInnerHTML={{ __html: truncateText(item.research_interest, 20) }} />
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div
@@ -207,7 +252,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                    <Link className="flex items-center mr-3" to="/category-edit" state={item}>
+                    <Link className="flex items-center mr-3" to="/editorialBoard-edit" state={item}>
                         {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" /> */}
                         <FiEdit color="text-primary"/>
                       </Link>
@@ -227,11 +272,11 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               ))}
-              {Array.isArray(categoryListData) && categoryListData.length === 0 && (
+              {Array.isArray(editorialBoardListData) && editorialBoardListData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
-                    colSpan={6}
+                    colSpan={8}
                   >
                     <div className="flex justify-center">
                       {'Data Not Found......'}
@@ -239,11 +284,11 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               )}
-              {!Array.isArray(categoryListData) && (
+              {!Array.isArray(editorialBoardListData) && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
-                    colSpan={6}
+                    colSpan={8}
                   >
                     <div className="flex justify-center">
                       {'Data Not Found......'}

@@ -13,58 +13,37 @@ import {
   import clsx from "clsx";
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
-  import React,{useEffect, useRef, useState} from "react";
   import { Link,useNavigate } from "react-router-dom";
   import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
   import "react-image-upload/dist/index.css";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import API_BASE_URL from "@/stores/constant";
-
+  import { CKEditor } from '@ckeditor/ckeditor5-react';
+  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { useState } from "react";
 
   interface FormData {
-    category_name: string;
-    language_uuid : string;
-    image: string
+    name: string;
+    image: string;
+    about : string;
+    biography : string;
+    research_interest : string;
   }
-  interface LanguageData{
-    title : string,
-    uuid : string
-  }
+  
   
   function Main() {
     const navigate = useNavigate();
-    const [languageData, setLanguageData] = useState<LanguageData[]>([]);
-
-    useEffect(()=>{
-      const getLanguageList = async () => {
-        try {
-          const accessToken = localStorage.getItem('accessToken');    
-          const response = await fetch(`${API_BASE_URL}/dropdown/languageList`, {
-            method: 'GET',
-            headers: {
-              'authorization': `Bearer ${accessToken}`
-            }
-          });
-    
-          if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(JSON.parse(errorMessage).message);
-          }
-          const data = await response.json();
-          setLanguageData(data?.data);
-        } catch (error:any) {
-          toastFailed(error.message);
-        }
-      };
-    
-      getLanguageList();
-    },[])
+    const [aboutData, setAboutData] = useState<string>('');
+    const [biographyData, setBiographyData] = useState<string>('');
+    const [researchInterestData, setResearchInterestData] = useState<string>('');
 
     const schema = yup
       .object({
-        category_name: yup.string().required("Category is required.").min(2),
-        language_uuid: yup.string().required("Language is required."),
-        image: yup.string().required('Image is required')
+        name: yup.string().required("Name is required.").min(2),
+        image: yup.string().required('Image is required'),
+        about: yup.string().required("About is required."),
+        biography: yup.string().required("Biography is required."),
+        research_interest: yup.string().required("Research Interest is required."),
       })
       .required();
   
@@ -84,7 +63,7 @@ import {
       if (result) {
         try {
           const accessToken = localStorage.getItem('accessToken');
-          const response = await fetch(`${API_BASE_URL}/categoryAdd`, {
+          const response = await fetch(`${API_BASE_URL}/admin/editorialBoardAdd`, {
             method: 'POST',
             body: JSON.stringify(payload),
             headers: {
@@ -98,7 +77,7 @@ import {
           }
           const data = await response.json();
           toastSuccess(data?.message);
-          navigate("/categories");
+          navigate("/EditorialBoard");
         } catch (error: any) {
           toastFailed(error.message);
         }
@@ -149,9 +128,9 @@ import {
                 <>
                   <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                     <h2 className="mr-auto text-base font-medium">
-                      Category Add
+                      Editorial Board Add
                     </h2>
-                    <Link to="/categories">
+                    <Link to="/EditorialBoard">
                       <Button variant="primary">
                           <Lucide icon="CornerUpLeft" />
                       </Button>
@@ -162,63 +141,30 @@ import {
                       {/* BEGIN: Validation Form */}
                       <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                        <div className="grid grid-cols-12 gap-6 mt-5">
-                            <div className="col-span-12 intro-y lg:col-span-6">
-                                <div className="input-form lg:col-span-6">
-                                    <FormLabel
-                                        htmlFor="validation-form-1"
-                                        className="flex flex-col w-full sm:flex-row"
-                                    >
-                                        Language<span className="text-danger">*</span>
-                                    
-                                    </FormLabel>
-                                    <FormSelect
-                                        {...register("language_uuid")}
-                                        formSelectSize="lg"
-                                        className={clsx({
-                                          "sm": "mt-2 mr-2",
-                                          "border-danger": errors.language_uuid,
-                                        })}
-                                        aria-label=".form-select-lg example"
-                                        id="validation-form-1"
-                                        onChange={(event)=>{setValue("language_uuid", event.target.value)}}
-                                      >
-                                        <option value="">Select Language</option>
-                                        {languageData.map((item) => (
-                                          <option key={item.uuid} value={item.uuid}>{item.title}</option>
-                                        ))}
-                                    </FormSelect>
-                                    
-                                    {errors.language_uuid && (
-                                        <div className="mt-2 text-danger">
-                                        {typeof errors.language_uuid.message === "string" &&
-                                            errors.language_uuid.message}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
+                            
                             <div className="col-span-12 intro-y lg:col-span-6">
                                 <div className="input-form">
                                     <FormLabel
                                         htmlFor="validation-form-2"
                                         className="flex flex-col w-full sm:flex-row"
                                     >
-                                        Category Name<span className="text-danger">*</span>
+                                        Name<span className="text-danger">*</span>
                                         
                                     </FormLabel>
                                     <FormInput
-                                        {...register("category_name")}
+                                        {...register("name")}
                                         id="validation-form-2"
                                         type="text"
-                                        name="category_name"
+                                        name="name"
                                         className={clsx({
-                                        "border-danger": errors.category_name,
+                                        "border-danger": errors.name,
                                         })}
-                                        placeholder="Enter Category Name"
+                                        placeholder="Enter Name"
                                     />
-                                    {errors.category_name && (
+                                    {errors.name && (
                                         <div className="mt-2 text-danger">
-                                        {typeof errors.category_name.message === "string" &&
-                                            errors.category_name.message}
+                                        {typeof errors.name.message === "string" &&
+                                            errors.name.message}
                                         </div>
                                     )}
                                 </div>
@@ -240,6 +186,84 @@ import {
                             </div>
                             
                         </div>
+                        {/* ABOUT */}
+                        <div className="col-span-12 mt-5">
+                          <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                              About<span className="text-danger">*</span>
+                          </FormLabel>
+                          <div className="editor-wrapper">
+                            <CKEditor
+                            
+                              editor={ClassicEditor}
+                              data={aboutData}
+                              onChange={(event: any, editor: any) => {
+                                const data = editor.getData();
+                                setAboutData(data);
+                                setValue("about", data)
+                              }}
+
+                            />
+                            {errors.about && (
+                                <div className="mt-2 text-danger">
+                                    {typeof errors.about.message === "string" &&
+                                        errors.about.message}
+                                </div>
+                            )}
+                          </div>
+                        </div>
+                        {/* About END */}
+                        {/* Biography */}
+                        <div className="col-span-12 mt-5">
+                          <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                              Biography<span className="text-danger">*</span>
+                          </FormLabel>
+                          <div className="editor-wrapper">
+                            <CKEditor
+                            
+                              editor={ClassicEditor}
+                              data={biographyData}
+                              onChange={(event: any, editor: any) => {
+                                const data = editor.getData();
+                                setBiographyData(data);
+                                setValue("biography", data)
+                              }}
+
+                            />
+                            {errors.biography && (
+                                <div className="mt-2 text-danger">
+                                    {typeof errors.biography.message === "string" &&
+                                        errors.biography.message}
+                                </div>
+                            )}
+                          </div>
+                        </div>
+                        {/* Biography End */}
+                        {/* Research  Interest */}
+                        <div className="col-span-12 mt-5">
+                          <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                              Research Interest<span className="text-danger">*</span>
+                          </FormLabel>
+                          <div className="editor-wrapper">
+                            <CKEditor
+                            
+                              editor={ClassicEditor}
+                              data={researchInterestData}
+                              onChange={(event: any, editor: any) => {
+                                const data = editor.getData();
+                                setResearchInterestData(data);
+                                setValue("research_interest", data)
+                              }}
+
+                            />
+                            {errors.research_interest && (
+                                <div className="mt-2 text-danger">
+                                    {typeof errors.research_interest.message === "string" &&
+                                        errors.research_interest.message}
+                                </div>
+                            )}
+                          </div>
+                        </div>
+                        {/* Research Interest */}
                         <div className="grid grid-cols-12 gap-6 mt-5">
                             <div className="col-span-12 intro-y lg:col-span-6"></div>
                             <div className="col-span-12 intro-y lg:col-span-6">

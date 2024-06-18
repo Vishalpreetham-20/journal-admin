@@ -6,9 +6,9 @@ import ReporterEdit from '../pages/ReporterEdit';
 import JournalClassification from "../pages/JournalClassification";
 import JournalClassificationAdd from "../pages/JournalClassificationAdd";
 import JournalClassificationEdit from "../pages/JournalClassificationEdit";
-import Categories from "../pages/Categories";
-import CategoryAdd from "../pages/CategoryAdd";
-import CategoryEdit from "../pages/CategoryEdit";
+import EditorialBoard from "../pages/EditorialBoard";
+import EditorialBoardAdd from "../pages/EditorialBoardAdd";
+import EditorialBoardEdit from "../pages/EditorialBoardEdit";
 import SubCategory from "../pages/SubCategory";
 import SubCategoryAdd from "../pages/SubCategoryAdd";
 import SubCategoryEdit from "../pages/SubCategoryEdit";
@@ -58,9 +58,9 @@ function Router() {
             <Route path="journalclassification" element={<JournalClassification />} />
             <Route path="journal-classification-add" element={<JournalClassificationAdd />} />
             <Route path="journal-classification-edit" element={<JournalClassificationEdit />} />
-            <Route path="categories" element={<Categories />} />
-            <Route path="category-add" element={<CategoryAdd />} />
-            <Route path="category-edit" element={<CategoryEdit />} />
+            <Route path="editorialBoard" element={<EditorialBoard />} />
+            <Route path="editorialBoard-add" element={<EditorialBoardAdd />} />
+            <Route path="editorialBoard-edit" element={<EditorialBoardEdit />} />
             <Route path="sub-categories" element={<SubCategory />} />
             <Route path="sub-category-add" element={<SubCategoryAdd />} />
             <Route path="sub-category-edit" element={<SubCategoryEdit />} />

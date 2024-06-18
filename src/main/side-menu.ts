@@ -32,11 +32,11 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
     title: "Journals Classification",
     pathname: "/journalclassification"
   },
-  // {
-  //   icon: "ShoppingBag",
-  //   title: "Categories",
-  //   pathname: "/categories"
-  // },
+  {
+    icon: "ShoppingBag",
+    title: "Editorial Board",
+    pathname: "/EditorialBoard"
+  },
   // {
   //   icon: "ShoppingBag",
   //   title: "Sub Categories",
