@@ -115,9 +115,9 @@ function Main() {
     <>
         <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                     <h2 className="mr-auto text-base font-medium">
-                    Reporters  
+                    Journals  
                     </h2>
-                    <Link to="/reporter-add">
+                    <Link to="/journal-add">
                       <Button variant="primary">
                           <Lucide icon="Plus" />
                       </Button>
@@ -158,16 +158,22 @@ function Main() {
             <Table.Thead>
               <Table.Tr>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  First Name
+                  Sr. No.
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  Last NAME
+                  Journal Name
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  Email
+                  Logo
                 </Table.Th>
                 <Table.Th className="text-center border-b-0 whitespace-nowrap">
-                  Mobile
+                  ISSN
+                </Table.Th>
+                <Table.Th className="text-center border-b-0 whitespace-nowrap">
+                  is opean Access(yes/no)
+                </Table.Th>
+                <Table.Th className="text-center border-b-0 whitespace-nowrap">
+                  Wahtsapp Number
                 </Table.Th>
                 <Table.Th className="text-center border-b-0 whitespace-nowrap">
                   Status
@@ -243,7 +249,7 @@ function Main() {
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
-                    colSpan={6}
+                    colSpan={8}
                   >
                     <div className="flex justify-center">
                       {'Data Not Found......'}
@@ -255,7 +261,7 @@ function Main() {
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
-                    colSpan={6}
+                    colSpan={8}
                   >
                     <div className="flex justify-center">
                       {'Data Not Found......'}

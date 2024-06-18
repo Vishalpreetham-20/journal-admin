@@ -1,8 +1,8 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import DashboardOverview1 from "../pages/DashboardOverview1";
-import Reporter from "../pages/Reporters";
-import ReporterAdd from "../pages/ReporterAdd";
-import ReporterEdit from '../pages/ReporterEdit';
+import Journal from "../pages/Journal";
+import JournalAdd from "../pages/JournalAdd";
+import JournalEdit from '../pages/JournalEdit';
 import JournalClassification from "../pages/JournalClassification";
 import JournalClassificationAdd from "../pages/JournalClassificationAdd";
 import JournalClassificationEdit from "../pages/JournalClassificationEdit";
@@ -52,9 +52,9 @@ function Router() {
         {isAdmin && (
           <>
             <Route index element={<DashboardOverview1 />} />
-            <Route path="reporters" element={<Reporter />} />
-            <Route path="reporter-add" element={<ReporterAdd />} />
-            <Route path="reporter-edit" element={<ReporterEdit />} />
+            <Route path="journals" element={<Journal />} />
+            <Route path="journal-add" element={<JournalAdd />} />
+            <Route path="journal-edit" element={<JournalEdit />} />
             <Route path="journalclassification" element={<JournalClassification />} />
             <Route path="journal-classification-add" element={<JournalClassificationAdd />} />
             <Route path="journal-classification-edit" element={<JournalClassificationEdit />} />
