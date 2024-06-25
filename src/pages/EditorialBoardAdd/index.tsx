@@ -141,7 +141,18 @@ import { useState } from "react";
                       {/* BEGIN: Validation Form */}
                       <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                        <div className="grid grid-cols-12 gap-6 mt-5">
-                            
+                            <div className="col-span-12 intro-y lg:col-span-6">
+                               <div className="input-form lg:col-span-6">
+                                  <h1 className="mb-2">Editorial Board Type<span className="text-danger">*</span></h1>
+                                  <FormSelect
+                                    className="w-full !box sm:mt-0"
+                                    >
+                                    <option>Select Type</option>
+                                    <option value="editorial">Editorial</option>
+                                    <option value="reviewer">Reviewer</option>
+                                  </FormSelect>
+                                </div>
+                            </div>
                             <div className="col-span-12 intro-y lg:col-span-6">
                                 <div className="input-form">
                                     <FormLabel
@@ -184,7 +195,6 @@ import { useState } from "react";
                                     )}
                                 </div>
                             </div>
-                            
                         </div>
                         {/* ABOUT */}
                         <div className="col-span-12 mt-5">

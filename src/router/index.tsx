@@ -9,8 +9,8 @@ import JournalClassificationEdit from "../pages/JournalClassificationEdit";
 import EditorialBoard from "../pages/EditorialBoard";
 import EditorialBoardAdd from "../pages/EditorialBoardAdd";
 import EditorialBoardEdit from "../pages/EditorialBoardEdit";
-import SubCategory from "../pages/SubCategory";
-import SubCategoryAdd from "../pages/SubCategoryAdd";
+import AllPages from "../pages/AllPages";
+import AllPageAdd from "../pages/AllPageAdd";
 import SubCategoryEdit from "../pages/SubCategoryEdit";
 import NewsContent from "../pages/NewsContent";
 import NewsContentAdd from "../pages/NewsContentAdd";
@@ -61,8 +61,8 @@ function Router() {
             <Route path="editorialBoard" element={<EditorialBoard />} />
             <Route path="editorialBoard-add" element={<EditorialBoardAdd />} />
             <Route path="editorialBoard-edit" element={<EditorialBoardEdit />} />
-            <Route path="sub-categories" element={<SubCategory />} />
-            <Route path="sub-category-add" element={<SubCategoryAdd />} />
+            <Route path="all-page" element={<AllPages />} />
+            <Route path="all-page-add" element={<AllPageAdd />} />
             <Route path="sub-category-edit" element={<SubCategoryEdit />} />
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />

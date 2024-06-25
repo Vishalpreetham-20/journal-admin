@@ -1,12 +1,9 @@
 import {map} from "lodash";
 import clsx from "clsx";
 import { useState, useRef, useEffect, ChangeEvent  } from "react";
-import fakerData from "@/utils/faker";
 import Button from "@/components/Base/Button";
-import Pagination from "@/components/Base/Pagination";
 import { FormInput, FormSelect } from "@/components/Base/Form";
 import Lucide from "@/components/Base/Lucide";
-import Tippy from "@/components/Base/Tippy";
 import { Dialog, Menu } from "@/components/Base/Headless";
 import Table from "@/components/Base/Table";
 import { Link } from "react-router-dom";
@@ -31,7 +28,14 @@ interface SubCategoryInterface{
   category_name: string
 }
 
+
 function Main() {
+  let allPagesData = [{
+    id : 1,
+    page_heading : "Editors Interviews",
+    page_url : "https://journal.com/editors-interviews.html",
+    is_active : true
+  }]
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -68,7 +72,7 @@ function Main() {
   };
 
   useEffect(()=>{
-    dispatch(subcategoryList(currentPage,itemsPerPage,search))
+    // dispatch(subcategoryList(currentPage,itemsPerPage,search))
   },[currentPage,itemsPerPage,search])
 
   const deleteItem = async()=>{
@@ -106,9 +110,9 @@ function Main() {
     <>
           <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
             <h2 className="mr-auto text-base font-medium">
-              Sub Categories  
+              All Pages  
             </h2>
-            <Link to="/sub-category-add">
+            <Link to="/all-page-add">
               <Button variant="primary">
                 <Lucide icon="Plus" />
               </Button>
@@ -147,15 +151,14 @@ function Main() {
             <Table.Thead>
               <Table.Tr>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  Language
+                  Sr No.
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  CATEGORY NAME
+                  Page Heading
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  Sub CATEGORY NAME
-                </Table.Th>
-              
+                  Page URL
+                </Table.Th>              
                 <Table.Th className="text-center border-b-0 whitespace-nowrap">
                   STATUS
                 </Table.Th>
@@ -165,16 +168,16 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-            {map(subcategoryListData, (item, index) => (
+            {map(allPagesData, (item, index) => (
                 <Table.Tr key={index} className="intro-x">
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                    {item.language}
+                    {index + 1}
                   </Table.Td>
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                     {item.category_name}
+                     {item.page_heading}
                   </Table.Td>
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                     {item.sub_category_name}
+                     {item.page_url}
                   </Table.Td>
                   
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
@@ -213,7 +216,7 @@ function Main() {
                           setDeleteItemUUID("")
                           event.preventDefault();
                           setDeleteConfirmationModal(true);
-                          setDeleteItemUUID(item.uuid);
+                          // setDeleteItemUUID(item.id);
                         }}
                       >
                         <Lucide icon="Trash2" className="w-4 h-4 mr-1" /> 
@@ -222,7 +225,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               ))}
-              {Array.isArray(subcategoryListData) && subcategoryListData.length === 0 && (
+              {Array.isArray(allPagesData) && allPagesData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
@@ -234,7 +237,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               )}
-              {!Array.isArray(subcategoryListData) && (
+              {!Array.isArray(allPagesData) && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 

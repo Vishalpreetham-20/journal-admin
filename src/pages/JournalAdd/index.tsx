@@ -18,7 +18,12 @@ import {
   import "react-image-upload/dist/index.css";
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  
+  import TomSelect from "@/components/Base/TomSelect";
+  import { useState } from "react";
+  import { CKEditor } from '@ckeditor/ckeditor5-react';
+  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+  import "@/styles/custom.css";
+
   interface FormData {
     first_name: string;
     last_name: string;
@@ -28,6 +33,10 @@ import {
   
   function Main() {
     const navigate = useNavigate();
+    const [categories, setCategories] = useState<string[]>([]);
+    const [manuscriptData, setManuScriptData] = useState<string>('');
+    const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
+    const [aboutJournalData, setAboutJournalData] = useState<string>('');
     const schema = yup
         .object({
             logo: yup.string().required('Logo is required'),
@@ -104,10 +113,19 @@ import {
           toastFailed(error.message);
         }
       }
-      function runAfterImageDelete(file: FileUploaderProps) {
+    function runAfterImageDelete(file: FileUploaderProps) {
         console.log({ onDele: file });
         setValue('logo','')
-      }
+    }
+
+    const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const value = event.target.value;
+        setCategories(prev =>
+            prev.includes(value)
+                ? prev.filter(category => category !== value)
+                : [...prev, value]
+        );
+    };
   
     return (
         <>
@@ -116,9 +134,9 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                            Reporter Add
+                            Journals Add
                         </h2>
-                        <Link to="/reporters">
+                        <Link to="/journals">
                             <Button variant="primary">
                                 <Lucide icon="CornerUpLeft" />
                             </Button>
@@ -254,7 +272,15 @@ import {
                                             )}
                                         </div>
                                     </div>
-
+                                    <div className="col-span-12 intro-y lg:col-span-6"></div>
+                                    <div className="col-span-12 intro-y lg:col-span-12">
+                                        <div style={{borderColor:"#2977ff"}} className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+                                            <h2 className="mr-auto text-base font-medium">
+                                                Journals Home
+                                            </h2>
+                                            
+                                        </div>
+                                    </div>
                                     {/* H-index */}
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                         <div className="input-form">
@@ -394,7 +420,396 @@ import {
                                             )}
                                         </div>
                                     </div>
+
+                                    {/* Editorial Board Select */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="last_name"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Select Editorial Board <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <TomSelect
+                                                id="post-form-3"
+                                                value={categories}
+                                                onChange={setCategories}
+                                                className="w-full"
+                                                multiple
+                                            >
+                                                <option value="1">Horror</option>
+                                                <option value="2">Sci-fi</option>
+                                                <option value="3">Action</option>
+                                                <option value="4">Drama</option>
+                                                <option value="5">Comedy</option>
+                                            </TomSelect>
+                                            {errors.last_name && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.last_name.message === "string" &&
+                                                        errors.last_name.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                                    
+                                </div>
+                                <div className="grid grid-cols-12 gap-6 mt-5">
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                            Submit Manuscript<span className="text-danger">*</span>
+                                        </FormLabel>
+                                        <div className="editor-wrapper">
+                                        <CKEditor
+                                        
+                                            editor={ClassicEditor}
+                                            data={manuscriptData}
+                                            onChange={(event: any, editor: any) => {
+                                            const data = editor.getData();
+                                            setManuScriptData(data);
+                                            // setValue("description", data)
+                                            }}
+
+                                        />
+                                        {/* {errors.description && (
+                                            <div className="mt-2 text-danger">
+                                                {typeof errors.description.message === "string" &&
+                                                    errors.description.message}
+                                            </div>
+                                        )} */}
+                                        </div>
+                                    </div>
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                            H-index Description<span className="text-danger">*</span>
+                                        </FormLabel>
+                                        <div className="editor-wrapper">
+                                        <CKEditor
+                                        
+                                            editor={ClassicEditor}
+                                            data={hindexDescriptionData}
+                                            onChange={(event: any, editor: any) => {
+                                            const data = editor.getData();
+                                            setHindexDescriptionData(data);
+                                            // setValue("description", data)
+                                            }}
+
+                                        />
+                                        {/* {errors.description && (
+                                            <div className="mt-2 text-danger">
+                                                {typeof errors.description.message === "string" &&
+                                                    errors.description.message}
+                                            </div>
+                                        )} */}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="col-span-12 mt-5">
+                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                        About Journal<span className="text-danger">*</span>
+                                    </FormLabel>
+                                    <div className="editor-wrapper">
+                                    <CKEditor
+                                    
+                                        editor={ClassicEditor}
+                                        data={aboutJournalData}
+                                        onChange={(event: any, editor: any) => {
+                                        const data = editor.getData();
+                                        setAboutJournalData(data);
+                                        // setValue("description", data)
+                                        }}
+
+                                    />
+                                    {errors.last_name && (
+                                        <div className="mt-2 text-danger">
+                                            {typeof errors.last_name.message === "string" &&
+                                                errors.last_name.message}
+                                        </div>
+                                    )}
+                                    </div>
+                                </div>
+                                {/* Journal Editotrial Panel */}
+                                <div className="col-span-12 intro-y lg:col-span-12">
+                                        <div style={{borderColor:"#2977ff"}} className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+                                            <h2 className="mr-auto text-base font-medium">
+                                              Journal Editotrial Panel
+                                            </h2>
+                                            
+                                        </div>
+                                </div>
+                                <div className="grid grid-cols-12 gap-6 mt-5">
+                                    <div className="col-span-6 intro-y lg:col-span-6">
+                                            <div className="input-form">
+                                                <FormLabel
+                                                    htmlFor="last_name"
+                                                    className="flex flex-col w-full sm:flex-row"
+                                                >
+                                                    Editor-in-Chief <span className="text-danger">*</span>
+                                                </FormLabel>
+                                                <div className="custom-checkbox-select">
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="1"
+                                                        checked={categories.includes("1")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Horror
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="2"
+                                                        checked={categories.includes("2")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Sci-fi
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="3"
+                                                        checked={categories.includes("3")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Action
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="4"
+                                                        checked={categories.includes("4")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Drama
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="5"
+                                                        checked={categories.includes("5")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Comedy
+                                                </label>
+                                                </div>
+                                                {errors.last_name && (
+                                                    <div className="mt-2 text-danger">
+                                                        {typeof errors.last_name.message === "string" &&
+                                                            errors.last_name.message}
+                                                    </div>
+                                                )}
+                                            </div>
+                                    </div>
+                                    <div className="col-span-6 intro-y lg:col-span-6">
+                                            <div className="input-form">
+                                                <FormLabel
+                                                    htmlFor="last_name"
+                                                    className="flex flex-col w-full sm:flex-row"
+                                                >
+                                                    Editorial Board <span className="text-danger">*</span>
+                                                </FormLabel>
+                                                <div className="custom-checkbox-select">
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="1"
+                                                        checked={categories.includes("1")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Horror
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="2"
+                                                        checked={categories.includes("2")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Sci-fi
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="3"
+                                                        checked={categories.includes("3")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Action
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="4"
+                                                        checked={categories.includes("4")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Drama
+                                                </label>
+                                                <label>
+                                                    <input
+                                                        type="checkbox"
+                                                        value="5"
+                                                        checked={categories.includes("5")}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                    Comedy
+                                                </label>
+                                            </div>
+                                                {errors.last_name && (
+                                                    <div className="mt-2 text-danger">
+                                                        {typeof errors.last_name.message === "string" &&
+                                                            errors.last_name.message}
+                                                    </div>
+                                                )}
+                                            </div>
+                                    </div>
+                                </div>
+                                {/* Journal Instructions for Authors  */}
+                                <div className="col-span-12 intro-y lg:col-span-12">
+                                        <div style={{borderColor:"#2977ff"}} className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+                                            <h2 className="mr-auto text-base font-medium">
+                                            Instructions for Authors 
+                                            </h2>
+                                            
+                                        </div>
+                                </div>
+                                <div className="col-span-12 mt-5">
+                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                    Instructions for Authors<span className="text-danger">*</span>
+                                    </FormLabel>
+                                    <div className="editor-wrapper">
+                                    <CKEditor
+                                    
+                                        editor={ClassicEditor}
+                                        data={aboutJournalData}
+                                        onChange={(event: any, editor: any) => {
+                                        const data = editor.getData();
+                                        setAboutJournalData(data);
+                                        // setValue("description", data)
+                                        }}
+
+                                    />
+                                    {errors.last_name && (
+                                        <div className="mt-2 text-danger">
+                                            {typeof errors.last_name.message === "string" &&
+                                                errors.last_name.message}
+                                        </div>
+                                    )}
+                                    </div>
+                                </div>
+                                <div className="col-span-12 mt-5">
+                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                    Publication ethics & malpractice statement<span className="text-danger">*</span>
+                                    </FormLabel>
+                                    <div className="editor-wrapper">
+                                    <CKEditor
+                                    
+                                        editor={ClassicEditor}
+                                        data={aboutJournalData}
+                                        onChange={(event: any, editor: any) => {
+                                        const data = editor.getData();
+                                        setAboutJournalData(data);
+                                        // setValue("description", data)
+                                        }}
+
+                                    />
+                                    {errors.last_name && (
+                                        <div className="mt-2 text-danger">
+                                            {typeof errors.last_name.message === "string" &&
+                                                errors.last_name.message}
+                                        </div>
+                                    )}
+                                    </div>
+                                </div>
+                                {/* Journal Submit Manuscript  */}
+                                <div className="col-span-12 intro-y lg:col-span-12">
+                                        <div style={{borderColor:"#2977ff"}} className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+                                            <h2 className="mr-auto text-base font-medium">
+                                            Submit Manuscript
+                                            </h2>
+                                            
+                                        </div>
+                                </div>
+                                <div className="col-span-12 mt-5">
+                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                    Submit Manuscript<span className="text-danger">*</span>
+                                    </FormLabel>
+                                    <div className="editor-wrapper">
+                                    <CKEditor
+                                    
+                                        editor={ClassicEditor}
+                                        data={aboutJournalData}
+                                        onChange={(event: any, editor: any) => {
+                                        const data = editor.getData();
+                                        setAboutJournalData(data);
+                                        // setValue("description", data)
+                                        }}
+
+                                    />
+                                    {errors.last_name && (
+                                        <div className="mt-2 text-danger">
+                                            {typeof errors.last_name.message === "string" &&
+                                                errors.last_name.message}
+                                        </div>
+                                    )}
+                                    </div>
+                                </div>
+                                 {/* Journal Submit Manuscript  */}
+                                 <div className="col-span-12 intro-y lg:col-span-12">
+                                        <div style={{borderColor:"#2977ff"}} className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+                                            <h2 className="mr-auto text-base font-medium">
+                                            Special Issues
+                                            </h2>
+                                            
+                                        </div>
+                                </div>
+                                <div className="col-span-12 mt-5">
+                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                    Special Issue Guidelines<span className="text-danger">*</span>
+                                    </FormLabel>
+                                    <div className="editor-wrapper">
+                                    <CKEditor
+                                    
+                                        editor={ClassicEditor}
+                                        data={aboutJournalData}
+                                        onChange={(event: any, editor: any) => {
+                                        const data = editor.getData();
+                                        setAboutJournalData(data);
+                                        // setValue("description", data)
+                                        }}
+
+                                    />
+                                    {errors.last_name && (
+                                        <div className="mt-2 text-danger">
+                                            {typeof errors.last_name.message === "string" &&
+                                                errors.last_name.message}
+                                        </div>
+                                    )}
+                                    </div>
+                                </div>
+                                <div className="col-span-12 mt-5">
+                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                    Upcoming Special Issue<span className="text-danger">*</span>
+                                    </FormLabel>
+                                    <div className="editor-wrapper">
+                                    <CKEditor
+                                    
+                                        editor={ClassicEditor}
+                                        data={aboutJournalData}
+                                        onChange={(event: any, editor: any) => {
+                                        const data = editor.getData();
+                                        setAboutJournalData(data);
+                                        // setValue("description", data)
+                                        }}
+
+                                    />
+                                    {errors.last_name && (
+                                        <div className="mt-2 text-danger">
+                                            {typeof errors.last_name.message === "string" &&
+                                                errors.last_name.message}
+                                        </div>
+                                    )}
+                                    </div>
                                 </div>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6"></div>

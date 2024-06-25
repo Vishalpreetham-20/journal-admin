@@ -19,7 +19,7 @@ console.log("USER ROLE" , userData?.user?.role)
 const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
   {
     icon: "Home",
-    title: "Dashboard",
+    title: "Welcome",
     pathname: "/"
   },
   // {
@@ -42,11 +42,11 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
     title: "Journals",
     pathname: "/journals"
   },
-  // {
-  //   icon: "HardDrive",
-  //   title: "News Content",
-  //   pathname: "/news-content"
-  // },
+  {
+    icon: "HardDrive",
+    title: "All Pages",
+    pathname: "/all-page"
+  },
 ]:[
   {
     icon: "Home",
