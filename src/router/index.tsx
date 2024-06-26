@@ -1,8 +1,14 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import DashboardOverview1 from "../pages/DashboardOverview1";
-import Journal from "../pages/Journal";
-import JournalAdd from "../pages/JournalAdd";
-import JournalEdit from '../pages/JournalEdit';
+import Journal from "../pages/journals/Journal";
+import JournalAdd from "../pages/journals/JournalAdd";
+import JournalEdit from '../pages/journals/JournalEdit';
+import JournalHomeAdd from '../pages/journals/JournalHome/JournalHomeAdd';
+import JournalEditorialPanelAdd from '../pages/journals/JournalEditorialPanel/JournalEditorialPanelAdd';
+import JournalInstructionAuthorAdd from '../pages/journals/JournalInstructionAuthor/JournalInstructionAuthorAdd';
+import JournalManuScriptAdd from '../pages/journals/JournalManuScript/JournalManuScriptAdd';
+import JournalSpecialIssueAdd from '../pages/journals/JournalSpecialIssue/JournalSpecialIssueAdd';
+import JournalContactAdd from '../pages/journals/JournalContact/JournalContactAdd';
 import JournalClassification from "../pages/JournalClassification";
 import JournalClassificationAdd from "../pages/JournalClassificationAdd";
 import JournalClassificationEdit from "../pages/JournalClassificationEdit";
@@ -55,6 +61,12 @@ function Router() {
             <Route path="journals" element={<Journal />} />
             <Route path="journal-add" element={<JournalAdd />} />
             <Route path="journal-edit" element={<JournalEdit />} />
+            <Route path="journal-home-add" element={<JournalHomeAdd />} />
+            <Route path="journal-editoral-panel-add" element={<JournalEditorialPanelAdd />} />
+            <Route path="journal-instruction-author" element={<JournalInstructionAuthorAdd />} />
+            <Route path="journal-manuscript-add" element={<JournalManuScriptAdd />} />
+            <Route path="journal-special-issue-add" element={<JournalSpecialIssueAdd />} />
+            <Route path="journal-contact-add" element={<JournalContactAdd />} />
             <Route path="journalclassification" element={<JournalClassification />} />
             <Route path="journal-classification-add" element={<JournalClassificationAdd />} />
             <Route path="journal-classification-edit" element={<JournalClassificationEdit />} />

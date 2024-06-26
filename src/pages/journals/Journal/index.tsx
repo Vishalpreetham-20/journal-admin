@@ -301,49 +301,49 @@ function Main() {
                      <hr className="mt-2 mb-2" />
                      <div className="flex items-center justify-between w-full">
                        <small>Home Page</small>
-                       <Link className="flex items-center" to="/reporter-edit" state={item}>
+                       <Link className="flex items-center" to="/journal-home-add" state={item}>
                          <FiEdit style={{ color: 'blue' }} />
                        </Link>
                      </div>
-                     <hr className="mt-2 mb-2" />
+                     {/* <hr className="mt-2 mb-2" />
                      <div className="flex items-center justify-between w-full">
                        <small>About Journal</small>
                        <Link className="flex items-center" to="/reporter-edit" state={item}>
                          <FiEdit style={{ color: 'blue' }} />
                        </Link>
-                     </div>
+                     </div> */}
                      <hr className="mt-2 mb-2" />
                      <div className="flex items-center justify-between w-full">
                        <small>Journal Editorial Panel</small>
-                       <Link className="flex items-center" to="/reporter-edit" state={item}>
+                       <Link className="flex items-center" to="/journal-editoral-panel-add" state={item}>
                          <FiEdit style={{ color: 'blue' }} />
                        </Link>
                      </div>
                      <hr className="mt-2 mb-2" />
                      <div className="flex items-center justify-between w-full">
                        <small>Instructions for Authors</small>
-                       <Link className="flex items-center" to="/reporter-edit" state={item}>
+                       <Link className="flex items-center" to="/journal-instruction-author" state={item}>
                          <FiEdit style={{ color: 'blue' }} />
                        </Link>
                      </div>
                      <hr className="mt-2 mb-2" />
                      <div className="flex items-center justify-between w-full">
                        <small>Submit Manuscript</small>
-                       <Link className="flex items-center" to="/reporter-edit" state={item}>
+                       <Link className="flex items-center" to="/journal-manuscript-add" state={item}>
                          <FiEdit style={{ color: 'blue' }} />
                        </Link>
                      </div>
                      <hr className="mt-2 mb-2" />
                      <div className="flex items-center justify-between w-full">
                        <small>Special Issues</small>
-                       <Link className="flex items-center" to="/reporter-edit" state={item}>
+                       <Link className="flex items-center" to="/journal-special-issue-add" state={item}>
                          <FiEdit style={{ color: 'blue' }} />
                        </Link>
                      </div>
                      <hr className="mt-2 mb-2" />
                      <div className="flex items-center justify-between w-full">
                        <small>Contact</small>
-                       <Link className="flex items-center" to="/reporter-edit" state={item}>
+                       <Link className="flex items-center" to="/journal-contact-add" state={item}>
                          <FiEdit style={{ color: 'blue' }} />
                        </Link>
                      </div>
