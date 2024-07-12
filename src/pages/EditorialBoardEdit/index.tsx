@@ -24,6 +24,7 @@ import {
 
 
   interface FormData {
+    board_type : string,
     name: string;
     image: string;
     about : string;
@@ -33,6 +34,7 @@ import {
  
 
   interface FormEditData {
+    board_type : string,
     name: string;
     about : string;
     biography : string;
@@ -63,6 +65,7 @@ import {
 
     const schema = yup
       .object({
+        board_type : yup.string().required('Board Type is required'),
         name: yup.string().required("Name is required.").min(2),
         image: yup.string().required('Image is required'),
         about: yup.string().required("About is required."),
@@ -82,6 +85,7 @@ import {
       mode: "onChange",
       resolver: yupResolver(schema),
       defaultValues: {
+        board_type : editorialBoardEditData.board_type,
         name: editorialBoardEditData.name,
         about: editorialBoardEditData.about,
         biography: editorialBoardEditData.biography,
@@ -179,6 +183,8 @@ import {
                                   <h1 className="mb-2">Editorial Board Type<span className="text-danger">*</span></h1>
                                   <FormSelect
                                     className="w-full !box sm:mt-0"
+                                    defaultValue={editorialBoardEditData.board_type } 
+                                    onChange={(event)=>{setValue("board_type", event.target.value)}}
                                     >
                                     <option>Select Type</option>
                                     <option value="editorial">Editorial</option>

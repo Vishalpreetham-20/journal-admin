@@ -10,32 +10,28 @@ import { Link } from "react-router-dom";
 import { FiEdit } from "react-icons/fi";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
-import { subcategoryList } from "@/stores/subcategory/action";
+import { allpageList } from "@/stores/allpage/action";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
+import moment from "moment";
 
-interface SubCategoryInterface{
+interface AllPageInterface{
   _id: string,
-  language_uuid: string,
-  category_uuid: string,
-  sub_category_name: string,
-  is_active: boolean,
+  page_heading: string,
+  page_heading_slug: string,
+  meta_title: string,
+  meta_description: string,
+  meta_keyword: string,
+  page_content: string,
+  is_active: Boolean,
   createdAt: string,
-  updatedAt: string,
-  uuid: string,
-  language: string,
-  category_name: string
+  updatedAt : string,
+  uuid: string
 }
 
 
 function Main() {
-  let allPagesData = [{
-    id : 1,
-    page_heading : "Editors Interviews",
-    page_url : "https://journal.com/editors-interviews.html",
-    is_active : true
-  }]
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -43,8 +39,8 @@ function Main() {
   const [search, setSearch] = useState<string>("");
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const subcategoryListData: SubCategoryInterface[] =  useSelector((state: RootState) =>(state.subcategory?.subcategoryData!=undefined)?state.subcategory?.subcategoryData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.subcategory?.subcategoryData!=undefined)?state.subcategory?.subcategoryData?.count:0)
+  const allpageListData: AllPageInterface[] =  useSelector((state: RootState) =>(state.allpage?.allpageData!=undefined)?state.allpage?.allpageData?.data:[]);
+  const totalItems = useSelector((state: RootState) =>(state.allpage?.allpageData!=undefined)?state.allpage?.allpageData?.count:0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   // Handle page change
@@ -72,14 +68,14 @@ function Main() {
   };
 
   useEffect(()=>{
-    // dispatch(subcategoryList(currentPage,itemsPerPage,search))
+    dispatch(allpageList(currentPage,itemsPerPage,search))
   },[currentPage,itemsPerPage,search])
 
   const deleteItem = async()=>{
     if(deleteItemUUID !== ""){
       try {
         const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/subcategoryDelete/${deleteItemUUID}`, {
+        const response = await fetch(`${API_BASE_URL}/admin/allPageDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`
@@ -92,7 +88,7 @@ function Main() {
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(subcategoryList(currentPage,itemsPerPage,search))
+        dispatch(allpageList(currentPage,itemsPerPage,search))
       } catch (error:any) {
         toastFailed(error.message);
       }
@@ -157,7 +153,7 @@ function Main() {
                   Page Heading
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  Page URL
+                  Last Update
                 </Table.Th>              
                 <Table.Th className="text-center border-b-0 whitespace-nowrap">
                   STATUS
@@ -168,7 +164,7 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-            {map(allPagesData, (item, index) => (
+            {map(allpageListData, (item, index) => (
                 <Table.Tr key={index} className="intro-x">
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     {index + 1}
@@ -177,7 +173,7 @@ function Main() {
                      {item.page_heading}
                   </Table.Td>
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                     {item.page_url}
+                     {moment(item.updatedAt).format('DD-MMMM-YYYY hh:mm:ss A')}
                   </Table.Td>
                   
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
@@ -205,8 +201,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/sub-category-edit" state={item}>
-                        {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" /> */}
+                      <Link className="flex items-center mr-3" to="/all-page-edit" state={item}>
                         <FiEdit color="text-primary"/>
                       </Link>
                       <a
@@ -216,7 +211,7 @@ function Main() {
                           setDeleteItemUUID("")
                           event.preventDefault();
                           setDeleteConfirmationModal(true);
-                          // setDeleteItemUUID(item.id);
+                          setDeleteItemUUID(item.uuid);
                         }}
                       >
                         <Lucide icon="Trash2" className="w-4 h-4 mr-1" /> 
@@ -225,7 +220,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               ))}
-              {Array.isArray(allPagesData) && allPagesData.length === 0 && (
+              {Array.isArray(allpageListData) && allpageListData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
@@ -237,7 +232,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               )}
-              {!Array.isArray(allPagesData) && (
+              {!Array.isArray(allpageListData) && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 

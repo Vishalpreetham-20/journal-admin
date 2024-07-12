@@ -12,40 +12,39 @@ import Table from "@/components/Base/Table";
 import { Link } from "react-router-dom";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
-import { reporterList } from "@/stores/reporters/actions";
+import { journalList } from "@/stores/journals/actions";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
 
+interface JournalClassificationDataInterface{
+  _id : string,
+  name : string,
+  uuid : string
+ }
 
-interface UserInterface{
+interface JournalInterface{
+  _id: string,
+  journal_classification_uuid : string,
+  journal_name : string,
+  journal_slug : string,
+  logo : string,
+  image_url :string;
+  issn : string,
+  whatsapp_number : string,
+  is_open_access : string,
+  is_active : string,
   createdAt : string,
-  email : string,
-  is_active : Boolean,
-  mobile : string,
-  name : String,
-  first_name : string,
-  last_name : string,
-  role : string,
+  updatedAt : string,
   uuid : string,
-  _id : string
+  journal_classifications_name : string
 }
 
 
 function Main() {
 
-  const journalData = [
-    {
-      id : 1,
-      name : 'Journal of Chromatography & Separation Techniques',
-      logo : 'https://www.longdom.org/admin/headers/journal-of-chromatography--separation-techniques-logo.JPG',
-      iisn : 'ISSN: 2157-7064',
-      is_open : 'yes',
-      whatsapp_number : ' +44 1300 500008',
-      is_active : true
-    }
-  ]
+
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   const [itemsPerPage,setItemsPerPage] = useState<number>(10);
@@ -54,15 +53,38 @@ function Main() {
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const reporterListData: UserInterface[] =  useSelector((state: RootState) =>(state.reporter?.reporterData!=undefined)?state.reporter?.reporterData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.reporter?.reporterData!=undefined)?state.reporter?.reporterData?.count:0)
+  const journalListData: JournalInterface[] =  useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.data:[]);
+  const totalItems = useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.count:0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const [isExpandedRow, setIsExpandedRow] = useState(false);
-
+  const [journalClassificationData, setJournalClassificationData] = useState<JournalClassificationDataInterface[]>([]);
+  const [classificationUUID, setClassificationUUID] = useState("");
+  useEffect(()=>{
+    const journalList = async()=>{
+      try {
+        const accessToken = localStorage.getItem('accessToken');    
+        const response = await fetch(`${API_BASE_URL}/admin/journaldropdownList`, {
+          method: 'GET',
+          headers: {
+            'authorization': `Bearer ${accessToken}`
+          }
+        });
+  
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(JSON.parse(errorMessage).message);
+        }
+        const data = await response.json();
+        setJournalClassificationData(data?.data);
+      } catch (error:any) {
+        toastFailed(error.message);
+      }
+    }
+    journalList();
+  },[])
   // Handle page change
   const handlePageChange = (page:number) => {
-    alert(page)
     setCurrentPage(page);
   };
 
@@ -92,8 +114,8 @@ function Main() {
   };
 
   useEffect(()=>{
-    // dispatch(reporterList(currentPage,itemsPerPage,search))
-  },[currentPage,itemsPerPage,search])
+    dispatch(journalList(currentPage,itemsPerPage,search,classificationUUID))
+  },[currentPage,itemsPerPage,search,classificationUUID])
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(parseInt(event.target.value, 10));
@@ -119,7 +141,7 @@ function Main() {
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(reporterList(currentPage,itemsPerPage,search))
+        dispatch(journalList(currentPage,itemsPerPage,search))
       } catch (error:any) {
         toastFailed(error.message);
       }
@@ -152,7 +174,21 @@ function Main() {
               <option value={35}>35</option>
               <option value={50}>50</option>
             </FormSelect>
-      
+               <FormSelect
+                  formSelectSize="sm"
+                      className="w-200 mt-3 !box sm:mt-0"
+                      aria-label=".form-select-lg example"
+                      id="validation-form-1"
+                      onChange={(event)=>{
+                        setClassificationUUID(event.target.value);
+                      }}
+              >
+             <option value="">Select Journal Classification</option>
+             <option value="">All</option>
+                 {journalClassificationData.map((item) => (
+            <option key={item.uuid} value={item.uuid}>{item.name}</option>
+           ))}
+          </FormSelect>
           <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
             <div className="relative w-56 text-slate-500">
               <FormInput
@@ -171,12 +207,15 @@ function Main() {
         </div>
       
         {/* BEGIN: Data List */}
-        <div className="col-span-12 overflow-auto intro-y lg:overflow-visible">
+        <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{width:'100%',overflowX : 'auto'}}>
           <Table className="border-spacing-y-[10px] border-separate -mt-2">
             <Table.Thead>
               <Table.Tr>
                 <Table.Th className="border-b-0 whitespace-nowrap">
                   Sr. No.
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  Journal Classification Name
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
                   Journal Name
@@ -202,7 +241,7 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {map(journalData, (item, index) => (
+              {map(journalListData, (item, index) => (
                
                   <Table.Tr key={index} className="intro-x">
                     <Table.Td  className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
@@ -212,14 +251,24 @@ function Main() {
                     </Table.Td>
                     <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                       <div className="flex">
-                          <small>{item.name}</small>
+                          <small>{item.journal_classifications_name}</small>
+                      </div>
+                    </Table.Td>
+                    <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                      <div className="flex">
+                          <small>{item.journal_name}</small>
                       </div>
                     </Table.Td>
                     <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <img src={item.logo}/>
+                      <img 
+                        src={item.image_url}
+                        alt="logo"
+                        crossOrigin="anonymous"
+                        style={{ width: '100px', height: '100px', objectFit: 'contain' }}
+                      />
                     </Table.Td>
                     <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <small>{item.iisn}</small>
+                      <small>{item.issn}</small>
                     </Table.Td>
                     <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                       <div
@@ -233,10 +282,10 @@ function Main() {
                           height :"10px",
                           borderRadius : "50%",
                           marginRight : "10px",
-                          backgroundColor : (item.is_open)?"green":"red"
+                          backgroundColor : (item.is_open_access)?"green":"red"
                         }}
                         />
-                        <small>{item.is_open ? "YES" : "NO"}</small>
+                        <small>{item.is_open_access ? "YES" : "NO"}</small>
                       </div>
                     </Table.Td>
                     <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
@@ -268,7 +317,7 @@ function Main() {
                       ])}
                     >
                       <div className="flex items-center justify-center">
-                        <Link className="flex items-center mr-3" to="/reporter-edit" state={item}>
+                        <Link className="flex items-center mr-3" to="/journal-edit" state={item}>
                           {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
                           <FiEdit color="text-primary"/>
                         </Link>
@@ -356,7 +405,7 @@ function Main() {
                   </Table.Tr>
              
               ))}
-              {Array.isArray(journalData) && journalData.length === 0 && (
+              {Array.isArray(journalListData) && journalListData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
@@ -368,7 +417,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               )}
-              {!Array.isArray(journalData) && (
+              {!Array.isArray(journalListData) && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 

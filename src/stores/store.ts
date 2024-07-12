@@ -4,10 +4,10 @@ import colorSchemeReducer from "./colorSchemeSlice";
 import menuReducer from "./menuSlice";
 import themeReducer from "./themeSlice";
 import authReducer from "./auth/authReducer";
-import reporterReducer from "./reporters/reporterReducer";
+import journalReducer from "./journals/journalReducer";
 import journalClassificationReducer from "./journalclassification/journalsClassificationReducer";
 import editorialBoardReducer from "./editorialBoard/editorialBoardReducer";
-import subcategoryreducer from "./subcategory/subcategoryreducer";
+import allpagereducer from "./allpage/allpagereducer";
 import newscontentreducer from "./newscontent/newscontentreducer";
 import dashboardReducer from "./dashboard/dashboardReducer";
 
@@ -18,10 +18,10 @@ export const store = configureStore({
     menu: menuReducer,
     theme: themeReducer,
     auth: authReducer,
-    reporter : reporterReducer,
+    journals : journalReducer,
     journalclassification : journalClassificationReducer,
     editorialBoard : editorialBoardReducer,
-    subcategory : subcategoryreducer,
+    allpage : allpagereducer,
     newscontent : newscontentreducer,
     dashboard : dashboardReducer
   },

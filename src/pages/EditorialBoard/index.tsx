@@ -18,6 +18,7 @@ import { toastFailed, toastSuccess } from "@/stores/services/toats";
 
 interface EditorialBoardInterface{
   _id: string,
+  board_type : string,
   name: string,
   image: string,
   about: string,
@@ -147,12 +148,15 @@ function Main() {
           </div>
         </div>
         {/* BEGIN: Data List */}
-        <div className="col-span-12 overflow-auto intro-y lg:overflow-visible">
-          <Table className="border-spacing-y-[10px] border-separate -mt-2">
+        <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{width:'100%',overflowX : 'auto'}}>
+          <Table className="border-spacing-y-[10px] border-separate -mt-2" style={{width:'100%',overflowX : 'auto'}}>
             <Table.Thead>
               <Table.Tr>
               <Table.Th className="border-b-0 whitespace-nowrap">
                   Sr. No.
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  Board Type
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
                   Name
@@ -184,9 +188,11 @@ function Main() {
                     {(currentPage-1 *0)+index}
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                  {`${item.board_type.charAt(0).toUpperCase()}${item.board_type.slice(1)}`}
+                  </Table.Td>
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     {item.name}
                   </Table.Td>
-                  
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                       <img 
                        src={item.image_url} 

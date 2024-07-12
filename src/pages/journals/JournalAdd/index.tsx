@@ -19,32 +19,65 @@ import {
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import TomSelect from "@/components/Base/TomSelect";
-  import { useState } from "react";
+  import { useState, useEffect } from "react";
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
-
+ 
+   interface JournalClassificationDataInterface{
+    _id : string,
+    name : string,
+    uuid : string
+   }
   interface FormData {
-    first_name: string;
-    last_name: string;
-    email: string;
-    mobile: string;
+    journal_classification_uuid: string;
+    journal_name: string;
+    issn: string;
+    whatsapp_number: string;
+    logo: string;
+    is_open_access : any;
   }
   
   function Main() {
     const navigate = useNavigate();
-    const [categories, setCategories] = useState<string[]>([]);
-    const [manuscriptData, setManuScriptData] = useState<string>('');
-    const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
-    const [aboutJournalData, setAboutJournalData] = useState<string>('');
+    const [journalClassificationData, setJournalClassificationData] = useState<JournalClassificationDataInterface[]>([]);
+    
+
+
+    useEffect(()=>{
+        const journalList = async()=>{
+          try {
+            const accessToken = localStorage.getItem('accessToken');    
+            const response = await fetch(`${API_BASE_URL}/admin/journaldropdownList`, {
+              method: 'GET',
+              headers: {
+                'authorization': `Bearer ${accessToken}`
+              }
+            });
+      
+            if (!response.ok) {
+              const errorMessage = await response.text();
+              throw new Error(JSON.parse(errorMessage).message);
+            }
+            const data = await response.json();
+            setJournalClassificationData(data?.data);
+          } catch (error:any) {
+            toastFailed(error.message);
+          }
+        }
+        journalList();
+      },[])
+
+
+
     const schema = yup
         .object({
+            journal_classification_uuid: yup.string().required('Journal Classification is required'),
+            journal_name: yup.string().required('Journal name is required'),
+            issn: yup.string().required('ISSN is required'),
+            whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
             logo: yup.string().required('Logo is required'),
-            is_open_access : yup.boolean().required('IS open Access is required'),
-            first_name: yup.string().required('First name is required').min(2, 'First name must be at least 2 characters.'),
-            last_name: yup.string().required('Last name is required').max(10, 'Last name cannot be more than 10 characters.'),
-            email: yup.string().required('Email is required').email('Invalid email address'),
-            mobile: yup.string().required('Mobile number is required').matches(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits')
+            is_open_access : yup.string().required('IS open Access is required'),
         })
         .required();
   
@@ -64,7 +97,7 @@ import {
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/reporterAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/journalAdd`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -78,7 +111,7 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/reporters")
+              navigate("/journals")
             } catch (error:any) {
               toastFailed(error.message)
             }
@@ -118,14 +151,7 @@ import {
         setValue('logo','')
     }
 
-    const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const value = event.target.value;
-        setCategories(prev =>
-            prev.includes(value)
-                ? prev.filter(category => category !== value)
-                : [...prev, value]
-        );
-    };
+   
   
     return (
         <>
@@ -147,6 +173,44 @@ import {
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
+                                    {/** Journal classification */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form lg:col-span-6">
+                                            <FormLabel
+                                                htmlFor="validation-form-1"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Journal Classification<span className="text-danger">*</span>
+                                            
+                                            </FormLabel>
+                                            <FormSelect
+                                                {...register("journal_classification_uuid")}
+                                                formSelectSize="sm"
+                                                className={clsx({
+                                                    "sm": "mt-2 mr-2",
+                                                    "border-danger": errors.journal_classification_uuid,
+                                                    })}
+                                                aria-label=".form-select-lg example"
+                                                id="validation-form-1"
+                                                onChange={(event)=>{
+                                                setValue("journal_classification_uuid", event.target.value);
+                                                
+                                                }}
+                                            >
+                                                <option>Select Journal Classification</option>
+                                                {journalClassificationData.map((item) => (
+                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                ))}
+                                            </FormSelect>
+                                            
+                                            {errors.journal_classification_uuid && (
+                                                <div className="mt-2 text-danger">
+                                                {typeof errors.journal_classification_uuid.message === "string" &&
+                                                    errors.journal_classification_uuid.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                                     {/* Journal Name */}
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                         <div className="input-form">
@@ -157,19 +221,19 @@ import {
                                                 Journal Name<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormInput
-                                                {...register("first_name")}
+                                                {...register("journal_name")}
                                                 id="first_name"
                                                 type="text"
-                                                name="first_name"
+                                                name="journal_name"
                                                 className={clsx({
-                                                    "border-danger": errors.first_name,
+                                                    "border-danger": errors.journal_name,
                                                 })}
                                                 placeholder="Enter First Name"
                                             />
-                                            {errors.first_name && (
+                                            {errors.journal_name && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.first_name.message === "string" &&
-                                                        errors.first_name.message}
+                                                    {typeof errors.journal_name.message === "string" &&
+                                                        errors.journal_name.message}
                                                 </div>
                                             )}
                                         </div>
@@ -200,19 +264,19 @@ import {
                                                 ISSN <span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormInput
-                                                {...register("last_name")}
+                                                {...register("issn")}
                                                 id="last_name"
                                                 type="text"
-                                                name="last_name"
+                                                name="issn"
                                                 className={clsx({
-                                                    "border-danger": errors.last_name,
+                                                    "border-danger": errors.issn,
                                                 })}
                                                 placeholder="Enter ISSN Number"
                                             />
-                                            {errors.last_name && (
+                                            {errors.issn && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.last_name.message === "string" &&
-                                                        errors.last_name.message}
+                                                    {typeof errors.issn.message === "string" &&
+                                                        errors.issn.message}
                                                 </div>
                                             )}
                                         </div>
@@ -227,19 +291,19 @@ import {
                                                 Wahtsapp Number<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormInput
-                                                {...register("mobile")}
+                                                {...register("whatsapp_number")}
                                                 id="mobile"
                                                 type="text"
-                                                name="mobile"
+                                                name="whatsapp_number"
                                                 className={clsx({
-                                                    "border-danger": errors.mobile,
+                                                    "border-danger": errors.whatsapp_number,
                                                 })}
                                                 placeholder="+91- XXXXXXXXXX"
                                             />
-                                            {errors.mobile && (
+                                            {errors.whatsapp_number && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.mobile.message === "string" &&
-                                                        errors.mobile.message}
+                                                    {typeof errors.whatsapp_number.message === "string" &&
+                                                        errors.whatsapp_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -258,7 +322,7 @@ import {
                                             {...register("is_open_access")}
                                             className="w-full mt-3 !box sm:mt-0"
                                             // defaultValue={journalClassificationEditData.is_active ? "true" : "false"} 
-                                            // onChange={(event)=>{setValue("is_active", event.target.value)}}
+                                            onChange={(event)=>{setValue("is_open_access", event.target.value)}}
                                             >
                                             <option>select</option>
                                             <option value="true">yes</option>

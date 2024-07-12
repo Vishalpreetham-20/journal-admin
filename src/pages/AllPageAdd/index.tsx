@@ -22,9 +22,12 @@ import {
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 
   interface FormData {
-    sub_category_name: string;
-    language_uuid : string;
-    category_uuid: string
+    page_heading : string,
+    page_heading_slug : string,
+    meta_title : string,
+    meta_description : string,
+    meta_keyword : string,
+    page_content : string
   }
 
   
@@ -32,14 +35,16 @@ import {
   function Main() {
     const navigate = useNavigate();
     const [pageContent, setPageContent] = useState<string>('');
-
+    const [pageHeadingSlug, setpageHeadingSlug] = useState("");
    
     const schema = yup
       .object({
-        language_uuid : yup.string().required("Language is required."),
-        page_content : yup.string().required("Page Content required."),
-        category_uuid : yup.string().required("Page Content required."),
-        sub_category_name : yup.string().required("Sub category name is required.").min(6)
+        page_heading : yup.string().required("Page heading is required."),
+        page_heading_slug : yup.string().required("Page heading slug required."),
+        meta_title : yup.string().required("Meta title required."),
+        meta_description : yup.string().required("Meta Description is required.").min(6),
+        meta_keyword : yup.string(). required("Meta Keyword is required."),
+        page_content : yup.string().required("Page content is required.")
       })
       .required();
   
@@ -60,7 +65,7 @@ import {
       if (result) {
         try {
           const accessToken = localStorage.getItem('accessToken');
-          const response = await fetch(`${API_BASE_URL}/subcategoryAdd`, {
+          const response = await fetch(`${API_BASE_URL}/admin/allPageAdd`, {
             method: 'POST',
             body: JSON.stringify(payload),
             headers: {
@@ -74,7 +79,7 @@ import {
           }
           const data = await response.json();
           toastSuccess(data?.message);
-          navigate("/sub-categories");
+          navigate("/all-page");
         } catch (error: any) {
           toastFailed(error.message);
         }
@@ -114,19 +119,28 @@ import {
                                         
                                     </FormLabel>
                                     <FormInput
-                                        {...register("sub_category_name")}
+                                        {...register("page_heading")}
                                         id="validation-form-2"
                                         type="text"
-                                        name="sub_category_name"
+                                        onChange={(event)=>{
+                                          let value = event.target.value.toLowerCase()  
+                                          .trim()  
+                                          .replace(/[^a-z0-9\s-]/g, '')  
+                                          .replace(/\s+/g, '-')  
+                                          .replace(/-+/g, '-')
+                                          setpageHeadingSlug(value);
+                                          setValue("page_heading_slug",value)
+                                        }}
+                                        name="page_heading"
                                         className={clsx({
-                                        "border-danger": errors.sub_category_name,
+                                        "border-danger": errors.page_heading,
                                         })}
                                         placeholder="Enter Page Heading Name"
                                     />
-                                    {errors.sub_category_name && (
+                                    {errors.page_heading && (
                                         <div className="mt-2 text-danger">
-                                        {typeof errors.sub_category_name.message === "string" &&
-                                            errors.sub_category_name.message}
+                                        {typeof errors.page_heading.message === "string" &&
+                                            errors.page_heading.message}
                                         </div>
                                     )}
                                 </div>
@@ -141,21 +155,21 @@ import {
                                         &nbsp;<small>(Auto generate)</small>
                                     </FormLabel>
                                     <FormInput
-                                        {...register("sub_category_name")}
+                                        {...register("page_heading_slug")}
                                         id="validation-form-2"
                                         type="text"
-                                        value="page-heading-name-slug"
-                                        name="sub_category_name"
+                                        value={pageHeadingSlug}
+                                        name="page_heading_slug"
                                         className={clsx({
-                                        "border-danger": errors.sub_category_name,
+                                        "border-danger": errors.page_heading_slug,
                                         })}
                                         placeholder="Enter Page Heading Slug"
                                         readOnly
                                     />
-                                    {errors.sub_category_name && (
+                                    {errors.page_heading_slug && (
                                         <div className="mt-2 text-danger">
-                                        {typeof errors.sub_category_name.message === "string" &&
-                                            errors.sub_category_name.message}
+                                        {typeof errors.page_heading_slug.message === "string" &&
+                                            errors.page_heading_slug.message}
                                         </div>
                                     )}
                                 </div>
@@ -170,19 +184,19 @@ import {
                                         
                                     </FormLabel>
                                     <FormInput
-                                        {...register("sub_category_name")}
+                                        {...register("meta_title")}
                                         id="validation-form-2"
                                         type="text"
-                                        name="sub_category_name"
+                                        name="meta_title"
                                         className={clsx({
-                                        "border-danger": errors.sub_category_name,
+                                        "border-danger": errors.meta_title,
                                         })}
                                         placeholder="Meta title"
                                     />
-                                    {errors.sub_category_name && (
+                                    {errors.meta_title && (
                                         <div className="mt-2 text-danger">
-                                        {typeof errors.sub_category_name.message === "string" &&
-                                            errors.sub_category_name.message}
+                                        {typeof errors.meta_title.message === "string" &&
+                                            errors.meta_title.message}
                                         </div>
                                     )}
                                 </div>
@@ -197,19 +211,19 @@ import {
                                         
                                     </FormLabel>
                                     <FormInput
-                                        {...register("sub_category_name")}
+                                        {...register("meta_description")}
                                         id="validation-form-2"
                                         type="text"
-                                        name="sub_category_name"
+                                        name="meta_description"
                                         className={clsx({
-                                        "border-danger": errors.sub_category_name,
+                                        "border-danger": errors.meta_description,
                                         })}
                                         placeholder="Meta Description"
                                     />
-                                    {errors.sub_category_name && (
+                                    {errors.meta_description && (
                                         <div className="mt-2 text-danger">
-                                        {typeof errors.sub_category_name.message === "string" &&
-                                            errors.sub_category_name.message}
+                                        {typeof errors.meta_description.message === "string" &&
+                                            errors.meta_description.message}
                                         </div>
                                     )}
                                 </div>
@@ -224,19 +238,19 @@ import {
                                         
                                     </FormLabel>
                                     <FormInput
-                                        {...register("sub_category_name")}
+                                        {...register("meta_keyword")}
                                         id="validation-form-2"
                                         type="text"
-                                        name="sub_category_name"
+                                        name="meta_keyword"
                                         className={clsx({
-                                        "border-danger": errors.sub_category_name,
+                                        "border-danger": errors.meta_keyword,
                                         })}
                                         placeholder="Meta Keyword"
                                     />
-                                    {errors.sub_category_name && (
+                                    {errors.meta_keyword && (
                                         <div className="mt-2 text-danger">
-                                        {typeof errors.sub_category_name.message === "string" &&
-                                            errors.sub_category_name.message}
+                                        {typeof errors.meta_keyword.message === "string" &&
+                                            errors.meta_keyword.message}
                                         </div>
                                     )}
                                 </div>
@@ -244,7 +258,7 @@ import {
                         </div>
                         <div className="col-span-12 mt-5">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                              About<span className="text-danger">*</span>
+                             Page Content<span className="text-danger">*</span>
                           </FormLabel>
                           <div className="editor-wrapper">
                             <CKEditor

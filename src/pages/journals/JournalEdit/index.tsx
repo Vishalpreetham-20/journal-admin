@@ -13,38 +13,88 @@ import {
   import clsx from "clsx";
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
+  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+  import "react-image-upload/dist/index.css";
   import { Link, useNavigate, useLocation } from "react-router-dom";
   import API_BASE_URL from "@/stores/constant";
+  import {useState, useEffect} from 'react';
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   
-  interface FormEditData {
-    uuid : string,
-    first_name: string;
-    last_name: string;
-    email: string;
-    mobile: string;
-    is_active: any;
+
+  interface JournalClassificationDataInterface{
+    _id : string,
+    name : string,
+    uuid : string
+   }
+
+   interface FormData {
+    journal_classification_uuid: string;
+    journal_name: string;
+    issn: string;
+    whatsapp_number: string;
+    logo: string;
+    is_open_access : string;
+    is_active : string;
   }
-  interface FormData {
-    first_name: string;
-    last_name: string;
-    email: string;
-    mobile: string;
-    is_active: any;
+
+  interface JournalEditData {
+    uuid : string;
+    journal_classification_uuid: string;
+    journal_name: string;
+    issn: string;
+    whatsapp_number: string;
+    logo: string;
+    image_url : string;
+    is_open_access : string;
+    is_active : string;
   }
   
   function Main() {
     const navigate = useNavigate();
     const location = useLocation();
-    const reporterEditData: FormEditData = location.state;
-  
+    const journalEditData: JournalEditData = location.state;
+    const [journalClassificationData, setJournalClassificationData] = useState<JournalClassificationDataInterface[]>([]);
+    const [previousImage, setPreviousImage] = useState<string | undefined>(
+      undefined
+    );
+
+
+    useEffect(()=>{
+      setPreviousImage(journalEditData.image_url);
+  },[])
+    useEffect(()=>{
+      const journalList = async()=>{
+        try {
+          const accessToken = localStorage.getItem('accessToken');    
+          const response = await fetch(`${API_BASE_URL}/admin/journaldropdownList`, {
+            method: 'GET',
+            headers: {
+              'authorization': `Bearer ${accessToken}`
+            }
+          });
+    
+          if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(JSON.parse(errorMessage).message);
+          }
+          const data = await response.json();
+          setJournalClassificationData(data?.data);
+        } catch (error:any) {
+          toastFailed(error.message);
+        }
+      }
+      journalList();
+    },[])
+
     const schema = yup
       .object({
-        first_name: yup.string().required('First name is required').min(2, 'First name must be at least 2 characters.'),
-        last_name: yup.string().required('Last name is required').max(10, 'Last name cannot be more than 10 characters.'),
-        email: yup.string().required('Email is required').email('Invalid email address'),
-        mobile: yup.string().required('Mobile number is required').matches(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits'),
-        is_active: yup.string().required('Status is required'),
+        journal_classification_uuid: yup.string().required('Journal Classification is required'),
+        journal_name: yup.string().required('Journal name is required'),
+        issn: yup.string().required('ISSN is required'),
+        whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
+        logo: yup.string(),
+        is_open_access : yup.string().required('IS open Access is required'),
+        is_active: yup.string().required('Status is required')
       })
       .required();
   
@@ -52,11 +102,13 @@ import {
       mode: "onChange",
       resolver: yupResolver(schema),
       defaultValues: {
-        first_name: reporterEditData.first_name,
-        last_name: reporterEditData.last_name,
-        email: reporterEditData.email,
-        mobile: reporterEditData.mobile,
-        is_active: reporterEditData.is_active,
+        journal_classification_uuid: journalEditData.journal_classification_uuid,
+        journal_name: journalEditData.journal_name,
+        issn: journalEditData.issn,
+        whatsapp_number: journalEditData.whatsapp_number,
+        logo : journalEditData.logo,
+        is_open_access : journalEditData.is_open_access,
+        is_active: journalEditData.is_active,
       },
     });
   
@@ -65,7 +117,7 @@ import {
       if (result) {
         try {
           const accessToken = localStorage.getItem('accessToken');
-          const response = await fetch(`${API_BASE_URL}/reporterUpdate/${reporterEditData.uuid}`, {
+          const response = await fetch(`${API_BASE_URL}/admin/journalUpdate/${journalEditData.uuid}`, {
             method: 'PUT',
             body: JSON.stringify(payload),
             headers: {
@@ -79,12 +131,45 @@ import {
           }
           const data = await response.json();
           toastSuccess(data?.message);
-          navigate("/reporters");
+          navigate("/journals");
         } catch (error: any) {
           toastFailed(error.message);
         }
       }
     };
+
+    async function getImageFileObject(imageFile: FileUploaderProps) {
+      console.log({ onAdd: imageFile });
+      try {
+        const accessToken = localStorage.getItem('accessToken');
+        const formData = new FormData();
+        formData.append('file', imageFile.file);
+
+        const response = await fetch(`${API_BASE_URL}/upload/image`, {
+          method: 'POST', 
+          body: formData, 
+          headers: {
+            'authorization': `Bearer ${accessToken}`
+          }
+        });
+
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(JSON.parse(errorMessage).message);
+        }
+
+        const data = await response.json();
+        setValue('logo',data?.data?.image?.filename)
+        toastSuccess(data?.message);
+    
+      } catch (error: any) {
+        toastFailed(error.message);
+      }
+    }
+  function runAfterImageDelete(file: FileUploaderProps) {
+      console.log({ onDele: file });
+      setValue('logo','')
+  }
   
     return (
       <>
@@ -93,9 +178,9 @@ import {
           <>
             <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
               <h2 className="mr-auto text-base font-medium">
-                Reporter Update
+                Journal Update
               </h2>
-              <Link to="/reporters">
+              <Link to="/journals">
                 <Button variant="primary">
                   <Lucide icon="CornerUpLeft" />
                 </Button>
@@ -106,110 +191,176 @@ import {
                 {/* BEGIN: Validation Form */}
                 <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                   <div className="grid grid-cols-12 gap-6 mt-5">
-                    <div className="col-span-12 intro-y lg:col-span-6">
-                      <div className="input-form">
-                        <FormLabel
-                          htmlFor="first_name"
-                          className="flex flex-col w-full sm:flex-row"
-                        >
-                          First Name<span className="text-danger">*</span>
-                        </FormLabel>
-                        <FormInput
-                          {...register("first_name")}
-                          id="first_name"
-                          type="text"
-                          name="first_name"
-                          className={clsx({
-                            "border-danger": errors.first_name,
-                          })}
-                          placeholder="Enter First Name"
-                        />
-                        {errors.first_name && (
-                          <div className="mt-2 text-danger">
-                            {typeof errors.first_name.message === "string" &&
-                              errors.first_name.message}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="col-span-12 intro-y lg:col-span-6">
-                      <div className="input-form">
-                        <FormLabel
-                          htmlFor="last_name"
-                          className="flex flex-col w-full sm:flex-row"
-                        >
-                          Last Name<span className="text-danger">*</span>
-                        </FormLabel>
-                        <FormInput
-                          {...register("last_name")}
-                          id="last_name"
-                          type="text"
-                          name="last_name"
-                          className={clsx({
-                            "border-danger": errors.last_name,
-                          })}
-                          placeholder="Enter Last Name"
-                        />
-                        {errors.last_name && (
-                          <div className="mt-2 text-danger">
-                            {typeof errors.last_name.message === "string" &&
-                              errors.last_name.message}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="col-span-12 intro-y lg:col-span-6">
-                      <div className="input-form">
-                        <FormLabel
-                          htmlFor="email"
-                          className="flex flex-col w-full sm:flex-row"
-                        >
-                          Email<span className="text-danger">*</span>
-                        </FormLabel>
-                        <FormInput
-                          {...register("email")}
-                          id="email"
-                          type="email"
-                          name="email"
-                          className={clsx({
-                            "border-danger": errors.email,
-                          })}
-                          placeholder="example@gmail.com"
-                        />
-                        {errors.email && (
-                          <div className="mt-2 text-danger">
-                            {typeof errors.email.message === "string" &&
-                              errors.email.message}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="col-span-12 intro-y lg:col-span-6">
-                      <div className="input-form">
-                        <FormLabel
-                          htmlFor="mobile"
-                          className="flex flex-col w-full sm:flex-row"
-                        >
-                          Mobile<span className="text-danger">*</span>
-                        </FormLabel>
-                        <FormInput
-                          {...register("mobile")}
-                          id="mobile"
-                          type="text"
-                          name="mobile"
-                          className={clsx({
-                            "border-danger": errors.mobile,
-                          })}
-                          placeholder="Enter Mobile"
-                        />
-                        {errors.mobile && (
-                          <div className="mt-2 text-danger">
-                            {typeof errors.mobile.message === "string" &&
-                              errors.mobile.message}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                     {/** Journal classification */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form lg:col-span-6">
+                                            <FormLabel
+                                                htmlFor="validation-form-1"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Journal Classification<span className="text-danger">*</span>
+                                            
+                                            </FormLabel>
+                                            <FormSelect
+                                                {...register("journal_classification_uuid")}
+                                                formSelectSize="sm"
+                                                className={clsx({
+                                                    "sm": "mt-2 mr-2",
+                                                    "border-danger": errors.journal_classification_uuid,
+                                                    })}
+                                                aria-label=".form-select-lg example"
+                                                id="validation-form-1"
+                                                onChange={(event)=>{
+                                                setValue("journal_classification_uuid", event.target.value);
+                                                
+                                                }}
+                                            >
+                                                <option>Select Journal Classification</option>
+                                                {journalClassificationData.map((item) => (
+                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                ))}
+                                            </FormSelect>
+                                            
+                                            {errors.journal_classification_uuid && (
+                                                <div className="mt-2 text-danger">
+                                                {typeof errors.journal_classification_uuid.message === "string" &&
+                                                    errors.journal_classification_uuid.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {/* Journal Name */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="first_name"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Journal Name<span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("journal_name")}
+                                                id="first_name"
+                                                type="text"
+                                                name="journal_name"
+                                                className={clsx({
+                                                    "border-danger": errors.journal_name,
+                                                })}
+                                                placeholder="Enter First Name"
+                                            />
+                                            {errors.journal_name && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.journal_name.message === "string" &&
+                                                        errors.journal_name.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {/* Journal Logo */}
+                                    <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="input-form lg:col-span-3">
+                                    <h1>Upload Journal Logo here<span className="text-danger">*</span></h1>
+                                        <ImageUploader
+                                            onFileAdded={(img) => getImageFileObject(img)} 
+                                            onFileRemoved={(img) => runAfterImageDelete(img)} 
+                                        />
+                                        {errors.logo && (
+                                                <div className="mt-2 text-danger">
+                                                {typeof errors.logo.message === "string" &&
+                                                    errors.logo.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <div className="col-span-12 intro-y lg:col-span-3">
+                                      <div className="input-form lg:col-span-3" >
+                                            Previous Uploaded Image
+                                            <img src={previousImage} alt="Previous Image" height={100} width={100} crossOrigin="anonymous"/>
+                                      </div>
+                                    </div>
+                                    {/* ISSN */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="last_name"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                ISSN <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("issn")}
+                                                id="last_name"
+                                                type="text"
+                                                name="issn"
+                                                className={clsx({
+                                                    "border-danger": errors.issn,
+                                                })}
+                                                placeholder="Enter ISSN Number"
+                                            />
+                                            {errors.issn && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.issn.message === "string" &&
+                                                        errors.issn.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {/* Wahtsapp */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="mobile"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Wahtsapp Number<span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("whatsapp_number")}
+                                                id="mobile"
+                                                type="text"
+                                                name="whatsapp_number"
+                                                className={clsx({
+                                                    "border-danger": errors.whatsapp_number,
+                                                })}
+                                                placeholder="+91- XXXXXXXXXX"
+                                            />
+                                            {errors.whatsapp_number && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.whatsapp_number.message === "string" &&
+                                                        errors.whatsapp_number.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    {/* Is Open For Access */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                            htmlFor="is_active"
+                                            className="flex flex-col w-full sm:flex-row"
+                                            >
+                                            Is Open For Access<span className="text-danger">*</span>
+                                            </FormLabel>
+                    
+                                            <FormSelect
+                                            {...register("is_open_access")}
+                                            className="w-full mt-3 !box sm:mt-0"
+                                            // defaultValue={journalClassificationEditData.is_active ? "true" : "false"} 
+                                            onChange={(event)=>{setValue("is_open_access", event.target.value)}}
+                                            >
+                                            <option>select</option>
+                                            <option value="true">yes</option>
+                                            <option value="false">No</option>
+                                            </FormSelect>
+                                            {errors.is_open_access && (
+                                            <div className="mt-2 text-danger">
+                                                {typeof errors.is_open_access.message === "string" &&
+                                                errors.is_open_access.message}
+                                            </div>
+                                            )}
+                                        </div>
+                                    </div> 
+                   
                     <div className="col-span-12 intro-y lg:col-span-6">
                       <div className="input-form">
                         <FormLabel
@@ -222,7 +373,7 @@ import {
                         <FormSelect
                           {...register("is_active")}
                           className="w-full mt-3 !box sm:mt-0"
-                          defaultValue={reporterEditData.is_active ? "true" : "false"} 
+                          defaultValue={journalEditData.is_active ? "true" : "false"} 
                           onChange={(event)=>{setValue("is_active", event.target.value)}}
                         >
                           <option>Change Status</option>

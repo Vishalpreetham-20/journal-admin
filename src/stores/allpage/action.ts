@@ -1,6 +1,6 @@
 import { AppDispatch, RootState } from '../store';
 import { Action, ThunkAction } from '@reduxjs/toolkit';
-import { reporterListRequest, reporterListSuccess, reporterListFailure } from './reporterReducer';
+import { allpageListRequest, allpageListSuccess, allpageListFailure } from './allpagereducer';
 import { toastSuccess,toastFailed } from '../services/toats';
 import API_BASE_URL from '../constant';
 
@@ -12,15 +12,15 @@ type AppThunk<ReturnType = void> = ThunkAction<
 >;
 
 const accessToken = localStorage.getItem('accessToken');
-export const reporterList = (
+export const allpageList = (
   page: number,
   limit: number,
   search : string
 ): AppThunk<void> => async (dispatch, getState) => {
-  dispatch(reporterListRequest());
+  dispatch(allpageListRequest());
   try {
     // Call your login API here
-    const response = await fetch(`${API_BASE_URL}/reporterList?page=${page-1}&limit=${limit}&search=${search}`, {
+    const response = await fetch(`${API_BASE_URL}/admin/allPageList?page=${page-1}&limit=${limit}&search=${search}`, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -32,10 +32,12 @@ export const reporterList = (
       throw new Error(JSON.parse(errorMessage).message);
     }
     const data = await response.json();
-    dispatch(reporterListSuccess(data?.data));
+    dispatch(allpageListSuccess(data?.data));
     // toastSuccess(data?.message)
   } catch (error:any) {
     toastFailed(error.message)
-    dispatch(reporterListFailure(error.message));
+    dispatch(allpageListFailure(error.message));
   }
 };
+
+

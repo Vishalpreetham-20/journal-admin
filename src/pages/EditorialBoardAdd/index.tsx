@@ -23,6 +23,7 @@ import {
 import { useState } from "react";
 
   interface FormData {
+    board_type: string,
     name: string;
     image: string;
     about : string;
@@ -39,6 +40,7 @@ import { useState } from "react";
 
     const schema = yup
       .object({
+        board_type : yup.string().required("Board type is required."),
         name: yup.string().required("Name is required.").min(2),
         image: yup.string().required('Image is required'),
         about: yup.string().required("About is required."),
@@ -57,6 +59,8 @@ import { useState } from "react";
       mode: "onChange",
       resolver: yupResolver(schema),
     });
+
+  
     
     const onSubmit = async (payload: FormData) => {
       const result = await trigger();
@@ -146,6 +150,8 @@ import { useState } from "react";
                                   <h1 className="mb-2">Editorial Board Type<span className="text-danger">*</span></h1>
                                   <FormSelect
                                     className="w-full !box sm:mt-0"
+                                    // defaultValue={editorialBoardEditData.board_type ? "true" : "false"} 
+                                    onChange={(event)=>{setValue("board_type", event.target.value)}}
                                     >
                                     <option>Select Type</option>
                                     <option value="editorial">Editorial</option>
