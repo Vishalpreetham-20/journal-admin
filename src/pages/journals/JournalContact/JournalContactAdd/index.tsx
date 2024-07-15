@@ -13,38 +13,45 @@ import {
   import clsx from "clsx";
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
-  import { Link, useNavigate } from "react-router-dom";
+  import { Link, useNavigate, useLocation } from "react-router-dom";
   import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
   import "react-image-upload/dist/index.css";
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import TomSelect from "@/components/Base/TomSelect";
-  import { useState } from "react";
+  import { useState, useEffect } from "react";
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
 
   interface FormData {
-    first_name: string;
-    last_name: string;
+    journal_uuid: string;
+    address: string;
     email: string;
-    mobile: string;
+    phone_number: string;
+    registered_address: string;
+    reprint_advertisement : string;
+  }
+
+  interface JournalDataInterface {
+    journal_name: string;
+    uuid: string;
   }
   
   function Main() {
     const navigate = useNavigate();
-    const [categories, setCategories] = useState<string[]>([]);
-    const [manuscriptData, setManuScriptData] = useState<string>('');
-    const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
-    const [aboutJournalData, setAboutJournalData] = useState<string>('');
+    const location = useLocation();
+    const journalData: JournalDataInterface = location.state;
+    const [address, setAddress] = useState<string>('');
+    const [registerAddress, setRegisterAddress] = useState<string>('');
     const schema = yup
         .object({
-            logo: yup.string().required('Logo is required'),
-            is_open_access : yup.boolean().required('IS open Access is required'),
-            first_name: yup.string().required('First name is required').min(2, 'First name must be at least 2 characters.'),
-            last_name: yup.string().required('Last name is required').max(10, 'Last name cannot be more than 10 characters.'),
-            email: yup.string().required('Email is required').email('Invalid email address'),
-            mobile: yup.string().required('Mobile number is required').matches(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits')
+            journal_uuid: yup.string().required('Journal uuid is required'),
+            address: yup.string().required('Address is required'),
+            email: yup.string().required('Email is required'),
+            phone_number: yup.string().required('Phone Number is required'),
+            registered_address: yup.string().required('Registered Address is required'),
+            reprint_advertisement: yup.string().required('Reprint Advertisement is required'),
         })
         .required();
   
@@ -58,13 +65,46 @@ import {
         mode: "onChange",
         resolver: yupResolver(schema),
     });
+
+    useEffect(()=>{
+        const journalContactDataGet = async()=>{
+            try{
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/JournalContactEdit/${journalData?.uuid}`, {
+                    method: 'GET',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'authorization' : `Bearer ${accessToken}`
+                    }
+                  });
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                    setValue("journal_uuid", journalData.uuid);
+                    setValue("address", data?.data.address);
+                    setValue("email", data?.data.email);
+                    setValue("phone_number", data?.data.phone_number);
+                    setValue("registered_address", data?.data.registered_address);
+                    setValue("reprint_advertisement", data?.data.reprint_advertisement);
+                    if(Object.keys(data?.data).length>0){
+                        setAddress(data?.data.address)
+                        setRegisterAddress(data?.data.registered_address)
+                    }
+                } catch (error:any) {
+                  toastFailed(error.message)
+                }
+        }
+        journalContactDataGet()
+    },[])
   
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/reporterAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/JournalContactUpdate`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -78,54 +118,14 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/reporters")
+              navigate("/journals")
             } catch (error:any) {
               toastFailed(error.message)
             }
         }
     };
 
-    async function getImageFileObject(imageFile: FileUploaderProps) {
-        console.log({ onAdd: imageFile });
-        try {
-          const accessToken = localStorage.getItem('accessToken');
-          const formData = new FormData();
-          formData.append('file', imageFile.file);
-  
-          const response = await fetch(`${API_BASE_URL}/upload/image`, {
-            method: 'POST', 
-            body: formData, 
-            headers: {
-              'authorization': `Bearer ${accessToken}`
-            }
-          });
-  
-          if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(JSON.parse(errorMessage).message);
-          }
-  
-          const data = await response.json();
-          setValue('logo',data?.data?.image?.filename)
-          toastSuccess(data?.message);
-      
-        } catch (error: any) {
-          toastFailed(error.message);
-        }
-      }
-    function runAfterImageDelete(file: FileUploaderProps) {
-        console.log({ onDele: file });
-        setValue('logo','')
-    }
-
-    const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const value = event.target.value;
-        setCategories(prev =>
-            prev.includes(value)
-                ? prev.filter(category => category !== value)
-                : [...prev, value]
-        );
-    };
+   
   
     return (
         <>
@@ -134,7 +134,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                        <b style={{color:"green"}}>Journal of Chromatography & Separation Techniques</b>  ADD/EDIT Contact 
+                        <b style={{color:"green"}}>{journalData?.journal_name}</b>  ADD/EDIT Contact 
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -155,18 +155,18 @@ import {
                                         <CKEditor
                                         
                                             editor={ClassicEditor}
-                                            data={aboutJournalData}
+                                            data={address}
                                             onChange={(event: any, editor: any) => {
                                             const data = editor.getData();
-                                            setAboutJournalData(data);
-                                            // setValue("description", data)
+                                            setAddress(data);
+                                            setValue("address", data)
                                             }}
 
                                         />
-                                        {errors.last_name && (
+                                        {errors.address && (
                                             <div className="mt-2 text-danger">
-                                                {typeof errors.last_name.message === "string" &&
-                                                    errors.last_name.message}
+                                                {typeof errors.address.message === "string" &&
+                                                    errors.address.message}
                                             </div>
                                         )}
                                         </div>
@@ -179,18 +179,18 @@ import {
                                         <CKEditor
                                         
                                             editor={ClassicEditor}
-                                            data={aboutJournalData}
+                                            data={registerAddress}
                                             onChange={(event: any, editor: any) => {
                                             const data = editor.getData();
-                                            setAboutJournalData(data);
-                                            // setValue("description", data)
+                                            setRegisterAddress(data);
+                                            setValue("registered_address", data)
                                             }}
 
                                         />
-                                        {errors.last_name && (
+                                        {errors.registered_address && (
                                             <div className="mt-2 text-danger">
-                                                {typeof errors.last_name.message === "string" &&
-                                                    errors.last_name.message}
+                                                {typeof errors.registered_address.message === "string" &&
+                                                    errors.registered_address.message}
                                             </div>
                                         )}
                                         </div>
@@ -200,25 +200,25 @@ import {
                                     <div className="col-span-6 intro-y lg:col-span-6">
                                        <div className="input-form">
                                             <FormLabel
-                                                htmlFor="first_name"
+                                                htmlFor="phone_number"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Phone Number<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormInput
-                                                {...register("first_name")}
-                                                id="first_name"
+                                                {...register("phone_number")}
+                                                id="phone_number"
                                                 type="text"
-                                                name="first_name"
+                                                name="phone_number"
                                                 className={clsx({
-                                                    "border-danger": errors.first_name,
+                                                    "border-danger": errors.phone_number,
                                                 })}
                                                 placeholder="91XXXXXXXX"
                                             />
-                                            {errors.first_name && (
+                                            {errors.phone_number && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.first_name.message === "string" &&
-                                                        errors.first_name.message}
+                                                    {typeof errors.phone_number.message === "string" &&
+                                                        errors.phone_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -227,25 +227,25 @@ import {
                                     <div className="col-span-6 intro-y lg:col-span-6">
                                     <div className="input-form">
                                             <FormLabel
-                                                htmlFor="first_name"
+                                                htmlFor="email"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Email<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormInput
-                                                {...register("first_name")}
-                                                id="first_name"
+                                                {...register("email")}
+                                                id="email"
                                                 type="text"
-                                                name="first_name"
+                                                name="email"
                                                 className={clsx({
-                                                    "border-danger": errors.first_name,
+                                                    "border-danger": errors.email,
                                                 })}
                                                 placeholder="Enter Email"
                                             />
-                                            {errors.first_name && (
+                                            {errors.email && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.first_name.message === "string" &&
-                                                        errors.first_name.message}
+                                                    {typeof errors.email.message === "string" &&
+                                                        errors.email.message}
                                                 </div>
                                             )}
                                         </div>
@@ -257,25 +257,25 @@ import {
                                      <div className="col-span-6 intro-y lg:col-span-6">
                                      <div className="input-form">
                                             <FormLabel
-                                                htmlFor="first_name"
+                                                htmlFor="reprint_advertisement"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 REPRINTS / ADVERTISEMENT<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormInput
-                                                {...register("first_name")}
-                                                id="first_name"
+                                                {...register("reprint_advertisement")}
+                                                id="reprint_advertisement"
                                                 type="text"
-                                                name="first_name"
+                                                name="reprint_advertisement"
                                                 className={clsx({
-                                                    "border-danger": errors.first_name,
+                                                    "border-danger": errors.reprint_advertisement,
                                                 })}
                                                 placeholder="Enter Email"
                                             />
-                                            {errors.first_name && (
+                                            {errors.reprint_advertisement && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.first_name.message === "string" &&
-                                                        errors.first_name.message}
+                                                    {typeof errors.reprint_advertisement.message === "string" &&
+                                                        errors.reprint_advertisement.message}
                                                 </div>
                                             )}
                                         </div>

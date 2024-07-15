@@ -43,10 +43,9 @@ interface JournalInterface{
 
 
 function Main() {
-
-
+  
   const [currentPage, setCurrentPage] = useState<number>(1);
-
+  
   const [itemsPerPage,setItemsPerPage] = useState<number>(10);
   const [search, setSearch] = useState<string>("");
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
@@ -60,6 +59,7 @@ function Main() {
   const [isExpandedRow, setIsExpandedRow] = useState(false);
   const [journalClassificationData, setJournalClassificationData] = useState<JournalClassificationDataInterface[]>([]);
   const [classificationUUID, setClassificationUUID] = useState("");
+ 
   useEffect(()=>{
     const journalList = async()=>{
       try {
@@ -141,7 +141,7 @@ function Main() {
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(journalList(currentPage,itemsPerPage,search))
+        dispatch(journalList(currentPage,itemsPerPage,search, classificationUUID))
       } catch (error:any) {
         toastFailed(error.message);
       }
@@ -241,170 +241,181 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {map(journalListData, (item, index) => (
-               
+              {map(journalListData, (item, index) => {
+                  const [isHovered, setIsHovered] = useState(false);
+                 return(
                   <Table.Tr key={index} className="intro-x">
-                    <Table.Td  className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <div className="flex">
-                          <small>{index + 1}</small>
-                      </div>
-                    </Table.Td>
-                    <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <div className="flex">
-                          <small>{item.journal_classifications_name}</small>
-                      </div>
-                    </Table.Td>
-                    <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <div className="flex">
-                          <small>{item.journal_name}</small>
-                      </div>
-                    </Table.Td>
-                    <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <img 
-                        src={item.image_url}
-                        alt="logo"
-                        crossOrigin="anonymous"
-                        style={{ width: '100px', height: '100px', objectFit: 'contain' }}
-                      />
-                    </Table.Td>
-                    <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <small>{item.issn}</small>
-                    </Table.Td>
-                    <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <div
-                        className={clsx([
-                          "flex items-center justify-center",
-                        ])}
-                      >
-                        <div 
-                        style={{
-                          width: "10px",
-                          height :"10px",
-                          borderRadius : "50%",
-                          marginRight : "10px",
-                          backgroundColor : (item.is_open_access)?"green":"red"
-                        }}
-                        />
-                        <small>{item.is_open_access ? "YES" : "NO"}</small>
-                      </div>
-                    </Table.Td>
-                    <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <small>{item.whatsapp_number}</small>
-                    </Table.Td>
-                    <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                      <div
-                        className={clsx([
-                          "flex items-center justify-center",
-                        ])}
-                      >
-                        <div 
-                        style={{
-                          width: "10px",
-                          height :"10px",
-                          borderRadius : "50%",
-                          marginRight : "10px",
-                          backgroundColor : (item.is_active)?"green":"red"
-                        }}
-                        />
-                        <small>{item.is_active ? "Active" : "Inactive"}</small>
-                      </div>
-                    </Table.Td>
-                    
-                    <Table.Td
+                  <Table.Td  className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div className="flex">
+                        <small>{index + 1}</small>
+                    </div>
+                  </Table.Td>
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div className="flex">
+                        <small>{item.journal_classifications_name}</small>
+                    </div>
+                  </Table.Td>
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div className="flex">
+                        <small>{item.journal_name}</small>
+                    </div>
+                  </Table.Td>
+                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                  <img 
+                    src={item.image_url}
+                    alt="logo"
+                    crossOrigin="anonymous"
+                    style={{
+                      width: '100px',
+                      height: '100px',
+                      objectFit: 'contain',
+                      transition: 'transform 0.3s ease',
+                      transform: isHovered ? 'scale(3.5)' : 'scale(1)',
+                      zIndex: isHovered ? 10: 1,
+                    }}
+                    onMouseEnter={() => setIsHovered(true)}
+                    onMouseLeave={() => setIsHovered(false)}
+                  />
+                  </Table.Td>
+                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <small>{item.issn}</small>
+                  </Table.Td>
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div
                       className={clsx([
-                        "box w-56 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600",
-                        "before:absolute before:inset-y-0 before:left-0 before:my-auto before:block before:h-8 before:w-px before:bg-slate-200 before:dark:bg-darkmode-400",
+                        "flex items-center justify-center",
                       ])}
                     >
-                      <div className="flex items-center justify-center">
-                        <Link className="flex items-center mr-3" to="/journal-edit" state={item}>
-                          {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
-                          <FiEdit color="text-primary"/>
-                        </Link>
-                        <a
-                          className="flex items-center text-danger"
-                          href="#"
-                          onClick={(event) => {
-                            setDeleteItemUUID("")
-                            event.preventDefault();
-                            setDeleteConfirmationModal(true);
-                            // setDeleteItemUUID(item.uuid);
-                          }}
-                        >
-                          <Lucide icon="Trash2" className="w-4 h-4 mr-1" /> 
-                        </a>
-                        <span
-                        style={{marginLeft:"1rem"}}
-                        onClick={() => toggleExpandedRow(index)}
-                      >
-                        {expandedRow === index ? (
-                          <FiChevronUp /> 
-                        ) : (
-                          <FiChevronDown />
-                        )}
-                      </span>
-                      </div>
-                      {/* Expanded Row */}
-                    {expandedRow === index && (
-                     <div style={{ alignItems: 'start' }}>
-                     <hr className="mt-2 mb-2" />
-                     <div className="flex items-center justify-between w-full">
-                       <small>Home Page</small>
-                       <Link className="flex items-center" to="/journal-home-add" state={item}>
-                         <FiEdit style={{ color: 'blue' }} />
-                       </Link>
-                     </div>
-                     {/* <hr className="mt-2 mb-2" />
-                     <div className="flex items-center justify-between w-full">
-                       <small>About Journal</small>
-                       <Link className="flex items-center" to="/reporter-edit" state={item}>
-                         <FiEdit style={{ color: 'blue' }} />
-                       </Link>
-                     </div> */}
-                     <hr className="mt-2 mb-2" />
-                     <div className="flex items-center justify-between w-full">
-                       <small>Journal Editorial Panel</small>
-                       <Link className="flex items-center" to="/journal-editoral-panel-add" state={item}>
-                         <FiEdit style={{ color: 'blue' }} />
-                       </Link>
-                     </div>
-                     <hr className="mt-2 mb-2" />
-                     <div className="flex items-center justify-between w-full">
-                       <small>Instructions for Authors</small>
-                       <Link className="flex items-center" to="/journal-instruction-author" state={item}>
-                         <FiEdit style={{ color: 'blue' }} />
-                       </Link>
-                     </div>
-                     <hr className="mt-2 mb-2" />
-                     <div className="flex items-center justify-between w-full">
-                       <small>Submit Manuscript</small>
-                       <Link className="flex items-center" to="/journal-manuscript-add" state={item}>
-                         <FiEdit style={{ color: 'blue' }} />
-                       </Link>
-                     </div>
-                     <hr className="mt-2 mb-2" />
-                     <div className="flex items-center justify-between w-full">
-                       <small>Special Issues</small>
-                       <Link className="flex items-center" to="/journal-special-issue-add" state={item}>
-                         <FiEdit style={{ color: 'blue' }} />
-                       </Link>
-                     </div>
-                     <hr className="mt-2 mb-2" />
-                     <div className="flex items-center justify-between w-full">
-                       <small>Contact</small>
-                       <Link className="flex items-center" to="/journal-contact-add" state={item}>
-                         <FiEdit style={{ color: 'blue' }} />
-                       </Link>
-                     </div>
-                   </div>
-                   
+                      <div 
+                      style={{
+                        width: "10px",
+                        height :"10px",
+                        borderRadius : "50%",
+                        marginRight : "10px",
+                        backgroundColor : (item.is_open_access)?"green":"red"
+                      }}
+                      />
+                      <small>{item.is_open_access ? "YES" : "NO"}</small>
+                    </div>
+                  </Table.Td>
+                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <small>{item.whatsapp_number}</small>
+                  </Table.Td>
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div
+                      className={clsx([
+                        "flex items-center justify-center",
+                      ])}
+                    >
+                      <div 
+                      style={{
+                        width: "10px",
+                        height :"10px",
+                        borderRadius : "50%",
+                        marginRight : "10px",
+                        backgroundColor : (item.is_active)?"green":"red"
+                      }}
+                      />
+                      <small>{item.is_active ? "Active" : "Inactive"}</small>
+                    </div>
+                  </Table.Td>
                   
-                    )}
-                    </Table.Td>
-                     
+                  <Table.Td
+                    className={clsx([
+                      "box w-56 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600",
+                      "before:absolute before:inset-y-0 before:left-0 before:my-auto before:block before:h-8 before:w-px before:bg-slate-200 before:dark:bg-darkmode-400",
+                    ])}
+                  >
+                    <div className="flex items-center justify-center">
+                      <Link className="flex items-center mr-3" to="/journal-edit" state={item}>
+                        {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
+                        <FiEdit color="text-primary"/>
+                      </Link>
+                      <a
+                        className="flex items-center text-danger"
+                        href="#"
+                        onClick={(event) => {
+                          setDeleteItemUUID("")
+                          event.preventDefault();
+                          setDeleteConfirmationModal(true);
+                          // setDeleteItemUUID(item.uuid);
+                        }}
+                      >
+                        <Lucide icon="Trash2" className="w-4 h-4 mr-1" /> 
+                      </a>
+                      <span
+                      style={{marginLeft:"1rem"}}
+                      onClick={() => toggleExpandedRow(index)}
+                    >
+                      {expandedRow === index ? (
+                        <FiChevronUp /> 
+                      ) : (
+                        <FiChevronDown />
+                      )}
+                    </span>
+                    </div>
+                    {/* Expanded Row */}
+                  {expandedRow === index && (
+                   <div style={{ alignItems: 'start' }}>
+                   <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
+                     <small>Home Page</small>
+                     <Link className="flex items-center" to="/journal-home-add" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div>
+                   {/* <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
+                     <small>About Journal</small>
+                     <Link className="flex items-center" to="/reporter-edit" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div> */}
+                   <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
+                     <small>Journal Editorial Panel</small>
+                     <Link className="flex items-center" to="/journal-editoral-panel-add" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div>
+                   <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
+                     <small>Instructions for Authors</small>
+                     <Link className="flex items-center" to="/journal-instruction-author" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div>
+                   <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
+                     <small>Submit Manuscript</small>
+                     <Link className="flex items-center" to="/journal-manuscript-add" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div>
+                   <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
+                     <small>Special Issues</small>
+                     <Link className="flex items-center" to="/journal-special-issue-add" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div>
+                   <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
+                     <small>Contact</small>
+                     <Link className="flex items-center" to="/journal-contact-add" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div>
+                 </div>
+                 
+                
+                  )}
+                  </Table.Td>
+                   
                   </Table.Tr>
+                 )
              
-              ))}
+                    })}
               {Array.isArray(journalListData) && journalListData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 

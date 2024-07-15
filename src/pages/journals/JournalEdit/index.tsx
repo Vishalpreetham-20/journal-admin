@@ -92,7 +92,7 @@ import {
         journal_name: yup.string().required('Journal name is required'),
         issn: yup.string().required('ISSN is required'),
         whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
-        logo: yup.string(),
+        logo: yup.string().required(),
         is_open_access : yup.string().required('IS open Access is required'),
         is_active: yup.string().required('Status is required')
       })

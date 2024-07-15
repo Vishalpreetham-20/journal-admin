@@ -13,39 +13,38 @@ import {
   import clsx from "clsx";
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
-  import { Link, useNavigate } from "react-router-dom";
+  import { Link, useNavigate, useLocation } from "react-router-dom";
   import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
   import "react-image-upload/dist/index.css";
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import TomSelect from "@/components/Base/TomSelect";
-  import { useState } from "react";
+  import { useState, useEffect } from "react";
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
 
   interface FormData {
-    first_name: string;
-    last_name: string;
-    email: string;
-    mobile: string;
+    journal_uuid: string;
+    manuscript: string;
+  }
+
+  interface JournalDataInterface {
+    journal_name: string;
+    uuid: string;
   }
   
   function Main() {
     const navigate = useNavigate();
-    const [categories, setCategories] = useState<string[]>([]);
-    const [manuscriptData, setManuScriptData] = useState<string>('');
-    const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
-    const [aboutJournalData, setAboutJournalData] = useState<string>('');
+    const location = useLocation();
+    const journalData: JournalDataInterface = location.state;
+  
+    const [submitmanuscriptData, setSubmitmanuscriptData] = useState<string>('');
     const schema = yup
         .object({
-            logo: yup.string().required('Logo is required'),
-            is_open_access : yup.boolean().required('IS open Access is required'),
-            first_name: yup.string().required('First name is required').min(2, 'First name must be at least 2 characters.'),
-            last_name: yup.string().required('Last name is required').max(10, 'Last name cannot be more than 10 characters.'),
-            email: yup.string().required('Email is required').email('Invalid email address'),
-            mobile: yup.string().required('Mobile number is required').matches(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits')
-        })
+            journal_uuid: yup.string().required('Journal ID is required'),
+            manuscript : yup.string().required('Submit manuscript is required')
+          })
         .required();
   
     const {
@@ -64,7 +63,7 @@ import {
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/reporterAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/JournalmanuscriptUpdate`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -78,54 +77,43 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/reporters")
+              navigate("/journals")
             } catch (error:any) {
               toastFailed(error.message)
             }
         }
     };
 
-    async function getImageFileObject(imageFile: FileUploaderProps) {
-        console.log({ onAdd: imageFile });
-        try {
-          const accessToken = localStorage.getItem('accessToken');
-          const formData = new FormData();
-          formData.append('file', imageFile.file);
-  
-          const response = await fetch(`${API_BASE_URL}/upload/image`, {
-            method: 'POST', 
-            body: formData, 
-            headers: {
-              'authorization': `Bearer ${accessToken}`
-            }
-          });
-  
-          if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(JSON.parse(errorMessage).message);
-          }
-  
-          const data = await response.json();
-          setValue('logo',data?.data?.image?.filename)
-          toastSuccess(data?.message);
+    useEffect(()=>{
       
-        } catch (error: any) {
-          toastFailed(error.message);
-        }
+      const journalmanuScript = async()=>{
+          try{
+              const accessToken = localStorage.getItem('accessToken');
+              const response = await fetch(`${API_BASE_URL}/admin/JournalmanuscriptEdit/${journalData?.uuid}`, {
+                  method: 'GET',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'authorization' : `Bearer ${accessToken}`
+                  }
+                });
+                if (!response.ok) {
+                  const errorMessage = await response.text();
+                  throw new Error(JSON.parse(errorMessage).message);
+                }
+                const data = await response.json();
+                  setValue("journal_uuid", journalData.uuid);
+                  if(Object.keys(data?.data).length>0){
+                    setValue("manuscript", data?.data.manuscript);
+                    setSubmitmanuscriptData(data?.data.manuscript);
+                  }
+              } catch (error:any) {
+                toastFailed(error.message)
+              }
       }
-    function runAfterImageDelete(file: FileUploaderProps) {
-        console.log({ onDele: file });
-        setValue('logo','')
-    }
+      journalmanuScript()
+  },[])
 
-    const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const value = event.target.value;
-        setCategories(prev =>
-            prev.includes(value)
-                ? prev.filter(category => category !== value)
-                : [...prev, value]
-        );
-    };
+   
   
     return (
         <>
@@ -134,7 +122,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                        <b style={{color:"green"}}>Journal of Chromatography & Separation Techniques</b>  ADD/EDIT Submit Manuscript 
+                        <b style={{color:"green"}}>{journalData?.journal_name}</b>  ADD/EDIT Submit Manuscript 
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -152,20 +140,19 @@ import {
                                     </FormLabel>
                                     <div className="editor-wrapper">
                                     <CKEditor
-                                    
                                         editor={ClassicEditor}
-                                        data={aboutJournalData}
+                                        data={submitmanuscriptData}
                                         onChange={(event: any, editor: any) => {
                                         const data = editor.getData();
-                                        setAboutJournalData(data);
-                                        // setValue("description", data)
+                                        setSubmitmanuscriptData(data);
+                                        setValue("manuscript", data)
                                         }}
 
                                     />
-                                    {errors.last_name && (
+                                    {errors.manuscript && (
                                         <div className="mt-2 text-danger">
-                                            {typeof errors.last_name.message === "string" &&
-                                                errors.last_name.message}
+                                            {typeof errors.manuscript.message === "string" &&
+                                                errors.manuscript.message}
                                         </div>
                                     )}
                                     </div>

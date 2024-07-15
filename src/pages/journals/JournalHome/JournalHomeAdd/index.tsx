@@ -13,38 +13,63 @@ import {
   import clsx from "clsx";
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
-  import { Link, useNavigate } from "react-router-dom";
+  import { Link, useNavigate, useLocation } from "react-router-dom";
   import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
   import "react-image-upload/dist/index.css";
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import TomSelect from "@/components/Base/TomSelect";
-  import { useState } from "react";
+  import { useState, useEffect } from "react";
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
 
-  interface FormData {
-    first_name: string;
-    last_name: string;
-    email: string;
-    mobile: string;
+  interface JournalDataInterface {
+    journal_name: string;
+    uuid: string;
+  }
+
+  interface EditorialBoardData{
+    uuid : string,
+    name : string
+  }
+
+  interface FormData{
+        journal_uuid : string,
+        h_index: string,
+        city_score :string,
+        impact_factor : string,
+        publication_time : string,
+        processing_time : string,
+        editorial_board_uuid : any,
+        submit_manuscript : string,
+        h_index_description : string,
+        about_journal : string
   }
   
   function Main() {
+    const location = useLocation();
+    const journalData: JournalDataInterface = location.state;
+
     const navigate = useNavigate();
-    const [categories, setCategories] = useState<string[]>([]);
+    
+    const [editorialBoardList, setEditorialBoardList] = useState<EditorialBoardData[]>([]);
+    const [editoral, setEditorals] = useState<string[]>([]);
     const [manuscriptData, setManuScriptData] = useState<string>('');
     const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
     const [aboutJournalData, setAboutJournalData] = useState<string>('');
     const schema = yup
         .object({
-            logo: yup.string().required('Logo is required'),
-            is_open_access : yup.boolean().required('IS open Access is required'),
-            first_name: yup.string().required('First name is required').min(2, 'First name must be at least 2 characters.'),
-            last_name: yup.string().required('Last name is required').max(10, 'Last name cannot be more than 10 characters.'),
-            email: yup.string().required('Email is required').email('Invalid email address'),
-            mobile: yup.string().required('Mobile number is required').matches(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits')
+            journal_uuid: yup.string().required('Journal uuid is required'),
+            h_index : yup.string().required('H-indexis required'),
+            city_score: yup.string().required('CITY SCORE is required'),
+            impact_factor: yup.string().required('Impact factor is required'),
+            publication_time: yup.string().required('Publication Time required'),
+            processing_time: yup.string().required('Processing_time is required'),
+            editorial_board_uuid : yup.array().min(1, "Editorial Board is required").required("Editorial Board is required"),
+            submit_manuscript : yup.string().required('Submit manuscript is required'),
+            h_index_description : yup.string().required('H-index Description is required'),
+            about_journal : yup.string().required("About Journal is required")
         })
         .required();
   
@@ -57,14 +82,78 @@ import {
     } = useForm({
         mode: "onChange",
         resolver: yupResolver(schema),
+       
     });
+
+    useEffect(()=>{
+        setValue('editorial_board_uuid',editoral);
+    },[editoral])
+
+    useEffect(()=>{
+        const editorialBoard = async () => {
+            
+                try{
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/editorialBoardListDropdown`, {
+                    method: 'GET',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'authorization' : `Bearer ${accessToken}`
+                    }
+                  });
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                  setEditorialBoardList(data?.data);
+                } catch (error:any) {
+                  toastFailed(error.message)
+                }
+        };
+        editorialBoard()
+        const journalHomeDataGet = async()=>{
+            try{
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/journalHomeEdit/${journalData?.uuid}`, {
+                    method: 'GET',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'authorization' : `Bearer ${accessToken}`
+                    }
+                  });
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                    setValue("journal_uuid",journalData.uuid);
+                    setValue("h_index", data?.data.h_index);
+                    setValue("city_score", data?.data.city_score);
+                    setValue("impact_factor", data?.data.impact_factor);
+                    setValue("publication_time", data?.data.publication_time);
+                    setValue("processing_time", data?.data.processing_time);
+                    setValue("editorial_board_uuid", data?.data.editorial_board_uuid);
+                    setValue("submit_manuscript", data?.data.submit_manuscript);
+                    setValue("h_index_description", data?.data.h_index_description);
+                    setValue("about_journal", data?.data.about_journal);
+                    setManuScriptData(data?.data.submit_manuscript)
+                    setHindexDescriptionData(data?.data.h_index_description)
+                    setAboutJournalData(data?.data.about_journal)
+                    setEditorals(data?.data.editorial_board_uuid)
+                } catch (error:any) {
+                  toastFailed(error.message)
+                }
+        }
+        journalHomeDataGet()
+    },[])
   
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/reporterAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/journalHomeUpdate`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -78,54 +167,14 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/reporters")
+              navigate("/journals")
             } catch (error:any) {
               toastFailed(error.message)
             }
         }
     };
 
-    async function getImageFileObject(imageFile: FileUploaderProps) {
-        console.log({ onAdd: imageFile });
-        try {
-          const accessToken = localStorage.getItem('accessToken');
-          const formData = new FormData();
-          formData.append('file', imageFile.file);
-  
-          const response = await fetch(`${API_BASE_URL}/upload/image`, {
-            method: 'POST', 
-            body: formData, 
-            headers: {
-              'authorization': `Bearer ${accessToken}`
-            }
-          });
-  
-          if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(JSON.parse(errorMessage).message);
-          }
-  
-          const data = await response.json();
-          setValue('logo',data?.data?.image?.filename)
-          toastSuccess(data?.message);
-      
-        } catch (error: any) {
-          toastFailed(error.message);
-        }
-      }
-    function runAfterImageDelete(file: FileUploaderProps) {
-        console.log({ onDele: file });
-        setValue('logo','')
-    }
-
-    const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const value = event.target.value;
-        setCategories(prev =>
-            prev.includes(value)
-                ? prev.filter(category => category !== value)
-                : [...prev, value]
-        );
-    };
+   
   
     return (
         <>
@@ -134,7 +183,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                            <b style={{color:"green"}}>Journal of Chromatography & Separation Techniques</b>  Add/Edit Home Content
+                            <b style={{color:"green"}}>{journalData?.journal_name}</b>  Add/Edit Home Content
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -147,146 +196,6 @@ import {
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
-                                    {/* H-index */}
-                                    <div className="col-span-12 intro-y lg:col-span-6">
-                                        <div className="input-form">
-                                            <FormLabel
-                                                htmlFor="last_name"
-                                                className="flex flex-col w-full sm:flex-row"
-                                            >
-                                                H-index <span className="text-danger">*</span>
-                                            </FormLabel>
-                                            <FormInput
-                                                {...register("last_name")}
-                                                id="last_name"
-                                                type="text"
-                                                name="last_name"
-                                                className={clsx({
-                                                    "border-danger": errors.last_name,
-                                                })}
-                                                placeholder="Enter Journal H-index"
-                                            />
-                                            {errors.last_name && (
-                                                <div className="mt-2 text-danger">
-                                                    {typeof errors.last_name.message === "string" &&
-                                                        errors.last_name.message}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Cite Score */}
-                                    <div className="col-span-12 intro-y lg:col-span-6">
-                                        <div className="input-form">
-                                            <FormLabel
-                                                htmlFor="last_name"
-                                                className="flex flex-col w-full sm:flex-row"
-                                            >
-                                                Cite Score <span className="text-danger">*</span>
-                                            </FormLabel>
-                                            <FormInput
-                                                {...register("last_name")}
-                                                id="last_name"
-                                                type="text"
-                                                name="last_name"
-                                                className={clsx({
-                                                    "border-danger": errors.last_name,
-                                                })}
-                                                placeholder="Enter Journal Cite Score"
-                                            />
-                                            {errors.last_name && (
-                                                <div className="mt-2 text-danger">
-                                                    {typeof errors.last_name.message === "string" &&
-                                                        errors.last_name.message}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Imapct Factor */}
-                                    <div className="col-span-12 intro-y lg:col-span-6">
-                                        <div className="input-form">
-                                            <FormLabel
-                                                htmlFor="last_name"
-                                                className="flex flex-col w-full sm:flex-row"
-                                            >
-                                                Impact Factor <span className="text-danger">*</span>
-                                            </FormLabel>
-                                            <FormInput
-                                                {...register("last_name")}
-                                                id="last_name"
-                                                type="text"
-                                                name="last_name"
-                                                className={clsx({
-                                                    "border-danger": errors.last_name,
-                                                })}
-                                                placeholder="Enter Journal Impact Factor"
-                                            />
-                                            {errors.last_name && (
-                                                <div className="mt-2 text-danger">
-                                                    {typeof errors.last_name.message === "string" &&
-                                                        errors.last_name.message}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Publication Time */}
-                                    <div className="col-span-12 intro-y lg:col-span-6">
-                                        <div className="input-form">
-                                            <FormLabel
-                                                htmlFor="last_name"
-                                                className="flex flex-col w-full sm:flex-row"
-                                            >
-                                                Publication Time <span className="text-danger">*</span>
-                                            </FormLabel>
-                                            <FormInput
-                                                {...register("last_name")}
-                                                id="last_name"
-                                                type="text"
-                                                name="last_name"
-                                                className={clsx({
-                                                    "border-danger": errors.last_name,
-                                                })}
-                                                placeholder="Enter Journal Publication Time"
-                                            />
-                                            {errors.last_name && (
-                                                <div className="mt-2 text-danger">
-                                                    {typeof errors.last_name.message === "string" &&
-                                                        errors.last_name.message}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Processing Time */}
-                                    <div className="col-span-12 intro-y lg:col-span-6">
-                                        <div className="input-form">
-                                            <FormLabel
-                                                htmlFor="last_name"
-                                                className="flex flex-col w-full sm:flex-row"
-                                            >
-                                                Processing Time <span className="text-danger">*</span>
-                                            </FormLabel>
-                                            <FormInput
-                                                {...register("last_name")}
-                                                id="last_name"
-                                                type="text"
-                                                name="last_name"
-                                                className={clsx({
-                                                    "border-danger": errors.last_name,
-                                                })}
-                                                placeholder="Enter Journal Processing Time"
-                                            />
-                                            {errors.last_name && (
-                                                <div className="mt-2 text-danger">
-                                                    {typeof errors.last_name.message === "string" &&
-                                                        errors.last_name.message}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
                                     {/* Editorial Board Select */}
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                         <div className="input-form">
@@ -297,26 +206,172 @@ import {
                                                 Select Editorial Board <span className="text-danger">*</span>
                                             </FormLabel>
                                             <TomSelect
+                                              {...register("editorial_board_uuid")}
                                                 id="post-form-3"
-                                                value={categories}
-                                                onChange={setCategories}
+                                                value={editoral}
+                                                onChange={setEditorals}
                                                 className="w-full"
                                                 multiple
                                             >
-                                                <option value="1">Horror</option>
+                                                
+                                                {editorialBoardList.map((item) => (
+                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                ))}
+                                                {/* <option value="1">Horror</option>
                                                 <option value="2">Sci-fi</option>
                                                 <option value="3">Action</option>
                                                 <option value="4">Drama</option>
-                                                <option value="5">Comedy</option>
+                                                <option value="5">Comedy</option> */}
                                             </TomSelect>
-                                            {errors.last_name && (
+                                            {errors.editorial_board_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.last_name.message === "string" &&
-                                                        errors.last_name.message}
+                                                    {typeof errors.editorial_board_uuid.message === "string" &&
+                                                        errors.editorial_board_uuid.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
+                                    {/* H-index */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="h_index"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                H-index <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("h_index")}
+                                                id="h_index"
+                                                type="text"
+                                                name="h_index"
+                                                className={clsx({
+                                                    "border-danger": errors.h_index,
+                                                })}
+                                                placeholder="Enter Journal H-index"
+                                            />
+                                            {errors.h_index && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.h_index.message === "string" &&
+                                                        errors.h_index.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Cite Score */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="city_score"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Cite Score <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("city_score")}
+                                                id="city_score"
+                                                type="text"
+                                                name="city_score"
+                                                className={clsx({
+                                                    "border-danger": errors.city_score,
+                                                })}
+                                                placeholder="Enter Journal Cite Score"
+                                            />
+                                            {errors.city_score && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.city_score.message === "string" &&
+                                                        errors.city_score.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Imapct Factor */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="impact_factor"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Impact Factor <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("impact_factor")}
+                                                id="impact_factor"
+                                                type="text"
+                                                name="impact_factor"
+                                                className={clsx({
+                                                    "border-danger": errors.impact_factor,
+                                                })}
+                                                placeholder="Enter Journal Impact Factor"
+                                            />
+                                            {errors.impact_factor && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.impact_factor.message === "string" &&
+                                                        errors.impact_factor.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Publication Time */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="publication_time"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Publication Time <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("publication_time")}
+                                                id="publication_time"
+                                                type="text"
+                                                name="publication_time"
+                                                className={clsx({
+                                                    "border-danger": errors.publication_time,
+                                                })}
+                                                placeholder="Enter Journal Publication Time"
+                                            />
+                                            {errors.publication_time && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.publication_time.message === "string" &&
+                                                        errors.publication_time.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Processing Time */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="processing_time"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Processing Time <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("processing_time")}
+                                                id="processing_time"
+                                                type="text"
+                                                name="processing_time"
+                                                className={clsx({
+                                                    "border-danger": errors.processing_time,
+                                                })}
+                                                placeholder="Enter Journal Processing Time"
+                                            />
+                                            {errors.processing_time && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.processing_time.message === "string" &&
+                                                        errors.processing_time.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    
                                    
                                 </div>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
@@ -332,16 +387,16 @@ import {
                                             onChange={(event: any, editor: any) => {
                                             const data = editor.getData();
                                             setManuScriptData(data);
-                                            // setValue("description", data)
+                                            setValue("submit_manuscript", data)
                                             }}
 
                                         />
-                                        {/* {errors.description && (
+                                        {errors.submit_manuscript && (
                                             <div className="mt-2 text-danger">
-                                                {typeof errors.description.message === "string" &&
-                                                    errors.description.message}
+                                                {typeof errors.submit_manuscript.message === "string" &&
+                                                    errors.submit_manuscript.message}
                                             </div>
-                                        )} */}
+                                        )}
                                         </div>
                                     </div>
                                     <div className="col-span-12 intro-y lg:col-span-6">
@@ -356,16 +411,16 @@ import {
                                             onChange={(event: any, editor: any) => {
                                             const data = editor.getData();
                                             setHindexDescriptionData(data);
-                                            // setValue("description", data)
+                                            setValue("h_index_description", data)
                                             }}
 
                                         />
-                                        {/* {errors.description && (
+                                        {errors.h_index_description && (
                                             <div className="mt-2 text-danger">
-                                                {typeof errors.description.message === "string" &&
-                                                    errors.description.message}
+                                                {typeof errors.h_index_description.message === "string" &&
+                                                    errors.h_index_description.message}
                                             </div>
-                                        )} */}
+                                        )}
                                         </div>
                                     </div>
                                 </div>
@@ -381,14 +436,14 @@ import {
                                         onChange={(event: any, editor: any) => {
                                         const data = editor.getData();
                                         setAboutJournalData(data);
-                                        // setValue("description", data)
+                                        setValue("about_journal", data)
                                         }}
 
                                     />
-                                    {errors.last_name && (
+                                    {errors.about_journal && (
                                         <div className="mt-2 text-danger">
-                                            {typeof errors.last_name.message === "string" &&
-                                                errors.last_name.message}
+                                            {typeof errors.about_journal.message === "string" &&
+                                                errors.about_journal.message}
                                         </div>
                                     )}
                                     </div>

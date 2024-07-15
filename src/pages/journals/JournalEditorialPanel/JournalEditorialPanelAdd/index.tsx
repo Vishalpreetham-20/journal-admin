@@ -13,39 +13,43 @@ import {
   import clsx from "clsx";
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
-  import { Link, useNavigate } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+  import { Link, useNavigate,useLocation } from "react-router-dom";
   import "react-image-upload/dist/index.css";
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import TomSelect from "@/components/Base/TomSelect";
-  import { useState } from "react";
-  import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+  import { useState, useEffect } from "react";
   import "@/styles/custom.css";
+  
+  interface JournalDataInterface {
+    journal_name: string;
+    uuid: string;
+  }
+
+  interface EditorialBoardData{
+    uuid : string,
+    name : string
+  }
 
   interface FormData {
-    first_name: string;
-    last_name: string;
-    email: string;
-    mobile: string;
+    journal_uuid: string;
+    editor_in_chief_uuid: any;
+    editorial_board_uuid: any;
   }
   
   function Main() {
     const navigate = useNavigate();
-    const [categories, setCategories] = useState<string[]>([]);
-    const [manuscriptData, setManuScriptData] = useState<string>('');
-    const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
-    const [aboutJournalData, setAboutJournalData] = useState<string>('');
+    const location = useLocation();
+    const journalData: JournalDataInterface = location.state;
+    const [editorialBoard, setEditoralsBoard] = useState<string[]>([]);
+    const [editorialChief, setEditoralsChief] = useState<string[]>([]);
+    const [editorialBoardList, setEditorialBoardList] = useState<EditorialBoardData[]>([]);
     const schema = yup
         .object({
-            logo: yup.string().required('Logo is required'),
-            is_open_access : yup.boolean().required('IS open Access is required'),
-            first_name: yup.string().required('First name is required').min(2, 'First name must be at least 2 characters.'),
-            last_name: yup.string().required('Last name is required').max(10, 'Last name cannot be more than 10 characters.'),
-            email: yup.string().required('Email is required').email('Invalid email address'),
-            mobile: yup.string().required('Mobile number is required').matches(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits')
-        })
+            journal_uuid: yup.string().required('Journal uuid is required'),
+            editor_in_chief_uuid : yup.array().min(1, "Editorial Chief is required").required("Editorial Chief is required"),
+            editorial_board_uuid : yup.array().min(1, "Editorial Board is required").required("Editorial Board is required"),
+            })
         .required();
   
     const {
@@ -58,13 +62,71 @@ import {
         mode: "onChange",
         resolver: yupResolver(schema),
     });
+    useEffect(()=>{
+        setValue("editorial_board_uuid",editorialBoard);
+    },[editorialBoard])
+
+    useEffect(()=>{
+        setValue("editor_in_chief_uuid",editorialChief)
+    },[editorialChief])
+
+    useEffect(()=>{
+        const editorialBoard = async () => {
+            
+                try{
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/editorialBoardListDropdown`, {
+                    method: 'GET',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'authorization' : `Bearer ${accessToken}`
+                    }
+                  });
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                  setEditorialBoardList(data?.data);
+                } catch (error:any) {
+                  toastFailed(error.message)
+                }
+        };
+        editorialBoard()
+        const journalEditorialBoardDataGet = async()=>{
+            try{
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/journalEditorialpanelEdit/${journalData?.uuid}`, {
+                    method: 'GET',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'authorization' : `Bearer ${accessToken}`
+                    }
+                  });
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                  console.log(data);
+                    setValue("journal_uuid", journalData.uuid);
+                    setValue("editorial_board_uuid", data?.data.editorial_board_uuid);
+                    setValue("editor_in_chief_uuid", data?.data.editor_in_chief_uuid);
+                    setEditoralsBoard(data?.data.editorial_board_uuid)
+                    setEditoralsChief(data?.data.editor_in_chief_uuid)
+                } catch (error:any) {
+                  toastFailed(error.message)
+                }
+        }
+        journalEditorialBoardDataGet()
+    },[])
   
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/reporterAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/journalEditorialpaneUpdate`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -78,53 +140,11 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/reporters")
+              navigate("/journals")
             } catch (error:any) {
               toastFailed(error.message)
             }
         }
-    };
-
-    async function getImageFileObject(imageFile: FileUploaderProps) {
-        console.log({ onAdd: imageFile });
-        try {
-          const accessToken = localStorage.getItem('accessToken');
-          const formData = new FormData();
-          formData.append('file', imageFile.file);
-  
-          const response = await fetch(`${API_BASE_URL}/upload/image`, {
-            method: 'POST', 
-            body: formData, 
-            headers: {
-              'authorization': `Bearer ${accessToken}`
-            }
-          });
-  
-          if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(JSON.parse(errorMessage).message);
-          }
-  
-          const data = await response.json();
-          setValue('logo',data?.data?.image?.filename)
-          toastSuccess(data?.message);
-      
-        } catch (error: any) {
-          toastFailed(error.message);
-        }
-      }
-    function runAfterImageDelete(file: FileUploaderProps) {
-        console.log({ onDele: file });
-        setValue('logo','')
-    }
-
-    const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const value = event.target.value;
-        setCategories(prev =>
-            prev.includes(value)
-                ? prev.filter(category => category !== value)
-                : [...prev, value]
-        );
     };
   
     return (
@@ -134,7 +154,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                        <b style={{color:"green"}}>Journal of Chromatography & Separation Techniques</b>  Add/Edit Editorial Panel
+                        <b style={{color:"green"}}>{journalData?.journal_name}</b>  Add/Edit Editorial Panel
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -148,131 +168,67 @@ import {
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>                                    
                                 
                                 <div className="grid grid-cols-12 gap-6 mt-5">
-                                    <div className="col-span-6 intro-y lg:col-span-6">
-                                            <div className="input-form">
-                                                <FormLabel
-                                                    htmlFor="last_name"
-                                                    className="flex flex-col w-full sm:flex-row"
-                                                >
-                                                    Editor-in-Chief <span className="text-danger">*</span>
-                                                </FormLabel>
-                                                <div className="custom-checkbox-select">
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="1"
-                                                        checked={categories.includes("1")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Horror
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="2"
-                                                        checked={categories.includes("2")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Sci-fi
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="3"
-                                                        checked={categories.includes("3")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Action
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="4"
-                                                        checked={categories.includes("4")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Drama
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="5"
-                                                        checked={categories.includes("5")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Comedy
-                                                </label>
+                                    {/* Editorial Board Select */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="last_name"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Select Editorial Board <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <TomSelect
+                                              {...register("editorial_board_uuid")}
+                                                id="post-form-3"
+                                                value={editorialBoard}
+                                                onChange={setEditoralsBoard}
+                                                className="w-full"
+                                                multiple
+                                            >
+                                                
+                                                {editorialBoardList.map((item) => (
+                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                ))}
+                                               
+                                            </TomSelect>
+                                            {errors.editorial_board_uuid && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.editorial_board_uuid.message === "string" &&
+                                                        errors.editorial_board_uuid.message}
                                                 </div>
-                                                {errors.last_name && (
-                                                    <div className="mt-2 text-danger">
-                                                        {typeof errors.last_name.message === "string" &&
-                                                            errors.last_name.message}
-                                                    </div>
-                                                )}
-                                            </div>
+                                            )}
+                                        </div>
                                     </div>
-                                    <div className="col-span-6 intro-y lg:col-span-6">
-                                            <div className="input-form">
-                                                <FormLabel
-                                                    htmlFor="last_name"
-                                                    className="flex flex-col w-full sm:flex-row"
-                                                >
-                                                    Editorial Board <span className="text-danger">*</span>
-                                                </FormLabel>
-                                                <div className="custom-checkbox-select">
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="1"
-                                                        checked={categories.includes("1")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Horror
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="2"
-                                                        checked={categories.includes("2")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Sci-fi
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="3"
-                                                        checked={categories.includes("3")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Action
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="4"
-                                                        checked={categories.includes("4")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Drama
-                                                </label>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        value="5"
-                                                        checked={categories.includes("5")}
-                                                        onChange={handleCheckboxChange}
-                                                    />
-                                                    Comedy
-                                                </label>
-                                            </div>
-                                                {errors.last_name && (
-                                                    <div className="mt-2 text-danger">
-                                                        {typeof errors.last_name.message === "string" &&
-                                                            errors.last_name.message}
-                                                    </div>
-                                                )}
-                                            </div>
+                                    {/* Editorial Board Select */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form">
+                                            <FormLabel
+                                                htmlFor="last_name"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Select Editorial in Chief <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <TomSelect
+                                              {...register("editor_in_chief_uuid")}
+                                                id="post-form-3"
+                                                value={editorialChief}
+                                                onChange={setEditoralsChief}
+                                                className="w-full"
+                                                multiple
+                                            >
+                                                
+                                                {editorialBoardList.map((item) => (
+                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                ))}
+                                             
+                                            </TomSelect>
+                                            {errors.editor_in_chief_uuid && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.editor_in_chief_uuid.message === "string" &&
+                                                        errors.editor_in_chief_uuid.message}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                                 
