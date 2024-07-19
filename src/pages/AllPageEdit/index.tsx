@@ -23,6 +23,7 @@ import {
   
 
   interface FormData {
+    page_name : string,
     page_heading : string,
     page_heading_slug : string,
     meta_title : string,
@@ -32,6 +33,7 @@ import {
     is_active : string,
   }
   interface FormEditData {
+    page_name : string,
     page_heading : string,
     page_heading_slug : string,
     meta_title : string,
@@ -42,6 +44,11 @@ import {
     uuid : 1
   }
 
+  interface PageData{
+    label : string,
+    value : string
+  }
+
 
   function Main() {
     const navigate = useNavigate();
@@ -49,14 +56,37 @@ import {
     const allPageEditData: FormEditData = location.state;
     const [pageContent, setPageContent] = useState<string>('');
     const [pageHeadingSlug, setpageHeadingSlug] = useState("");
+    const [pagenameData, setPageNameData] = useState<PageData[]>([])
 
     useEffect(()=>{
+      const PageData = (async()=>{
+        try {
+          const accessToken = localStorage.getItem('accessToken');
+          const response = await fetch(`${API_BASE_URL}/admin/pageDropdown`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'authorization': `Bearer ${accessToken}`
+            }
+          });
+          if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(JSON.parse(errorMessage).message);
+          }
+          const data = await response.json();
+           setPageNameData(data.data)
+        } catch (error: any) {
+          toastFailed(error.message);
+        }
+       })
+       PageData();
       setPageContent(allPageEditData.page_content)
       setpageHeadingSlug(allPageEditData.page_heading_slug);
   },[])
 
     const schema = yup
       .object({
+        page_name : yup.string().required("Page Name is required"),
         page_heading : yup.string().required("Page heading is required."),
         page_heading_slug : yup.string().required("Page heading slug required."),
         meta_title : yup.string().required("Meta title required."),
@@ -77,6 +107,7 @@ import {
       mode: "onChange",
       resolver: yupResolver(schema),
       defaultValues: {
+        page_name : allPageEditData.page_name,
         page_heading: allPageEditData.page_heading,
         page_heading_slug: allPageEditData.page_heading_slug,
         meta_title: allPageEditData.meta_title,
@@ -124,7 +155,7 @@ import {
                 <>
                   <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                     <h2 className="mr-auto text-base font-medium">
-                      Sub Category Update
+                      All Page Update
                     </h2>
                     <Link to="/all-page">
                       <Button variant="primary">
@@ -137,6 +168,47 @@ import {
                       {/* BEGIN: Validation Form */}
                       <form className="validate-form"  onSubmit={handleSubmit(onSubmit)}>
                        <div className="grid grid-cols-12 gap-6 mt-5">
+                       <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form lg:col-span-6">
+                                            <FormLabel
+                                                htmlFor="validation-form-1"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Select Page<span className="text-danger">*</span>
+                                            
+                                            </FormLabel>
+                                            <FormSelect
+                                                {...register("page_name")}
+                                                formSelectSize="sm"
+                                                className={clsx({
+                                                    "sm": "mt-2 mr-2",
+                                                    "border-danger": errors.page_name,
+                                                    })}
+                                                aria-label=".form-select-lg example"
+                                                id="validation-form-1"
+                                                onChange={(event)=>{
+                                                setValue("page_name", event.target.value);
+                                                
+                                                }}
+                                            >
+                                                <option>Select Page</option>
+                                                {pagenameData.map((item) => (
+                                                <option 
+                                                key={item.value} 
+                                                value={item.value}
+                                                selected={ allPageEditData.page_name === item.value}
+                                                >{item.label}</option>
+                                                ))}
+                                            </FormSelect>
+                                            
+                                            {errors.page_name && (
+                                                <div className="mt-2 text-danger">
+                                                {typeof errors.page_name.message === "string" &&
+                                                    errors.page_name.message}
+                                                </div>
+                                            )}
+                                        </div>
+                            </div>
                             <div className="col-span-12 intro-y lg:col-span-6">
                                 <div className="input-form lg:col-span-6">
                                     <FormLabel

@@ -21,6 +21,7 @@ import {
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 
+
   interface FormData {
     page_heading : string,
     page_heading_slug : string,
@@ -30,15 +31,73 @@ import {
     page_content : string
   }
 
+  interface PageData{
+    label : string,
+    value : string
+  }
+
   
 
   function Main() {
     const navigate = useNavigate();
     const [pageContent, setPageContent] = useState<string>('');
     const [pageHeadingSlug, setpageHeadingSlug] = useState("");
+    const [pagenameData, setPageNameData] = useState<PageData[]>([])
+
+    // const pagenameData = [
+    //   {
+    //     label : "A-Z Journals",
+    //     value : "A-Z Journals"
+    //   },
+    //   {
+    //     label : "Browse By Subject",
+    //     value : "Briwse By Subject"
+    //   },
+    //   {
+    //     label : "Guidelines & Policies",
+    //     value : "Guidelines & Policies"
+    //   },
+    //   {
+    //     label : "Editorial Policies",
+    //     value : "Editorial Policies"
+    //   },
+    //   {
+    //     label  :"Online Submission",
+    //     value : "Online Submission"
+    //   },
+    //   {
+    //     label : "Instructions to Authors",
+    //     value : "Instructions to Authors"
+    //   },
+    //   {
+    //     label : "Policies",
+    //     value : "Policies"
+    //   },
+    //   {
+    //     label : "Publication ethics",
+    //     value : "Publication ethics"
+    //   },
+    //   {
+    //     label : "Reviewers",
+    //     value : "Reviewers"
+    //   },
+    //   {
+    //     label : "Terms and Conditions",
+    //     value : "Terms and Conditions"
+    //   },
+    //   {
+    //     label : "Advertising",
+    //     value : "Advertising"
+    //   },
+    //   {
+    //     label : "Conference",
+    //     value : "Conference"
+    //   }
+    // ]
    
     const schema = yup
       .object({
+        page_name : yup.string().required("Page Name is required"),
         page_heading : yup.string().required("Page heading is required."),
         page_heading_slug : yup.string().required("Page heading slug required."),
         meta_title : yup.string().required("Meta title required."),
@@ -58,7 +117,30 @@ import {
       mode: "onChange",
       resolver: yupResolver(schema),
     });
-
+   
+    useEffect(()=>{
+       const PageData = (async()=>{
+        try {
+          const accessToken = localStorage.getItem('accessToken');
+          const response = await fetch(`${API_BASE_URL}/admin/pageDropdown`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'authorization': `Bearer ${accessToken}`
+            }
+          });
+          if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(JSON.parse(errorMessage).message);
+          }
+          const data = await response.json();
+           setPageNameData(data.data)
+        } catch (error: any) {
+          toastFailed(error.message);
+        }
+       })
+       PageData()
+    },[])
 
     const onSubmit = async (payload: FormData) => {
       const result = await trigger();
@@ -109,6 +191,43 @@ import {
                       {/* BEGIN: Validation Form */}
                       <form className="validate-form"  onSubmit={handleSubmit(onSubmit)}>
                        <div className="grid grid-cols-12 gap-6 mt-5">
+                       <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form lg:col-span-6">
+                                            <FormLabel
+                                                htmlFor="validation-form-1"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Select Page<span className="text-danger">*</span>
+                                            
+                                            </FormLabel>
+                                            <FormSelect
+                                                {...register("page_name")}
+                                                formSelectSize="sm"
+                                                className={clsx({
+                                                    "sm": "mt-2 mr-2",
+                                                    "border-danger": errors.page_name,
+                                                    })}
+                                                aria-label=".form-select-lg example"
+                                                id="validation-form-1"
+                                                onChange={(event)=>{
+                                                setValue("page_name", event.target.value);
+                                                
+                                                }}
+                                            >
+                                                <option>Select Page</option>
+                                                {pagenameData.map((item) => (
+                                                <option key={item.value} value={item.value}>{item.label}</option>
+                                                ))}
+                                            </FormSelect>
+                                            
+                                            {errors.page_name && (
+                                                <div className="mt-2 text-danger">
+                                                {typeof errors.page_name.message === "string" &&
+                                                    errors.page_name.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                             <div className="col-span-12 intro-y lg:col-span-6">
                                 <div className="input-form">
                                     <FormLabel
