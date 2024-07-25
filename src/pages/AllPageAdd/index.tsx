@@ -191,7 +191,7 @@ import {
                       {/* BEGIN: Validation Form */}
                       <form className="validate-form"  onSubmit={handleSubmit(onSubmit)}>
                        <div className="grid grid-cols-12 gap-6 mt-5">
-                       <div className="col-span-12 intro-y lg:col-span-6">
+                            <div className="col-span-12 intro-y lg:col-span-6">
                                         <div className="input-form lg:col-span-6">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
@@ -227,7 +227,7 @@ import {
                                                 </div>
                                             )}
                                         </div>
-                                    </div>
+                            </div>
                             <div className="col-span-12 intro-y lg:col-span-6">
                                 <div className="input-form">
                                     <FormLabel

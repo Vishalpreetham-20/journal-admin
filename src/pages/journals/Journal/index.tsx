@@ -33,8 +33,8 @@ interface JournalInterface{
   image_url :string;
   issn : string,
   whatsapp_number : string,
-  is_open_access : string,
-  is_active : string,
+  is_open_access : Boolean,
+  is_active : Boolean,
   createdAt : string,
   updatedAt : string,
   uuid : string,
@@ -151,6 +151,7 @@ function Main() {
   const toggleExpandedRow = (index: number | null) => {
     setExpandedRow(index === expandedRow ? null : index);
   };
+
   return (
     <>
         <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
@@ -242,7 +243,7 @@ function Main() {
             </Table.Thead>
             <Table.Tbody>
               {map(journalListData, (item, index) => {
-                  const [isHovered, setIsHovered] = useState(false);
+                  
                  return(
                   <Table.Tr key={index} className="intro-x">
                   <Table.Td  className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
@@ -270,11 +271,9 @@ function Main() {
                       height: '100px',
                       objectFit: 'contain',
                       transition: 'transform 0.3s ease',
-                      transform: isHovered ? 'scale(3.5)' : 'scale(1)',
-                      zIndex: isHovered ? 10: 1,
+                    
                     }}
-                    onMouseEnter={() => setIsHovered(true)}
-                    onMouseLeave={() => setIsHovered(false)}
+                   
                   />
                   </Table.Td>
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
