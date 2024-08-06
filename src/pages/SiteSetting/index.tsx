@@ -28,7 +28,7 @@ import {
     white_logo : any,
     email : any,
     phone : any,
-    reprint_advertisement : any,
+    reprint_advertisement? : any,
     address : any,
     registered_address : any,
     copyright_text : any,
@@ -52,7 +52,7 @@ import {
     white_logo : any,
     email : any,
     phone : any,
-    reprint_advertisement : any,
+    reprint_advertisement? : any,
     address : any,
     registered_address : any,
     copyright_text : any,
@@ -158,7 +158,7 @@ import {
         white_logo : yup.string().required("White Logo is required."),
         email: yup.string().email("Invalid email format").required("Email is required"),
         phone: yup.string().required("Phone is required"),
-        reprint_advertisement: yup.string().required("Reprint/Advertisement is required"),
+        reprint_advertisement: yup.string().notRequired(),
         address : yup.string().required("Address is required"),
         registered_address : yup.string().required("Registered address is required."),
         copyright_text: yup.string().required("Copyright text is required"),
@@ -459,7 +459,7 @@ import {
                                  className="flex flex-col w-full sm:flex-row"
                              >
                                  
-                                 Reprint/ Advertisement<span className="text-danger">*</span>
+                                 Reprint/ Advertisement<span className="text-danger"></span>
                              </FormLabel>
                              <FormInput
                                  {...register("reprint_advertisement")}

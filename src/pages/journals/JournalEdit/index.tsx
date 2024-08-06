@@ -19,7 +19,8 @@ import {
   import API_BASE_URL from "@/stores/constant";
   import {useState, useEffect} from 'react';
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  
+  import 'react-phone-number-input/style.css'
+  import PhoneInput from 'react-phone-number-input';
 
   interface JournalClassificationDataInterface{
     _id : string,
@@ -57,6 +58,7 @@ import {
     const [previousImage, setPreviousImage] = useState<string | undefined>(
       undefined
     );
+    const [phone, setPhone] = useState("32423432")
 
 
     useEffect(()=>{
@@ -170,6 +172,9 @@ import {
       console.log({ onDele: file });
       setValue('logo','')
   }
+  const handlePhoneChange = (value: any) => {
+    setPhone(value);
+  };
   
     return (
       <>
@@ -314,7 +319,7 @@ import {
                                             >
                                                 Wahtsapp Number<span className="text-danger">*</span>
                                             </FormLabel>
-                                            <FormInput
+                                            {/* <FormInput
                                                 {...register("whatsapp_number")}
                                                 id="mobile"
                                                 type="text"
@@ -323,7 +328,19 @@ import {
                                                     "border-danger": errors.whatsapp_number,
                                                 })}
                                                 placeholder="+91- XXXXXXXXXX"
-                                            />
+                                            /> */}
+                                             <PhoneInput
+                                             {...register("whatsapp_number")}
+                                             country="US"
+                                            value={phone}
+                                            className={clsx(
+                                                "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",
+                                                {
+                                                  "border-red-500": errors.whatsapp_number, 
+                                                  "border-gray-300": !errors.whatsapp_number 
+                                                }
+                                              )}
+                                            onChange={handlePhoneChange} />
                                             {errors.whatsapp_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.whatsapp_number.message === "string" &&

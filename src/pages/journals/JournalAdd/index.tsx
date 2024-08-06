@@ -23,6 +23,9 @@ import {
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
+  import 'react-phone-number-input/style.css'
+  import PhoneInput from 'react-phone-number-input';
+  import './style.css'
  
    interface JournalClassificationDataInterface{
     _id : string,
@@ -30,7 +33,7 @@ import {
     uuid : string
    }
   interface FormData {
-    journal_classification_uuid: string;
+    journal_classificavation_uuid?: string;
     journal_name: string;
     issn: string;
     whatsapp_number: string;
@@ -41,8 +44,11 @@ import {
   function Main() {
     const navigate = useNavigate();
     const [journalClassificationData, setJournalClassificationData] = useState<JournalClassificationDataInterface[]>([]);
-    
-
+    const [phone, setPhone] = useState("")
+    const validatePhoneNumber = (value: string | undefined) => {
+        const numberOnly = value?.replace(/^\+\d+\s*/, ''); 
+        return numberOnly?.length === 10 ? true : 'Phone number must be exactly 10 digits';
+      };
 
     useEffect(()=>{
         const journalList = async()=>{
@@ -75,7 +81,9 @@ import {
             journal_classification_uuid: yup.string().required('Journal Classification is required'),
             journal_name: yup.string().required('Journal name is required'),
             issn: yup.string().required('ISSN is required'),
-            whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
+            // whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
+            whatsapp_number: yup.string().required('WhatsApp number is required'),
+            // .matches(/^\d{10}$/, 'WhatsApp number must be exactly 10 digits'),
             logo: yup.string().required('Logo is required'),
             is_open_access : yup.string().required('IS open Access is required'),
         })
@@ -151,7 +159,9 @@ import {
         setValue('logo','')
     }
 
-   
+    const handlePhoneChange = (value: any) => {
+        setPhone(value);
+      };
   
     return (
         <>
@@ -290,7 +300,7 @@ import {
                                             >
                                                 Wahtsapp Number<span className="text-danger">*</span>
                                             </FormLabel>
-                                            <FormInput
+                                            {/* <FormInput
                                                 {...register("whatsapp_number")}
                                                 id="mobile"
                                                 type="text"
@@ -299,7 +309,21 @@ import {
                                                     "border-danger": errors.whatsapp_number,
                                                 })}
                                                 placeholder="+91- XXXXXXXXXX"
-                                            />
+                                            /> */}
+                                        
+                                            <PhoneInput
+                                             {...register("whatsapp_number")}
+                                             country="US"
+                                            value={phone}
+                                            className={clsx(
+                                                "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",
+                                                {
+                                                  "border-red-500": errors.whatsapp_number, 
+                                                  "border-gray-300": !errors.whatsapp_number 
+                                                }
+                                              )}
+                                            onChange={handlePhoneChange} />
+
                                             {errors.whatsapp_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.whatsapp_number.message === "string" &&

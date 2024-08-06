@@ -128,7 +128,7 @@ function Main() {
     if(deleteItemUUID !== ""){
       try {
         const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/reporterDelete/${deleteItemUUID}`, {
+        const response = await fetch(`${API_BASE_URL}/admin/journalDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`
@@ -337,7 +337,7 @@ function Main() {
                           setDeleteItemUUID("")
                           event.preventDefault();
                           setDeleteConfirmationModal(true);
-                          // setDeleteItemUUID(item.uuid);
+                          setDeleteItemUUID(item.uuid);
                         }}
                       >
                         <Lucide icon="Trash2" className="w-4 h-4 mr-1" /> 

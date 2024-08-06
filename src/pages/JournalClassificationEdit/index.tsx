@@ -176,6 +176,7 @@ import {
                                         id="validation-form-2"
                                         type="text"
                                         name="title"
+                                        onChange={(event)=>{setValue("name", event.target.value)}}
                                         className={clsx({
                                         "border-danger": errors.name,
                                         })}
