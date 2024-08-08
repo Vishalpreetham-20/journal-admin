@@ -238,7 +238,7 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.journal_name,
                                                 })}
-                                                placeholder="Enter First Name"
+                                                placeholder="Enter Journal Name"
                                             />
                                             {errors.journal_name && (
                                                 <div className="mt-2 text-danger">

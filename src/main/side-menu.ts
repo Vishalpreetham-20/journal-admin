@@ -57,6 +57,16 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
     title: "Site Setting",
     pathname: "/site-setting"
   },
+  {
+    icon: "HardDrive",
+    title: "Articles",
+    pathname: "/article-list"
+  },
+  {
+    icon: "HardDrive",
+    title: "Article Types",
+    pathname: "/article-types-list"
+  }
 ]:[
   {
     icon: "Home",

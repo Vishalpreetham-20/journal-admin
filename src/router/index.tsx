@@ -20,6 +20,12 @@ import AllPageAdd from "../pages/AllPageAdd";
 import AllPageEdit from "../pages/AllPageEdit";
 import HomePage from "../pages/HomePage";
 import SiteSetting from "../pages/SiteSetting";
+import Article from "../pages/Article";
+import ArticaleAdd from "../pages/Article/ArticleAdd";
+import ArticleTypes from "../pages/ArticleTypes";
+import ArticleTypesAdd from "../pages/ArticleTypes/ArticleTypesAdd";
+import ArticleTypesEdit from "../pages/ArticleTypes/ArticleTypesEdit";
+
 import NewsContent from "../pages/NewsContent";
 import NewsContentAdd from "../pages/NewsContentAdd";
 import NewsContentEdit from "../pages/NewsContentEdit";
@@ -80,6 +86,11 @@ function Router() {
             <Route path="all-page-edit" element={<AllPageEdit />} />
             <Route path="home-page" element={<HomePage />} />
             <Route path="site-setting" element={<SiteSetting />} />
+            <Route path="article-list"  element={<Article />} />
+            <Route path="article-add" element={<ArticaleAdd />}  />
+            <Route path="article-types-list" element={<ArticleTypes />}  />
+            <Route path="article-types-add" element={<ArticleTypesAdd />}  />
+            <Route path="article-types-edit" element={<ArticleTypesEdit />}  />
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />
             <Route path="news-content-edit" element={<NewsContentEdit />} />
