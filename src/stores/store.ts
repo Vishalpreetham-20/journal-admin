@@ -8,6 +8,7 @@ import journalReducer from "./journals/journalReducer";
 import journalClassificationReducer from "./journalclassification/journalsClassificationReducer";
 import editorialBoardReducer from "./editorialBoard/editorialBoardReducer";
 import allpagereducer from "./allpage/allpagereducer";
+import articleTypeReducer from "./articleTypes/articleTypeReducer";
 import newscontentreducer from "./newscontent/newscontentreducer";
 import dashboardReducer from "./dashboard/dashboardReducer";
 
@@ -22,6 +23,7 @@ export const store = configureStore({
     journalclassification : journalClassificationReducer,
     editorialBoard : editorialBoardReducer,
     allpage : allpagereducer,
+    articleType : articleTypeReducer,
     newscontent : newscontentreducer,
     dashboard : dashboardReducer
   },

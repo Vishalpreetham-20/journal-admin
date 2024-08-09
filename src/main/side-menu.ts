@@ -59,13 +59,13 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
   },
   {
     icon: "HardDrive",
-    title: "Articles",
-    pathname: "/article-list"
+    title: "Article Types",
+    pathname: "/article-types-list"
   },
   {
     icon: "HardDrive",
-    title: "Article Types",
-    pathname: "/article-types-list"
+    title: "Articles",
+    pathname: "/article-list"
   }
 ]:[
   {

@@ -22,6 +22,9 @@ import {
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
   import "react-image-upload/dist/index.css";
+  import 'react-phone-number-input/style.css'
+  import PhoneInput from 'react-phone-number-input';
+  import Switch from 'react-switch';
 
   interface FormData {
     color_logo : any,
@@ -35,17 +38,22 @@ import {
     map_iframe : any,
     facebook_icon : any,
     facebook_link : any,
+    facebook_is_active : any,
     linkedin_icon : any,
     linkedin_link : any,
+    linkedin_is_active : any,
     twitter_icon : any,
-    twitter_link : any, 
+    twitter_link : any,
+    twitter_is_active : any,
     instagram_icon : any,
-    instagram_link : any
+    instagram_link : any,
+    instagram_is_active : any
   }
   interface socialMediaLink{
     name : string,
     icon : string,
-    link : string
+    link : string,
+    is_active : boolean
   }
   interface FormEditData {
     color_logo : any,
@@ -75,7 +83,7 @@ import {
         registered_address : "",
         copyright_text : "",
         map_iframe : "",
-        social_media_link : [{name : "",icon :"", link:""}]
+        social_media_link : [{name : "",icon :"", link:"", is_active : false}]
     }
     const [address, setAddress] = useState<string>('');
     const [registered_address, setregisteredAddress] = useState<string>('');
@@ -88,7 +96,11 @@ import {
         undefined
       );
     const [update, setUpdate] = useState(9);
-
+    const [phone, setPhone] = useState("");
+    const [isActiveFacebook, setIsActiveFacebook] = useState<boolean>(false);
+    const [isActiveLinkedin, setIsActiveLinkedin] = useState<boolean>(false);
+    const [isActiveTwitter, setIsActiveTwitter] = useState<boolean>(false);
+    const [isActiveInstagram, setIsActiveInstagram] = useState<boolean>(false);
     useEffect(()=>{
       const PageData = (async()=>{
         try {
@@ -115,31 +127,41 @@ import {
           setPreviousUploadedColorLogo(data?.data?.color_logo_url);
           setPreviousUploadedWhiteLogo(data?.data.white_logo_url);
           setValue('phone', data.data?.phone)
+          setPhone(data.data?.phone)
           setValue('email', data.data?.email)
           setValue('reprint_advertisement', data.data?.reprint_advertisement)
           setValue('copyright_text', data.data?.copyright_text)
+         
           // setValue('reprint_advertisement', data.data?.reprint_advertisement)
 
-          data.data?.social_media_link.forEach((item: { name: string; icon: any; link: any; }) => {
+          data.data?.social_media_link.forEach((item: { name: string; icon: any; link: any; is_active:any }) => {
             if (item?.name === 'facebook') {
               
               setValue('facebook_icon', item.icon || ''); 
               setValue('facebook_link', item.link || '');
+              setValue("facebook_is_active", item.is_active || false);
+              setIsActiveFacebook(item.is_active || false)
             }
             if (item?.name === 'linkedin') {
               
               setValue('linkedin_icon', item.icon || ''); 
               setValue('linkedin_link', item.link || '');
+              setValue("linkedin_is_active", item.is_active || false);
+              setIsActiveLinkedin(item.is_active || false)
             }
             if (item?.name === 'twitter') {
               
               setValue('twitter_icon', item.icon || ''); 
               setValue('twitter_link', item.link || '');
+              setValue("twitter_is_active", item.is_active || false);
+              setIsActiveTwitter(item.is_active || false)
             }
             if (item?.name === 'instagram') {
               
               setValue('instagram_icon', item.icon || ''); 
               setValue('instagram_link', item.link || '');
+              setValue("instagram_is_active", item.is_active || false);
+              setIsActiveInstagram(item.is_active || false)
             }
             
           });
@@ -165,12 +187,16 @@ import {
         map_iframe : yup.string().required("Map iframe is required"),
         facebook_icon : yup.string().required("Facebook icon is requred."),
         facebook_link : yup.string().required('Facebook Link is required'),
+        facebook_is_active : yup.boolean().required('Facebook is active required'),
         linkedin_icon : yup.string().required('Linkedin icon is required.'),
         linkedin_link : yup.string().required('Linkedin Link is required'),
+        linkedin_is_active : yup.boolean().required('Linkedin is active required'),
         twitter_icon : yup.string().required('Twitter icon is required'),
         twitter_link : yup.string().required('Twtter Link is required.'),
+        twitter_is_active : yup.boolean().required('Twitter is active required'),
         instagram_icon : yup.string().required('Instagram icon is required.'),
-        instagram_link : yup.string().required('Instagram  Link is required.')
+        instagram_link : yup.string().required('Instagram  Link is required.'),
+        instagram_is_active : yup.boolean().required('Instagram is active required'),
       })
       .required();
   
@@ -199,22 +225,26 @@ import {
           {
             name : 'facebook',
             icon : payload.facebook_icon,
-            link : payload.facebook_link
+            link : payload.facebook_link,
+            is_active : payload.facebook_is_active
           },
           {
             name : 'instagram',
             icon : payload.instagram_icon,
-            link : payload.instagram_link
+            link : payload.instagram_link,
+            is_active : payload.instagram_is_active
           },
           {
             name : 'twitter',
             icon : payload.twitter_icon,
-            link : payload.twitter_link
+            link : payload.twitter_link,
+            is_active : payload.twitter_is_active
           },
           {
             name : 'linkedin',
             icon : payload.linkedin_icon,
-            link : payload.linkedin_link
+            link : payload.linkedin_link,
+            is_active : payload.linkedin_is_active
           }
         ]
         let payloadData = {
@@ -318,6 +348,11 @@ import {
         console.log({ onDele: file });
         setValue('white_logo','')
       }
+
+      const handlePhoneChange = (value: any) => {
+        setPhone(value);
+        setValue('phone', value);
+      };
   
     return (
       <>
@@ -430,7 +465,7 @@ import {
                                         
                                         Phone<span className="text-danger">*</span>
                                     </FormLabel>
-                                    <FormInput
+                                    {/* <FormInput
                                         {...register("phone")}
                                         id="validation-form-2"
                                         type="text"
@@ -439,7 +474,20 @@ import {
                                         "border-danger": errors.phone,
                                         })}
                                         placeholder="Enter Phone Number"
-                                    />
+                                    /> */}
+                                    <PhoneInput
+                                             {...register("phone")}
+                                             international
+                                             defaultCountry="US"
+                                            value={phone}
+                                            className={clsx(
+                                                "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",
+                                                {
+                                                  "border-red-500": errors.phone, 
+                                                  "border-gray-300": !errors.phone 
+                                                }
+                                              )}
+                                            onChange={handlePhoneChange} />
                                     {errors.phone && (
                                         <div className="mt-2 text-danger">
                                         {typeof errors.phone.message === "string" &&
@@ -591,33 +639,36 @@ import {
                     </div>
 
                     <div className="grid grid-cols-12 gap-6 mt-5">
-                       <div className="input-form lg:col-span-4">
+                       <div className="input-form lg:col-span-3">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
                             Social Media Name<span className="text-danger">*</span>
                           </FormLabel>
-                        
                         </div>   
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
                             Icon<span className="text-danger">*</span>
                           </FormLabel>
-                         
                         </div> 
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                            Lnk<span className="text-danger">*</span>
+                            Link<span className="text-danger">*</span>
+                          </FormLabel>
+                        </div> 
+                        <div className="input-form lg:col-span-3">
+                          <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                            Status<span className="text-danger">*</span>
                           </FormLabel>
                          
                         </div> 
                     </div>
                     <div className="grid grid-cols-12 gap-6 mt-5">
-                       <div className="input-form lg:col-span-4">
+                       <div className="input-form lg:col-span-3">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
                             Facebook<span className="text-danger">*</span>
                           </FormLabel>
                           
                         </div>   
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                          <FormInput
                                  {...register("facebook_icon")}
                                  id="validation-form-2"
@@ -630,7 +681,7 @@ import {
                              />
                          
                         </div> 
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                           <FormInput
                                  {...register("facebook_link")}
                                  id="validation-form-2"
@@ -643,15 +694,37 @@ import {
                              />
                          
                         </div> 
+                        <div className="input-form lg:col-span-3">
+                           <div className="flex items-center">
+                                <span className="mr-2">{isActiveFacebook ? "Active" : "Inactive"}</span>
+                                <Switch
+                                    checked={isActiveFacebook}
+                                    onChange={(checked: boolean) =>{ 
+                                      setIsActiveFacebook(checked);
+                                      setValue("facebook_is_active", checked)
+                                    }}
+                                    onColor="#0d65ff"
+                                    offColor="#cccccc"
+                                    onHandleColor="#ffffff"
+                                    offHandleColor="#ffffff"
+                                    handleDiameter={20}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
+                                    height={20}
+                                    width={48}
+                                    className="react-switch"
+                                />
+                            </div>
+                        </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mt-5">
-                       <div className="input-form lg:col-span-4">
+                       <div className="input-form lg:col-span-3">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
                             Linkedin<span className="text-danger">*</span>
                           </FormLabel>
                           
                         </div>   
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                          <FormInput
                                  {...register("linkedin_icon")}
                                  id="validation-form-2"
@@ -664,7 +737,7 @@ import {
                              />
                          
                         </div> 
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                           <FormInput
                                  {...register("linkedin_link")}
                                  id="validation-form-2"
@@ -677,15 +750,37 @@ import {
                              />
                          
                         </div> 
+                        <div className="input-form lg:col-span-3">
+                           <div className="flex items-center">
+                                <span className="mr-2">{isActiveLinkedin ? "Active" : "Inactive"}</span>
+                                <Switch
+                                    checked={isActiveLinkedin}
+                                    onChange={(checked: boolean) => {
+                                      setIsActiveLinkedin(checked);
+                                      setValue("linkedin_is_active", checked)
+                                    }}
+                                    onColor="#0d65ff"
+                                    offColor="#cccccc"
+                                    onHandleColor="#ffffff"
+                                    offHandleColor="#ffffff"
+                                    handleDiameter={20}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
+                                    height={20}
+                                    width={48}
+                                    className="react-switch"
+                                />
+                            </div>
+                        </div>
                     </div>
                     <div className="grid grid-cols-12 gap-6 mt-5">
-                       <div className="input-form lg:col-span-4">
+                       <div className="input-form lg:col-span-3">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
                             Twitter<span className="text-danger">*</span>
                           </FormLabel>
                           
                         </div>   
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                          <FormInput
                                  {...register("twitter_icon")}
                                  id="validation-form-2"
@@ -698,7 +793,7 @@ import {
                              />
                          
                         </div> 
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                           <FormInput
                                  {...register("twitter_link")}
                                  id="validation-form-2"
@@ -711,15 +806,37 @@ import {
                              />
                          
                         </div> 
+                        <div className="input-form lg:col-span-3">
+                           <div className="flex items-center">
+                                <span className="mr-2">{isActiveTwitter ? "Active" : "Inactive"}</span>
+                                <Switch
+                                    checked={isActiveTwitter}
+                                    onChange={(checked: boolean) =>{ 
+                                      setIsActiveTwitter(checked);
+                                      setValue("twitter_is_active", checked)
+                                    }}
+                                    onColor="#0d65ff"
+                                    offColor="#cccccc"
+                                    onHandleColor="#ffffff"
+                                    offHandleColor="#ffffff"
+                                    handleDiameter={20}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
+                                    height={20}
+                                    width={48}
+                                    className="react-switch"
+                                />
+                            </div>
+                        </div>
                     </div>  
                     <div className="grid grid-cols-12 gap-6 mt-5">
-                       <div className="input-form lg:col-span-4">
+                       <div className="input-form lg:col-span-3">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
                             Instagram<span className="text-danger">*</span>
                           </FormLabel>
                           
                         </div>   
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                          <FormInput
                                  {...register("instagram_icon")}
                                  id="validation-form-2"
@@ -732,7 +849,7 @@ import {
                              />
                          
                         </div> 
-                        <div className="input-form lg:col-span-4">
+                        <div className="input-form lg:col-span-3">
                           <FormInput
                                  {...register("instagram_link")}
                                  id="validation-form-2"
@@ -745,6 +862,28 @@ import {
                              />
                          
                         </div> 
+                        <div className="input-form lg:col-span-3">
+                           <div className="flex items-center">
+                                <span className="mr-2">{isActiveInstagram ? "Active" : "Inactive"}</span>
+                                <Switch
+                                    checked={isActiveInstagram}
+                                    onChange={(checked: boolean) => {
+                                      setIsActiveInstagram(checked)
+                                      setValue("instagram_is_active", checked)
+                                    }}
+                                    onColor="#0d65ff"
+                                    offColor="#cccccc"
+                                    onHandleColor="#ffffff"
+                                    offHandleColor="#ffffff"
+                                    handleDiameter={20}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
+                                    height={20}
+                                    width={48}
+                                    className="react-switch"
+                                />
+                            </div>
+                        </div>
                     </div> 
                         <div className="grid grid-cols-12 gap-6 mt-5">
                             <div className="col-span-12 intro-y lg:col-span-6"></div>

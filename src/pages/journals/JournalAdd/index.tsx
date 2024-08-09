@@ -25,6 +25,7 @@ import {
   import "@/styles/custom.css";
   import 'react-phone-number-input/style.css'
   import PhoneInput from 'react-phone-number-input';
+  import 'react-phone-number-input/style.css'
   import './style.css'
  
    interface JournalClassificationDataInterface{
@@ -45,10 +46,10 @@ import {
     const navigate = useNavigate();
     const [journalClassificationData, setJournalClassificationData] = useState<JournalClassificationDataInterface[]>([]);
     const [phone, setPhone] = useState("")
-    const validatePhoneNumber = (value: string | undefined) => {
-        const numberOnly = value?.replace(/^\+\d+\s*/, ''); 
-        return numberOnly?.length === 10 ? true : 'Phone number must be exactly 10 digits';
-      };
+    // const validatePhoneNumber = (value: string | undefined) => {
+    //     const numberOnly = value?.replace(/^\+\d+\s*/, ''); 
+    //     return numberOnly?.length === 10 ? true : 'Phone number must be exactly 10 digits';
+    //   };
 
     useEffect(()=>{
         const journalList = async()=>{
@@ -313,8 +314,9 @@ import {
                                         
                                             <PhoneInput
                                              {...register("whatsapp_number")}
-                                             country="US"
-                                            value={phone}
+                                             international
+                                             defaultCountry="US"
+                                             value={phone}
                                             className={clsx(
                                                 "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",
                                                 {

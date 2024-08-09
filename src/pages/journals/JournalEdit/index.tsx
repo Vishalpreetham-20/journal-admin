@@ -58,10 +58,11 @@ import {
     const [previousImage, setPreviousImage] = useState<string | undefined>(
       undefined
     );
-    const [phone, setPhone] = useState("32423432")
+    const [phone, setPhone] = useState("")
 
 
     useEffect(()=>{
+      setPhone(journalEditData.whatsapp_number)
       setPreviousImage(journalEditData.image_url);
   },[])
     useEffect(()=>{
@@ -331,7 +332,8 @@ import {
                                             /> */}
                                              <PhoneInput
                                              {...register("whatsapp_number")}
-                                             country="US"
+                                             international
+                                             defaultCountry="US"
                                             value={phone}
                                             className={clsx(
                                                 "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",

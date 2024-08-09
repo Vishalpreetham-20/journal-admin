@@ -283,8 +283,9 @@ import {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Article Type <span className="text-danger">*</span>&nbsp;&nbsp;
+                                                <Link to="/article-types-add">
                                                 <span style={{color:"#0d65ff", fontSize:10, cursor: "pointer"}}> + Article Type &gt;&gt;</span>
-                                            
+                                                </Link>
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("journal_classification_uuid")}

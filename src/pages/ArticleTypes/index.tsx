@@ -1,18 +1,15 @@
 import {map}from "lodash";
 import clsx from "clsx";
 import { useState, useRef, useEffect, ChangeEvent } from "react";
-import fakerData from "@/utils/faker";
 import Button from "@/components/Base/Button";
-import Pagination from "@/components/Base/Pagination";
 import { FormInput, FormSelect } from "@/components/Base/Form";
 import Lucide from "@/components/Base/Lucide";
-import Tippy from "@/components/Base/Tippy";
 import { Dialog, Menu } from "@/components/Base/Headless";
 import Table from "@/components/Base/Table";
 import { Link } from "react-router-dom";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
-import { journalList } from "@/stores/journals/actions";
+import { articleTypeList } from "@/stores/articleTypes/action";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
@@ -24,21 +21,15 @@ interface JournalDataInterface{
   uuid : string
  }
 
-interface JournalInterface{
+interface ArticleTypeInterface{
   _id: string,
-  journal_classification_uuid : string,
-  journal_name : string,
-  journal_slug : string,
-  logo : string,
-  image_url :string;
-  issn : string,
-  whatsapp_number : string,
-  is_open_access : Boolean,
+  journal_uuid : string,
+  name : string,
+  journal_name: string,
   is_active : Boolean,
   createdAt : string,
   updatedAt : string,
-  uuid : string,
-  journal_classifications_name : string
+  uuid : string
 }
 
 
@@ -52,12 +43,11 @@ function Main() {
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const journalListData: JournalInterface[] =  useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.count:0)
+  const articleTypeListData: ArticleTypeInterface[] =  useSelector((state: RootState) =>(state.articleType?.articleTypedData!=undefined)?state.articleType?.articleTypedData?.data:[]);
+  const totalItems = useSelector((state: RootState) =>(state.articleType?.articleTypedData!=undefined)?state.articleType?.articleTypedData?.count:0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
-  const [classificationUUID, setClassificationUUID] = useState("");
+  const [journalUUID, setJournalUUID] = useState("");
  
   useEffect(()=>{
     const journalList = async()=>{
@@ -113,8 +103,8 @@ function Main() {
   };
 
   useEffect(()=>{
-    dispatch(journalList(currentPage,itemsPerPage,search,classificationUUID))
-  },[currentPage,itemsPerPage,search,classificationUUID])
+    dispatch(articleTypeList(currentPage,itemsPerPage,search,journalUUID))
+  },[currentPage,itemsPerPage,search,journalUUID])
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(parseInt(event.target.value, 10));
@@ -127,7 +117,7 @@ function Main() {
     if(deleteItemUUID !== ""){
       try {
         const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/admin/journalDelete/${deleteItemUUID}`, {
+        const response = await fetch(`${API_BASE_URL}/admin/articleTypeDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`
@@ -140,7 +130,7 @@ function Main() {
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(journalList(currentPage,itemsPerPage,search, classificationUUID))
+        dispatch(articleTypeList(currentPage,itemsPerPage,search, journalUUID))
       } catch (error:any) {
         toastFailed(error.message);
       }
@@ -177,7 +167,7 @@ function Main() {
                       aria-label=".form-select-lg example"
                       id="validation-form-1"
                       onChange={(event)=>{
-                        setClassificationUUID(event.target.value);
+                        setJournalUUID(event.target.value);
                       }}
               >
              <option value="">Select Journal </option>
@@ -212,6 +202,9 @@ function Main() {
                   Sr. No.
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
+                  Journal Name
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
                   Article Type Name
                 </Table.Th>
                 
@@ -224,7 +217,7 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {map(journalListData, (item, index) => {
+              {map(articleTypeListData, (item, index) => {
                   
                  return(
                   <Table.Tr key={index} className="intro-x">
@@ -235,10 +228,14 @@ function Main() {
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small>{item.journal_classifications_name}</small>
+                        <small>{item.journal_name}</small>
                     </div>
                   </Table.Td>
-                  
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div className="flex">
+                        <small>{item.name}</small>
+                    </div>
+                  </Table.Td>
                   
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div
@@ -266,7 +263,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/journal-edit" state={item}>
+                      <Link className="flex items-center mr-3" to="/article-types-edit" state={item}>
                         {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
                         <FiEdit color="text-primary"/>
                       </Link>
@@ -291,7 +288,7 @@ function Main() {
                  )
              
                     })}
-              {Array.isArray(journalListData) && journalListData.length === 0 && (
+              {Array.isArray(articleTypeListData) && articleTypeListData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
@@ -303,7 +300,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               )}
-              {!Array.isArray(journalListData) && (
+              {!Array.isArray(articleTypeListData) && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
