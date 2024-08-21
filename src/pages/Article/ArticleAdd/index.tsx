@@ -244,8 +244,9 @@ import {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Select Volume & Issue <span className="text-danger">*</span>&nbsp;&nbsp;
-                                                <span style={{color:"#0d65ff", fontSize:10,cursor: "pointer"}}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
-                                            
+                                                <Link to="/articles-volume-and-issue-add">
+                                                 <span style={{color:"#0d65ff", fontSize:10,cursor: "pointer"}}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
+                                                </Link>
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("journal_classification_uuid")}

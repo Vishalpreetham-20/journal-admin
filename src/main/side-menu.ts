@@ -66,6 +66,26 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
     icon: "HardDrive",
     title: "Articles",
     pathname: "/article-list"
+  },  
+  {
+    icon: "HardDrive",
+    title: "Articles Voume & Issue",
+    pathname: "/articles-volume-and-issue"
+  },
+  {
+    icon : "HardDrive",
+    title : "Year Wise Published Articles",
+    pathname : "/year-wise-published-articles"
+  },
+  {
+    icon : "HardDrive",
+    title : "Journal Highlight",
+    pathname : "/journal-highlight"
+  },
+  {
+    icon : "HardDrive",
+    title : "Special Issue & Advertisement Banners",
+    pathname : "/special-issue-and-advertisement-banners"
   }
 ]:[
   {

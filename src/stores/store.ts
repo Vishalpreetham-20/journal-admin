@@ -9,6 +9,8 @@ import journalClassificationReducer from "./journalclassification/journalsClassi
 import editorialBoardReducer from "./editorialBoard/editorialBoardReducer";
 import allpagereducer from "./allpage/allpagereducer";
 import articleTypeReducer from "./articleTypes/articleTypeReducer";
+import articleVolumeissueReducer from "./articleVolumeIssue/articleVolumeissueReducer";
+import yearwisePublishedArticleReducer from "./YearwisePublishedArticle/yearwisePublishedArticleReducer";
 import newscontentreducer from "./newscontent/newscontentreducer";
 import dashboardReducer from "./dashboard/dashboardReducer";
 
@@ -24,6 +26,8 @@ export const store = configureStore({
     editorialBoard : editorialBoardReducer,
     allpage : allpagereducer,
     articleType : articleTypeReducer,
+    articleVolumeissue : articleVolumeissueReducer,
+    yearwisePublishedArticle : yearwisePublishedArticleReducer,
     newscontent : newscontentreducer,
     dashboard : dashboardReducer
   },
