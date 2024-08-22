@@ -30,23 +30,15 @@ import {
    }
   interface FormData {
     journal_uuid?: string;
-    name: string;
-
+    highlight_name: string;
+    highlight_content : string;
+    image : string;
   }
   
   function Main() {
     const navigate = useNavigate();
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
-    const issueType = [
-        {
-            label : "Regular issue",
-            value : "regular"
-        },
-        {
-            label : "Special issue",
-            value : "special"
-        }
-    ]
+   
 
     useEffect(()=>{
         const journalList = async()=>{
@@ -77,8 +69,9 @@ import {
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
-            name: yup.string().required('Article type  is required'),
-            logo : yup.string().notRequired()
+            highlight_name: yup.string().required('Highlight name  is required'),
+            highlight_content : yup.string().required("Highlight content is required"),
+            image : yup.string().required("Image is required.")
         })
         .required();
   
@@ -98,7 +91,7 @@ import {
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/articleTypeAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/JournalHighlightAdd`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -112,7 +105,7 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/article-types-list")
+              navigate("/journal-highlight")
             } catch (error:any) {
               toastFailed(error.message)
             }
@@ -141,7 +134,7 @@ import {
           }
   
           const data = await response.json();
-          setValue('logo',data?.data?.image?.filename)
+          setValue('image',data?.data?.image?.filename)
           toastSuccess(data?.message);
       
         } catch (error: any) {
@@ -150,7 +143,7 @@ import {
       }
     function runAfterImageDelete(file: FileUploaderProps) {
         console.log({ onDele: file });
-        setValue('logo','')
+        setValue('image','')
     }
 
   
@@ -226,20 +219,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_uuid")}
+                                                {...register("highlight_name")}
                                                 id="validation-form-2"
                                                 type="text"
-                                                name="reprint_advertisement"
+                                                name="highlight_name"
                                                 className={clsx({
                                                 "border-danger": errors.journal_uuid,
                                                 })}
                                                 placeholder="Enter Journal Highlight Name"
                                             />
                                             
-                                            {errors.journal_uuid && (
+                                            {errors.highlight_name && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_uuid.message === "string" &&
-                                                    errors.journal_uuid.message}
+                                                {typeof errors.highlight_name.message === "string" &&
+                                                    errors.highlight_name.message}
                                                 </div>
                                             )}
                                         </div>
@@ -254,18 +247,18 @@ import {
                                                 Journal Highlight Content<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
-                                                {...register("journal_uuid")}
+                                                {...register("highlight_content")}
                                                 id="first_name"
-                                                name="journal_uuid"
+                                                name="highlight_content"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_uuid,
+                                                    "border-danger": errors.highlight_content,
                                                 })}
                                                 placeholder="Enter Journal Highlight Content"
                                             />
-                                            {errors.journal_uuid && (
+                                            {errors.highlight_content && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_uuid.message === "string" &&
-                                                        errors.journal_uuid.message}
+                                                    {typeof errors.highlight_content.message === "string" &&
+                                                        errors.highlight_content.message}
                                                 </div>
                                             )}
                                         </div>
@@ -278,10 +271,10 @@ import {
                                             onFileAdded={(img) => getImageFileObject(img)} 
                                             onFileRemoved={(img) => runAfterImageDelete(img)} 
                                         />
-                                        {errors.logo && (
+                                        {errors.image && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.logo.message === "string" &&
-                                                    errors.logo.message}
+                                                {typeof errors.image.message === "string" &&
+                                                    errors.image.message}
                                                 </div>
                                             )}
                                         </div>

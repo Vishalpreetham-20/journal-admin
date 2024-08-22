@@ -9,7 +9,7 @@ import Table from "@/components/Base/Table";
 import { Link } from "react-router-dom";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
-import { articleTypeList } from "@/stores/articleTypes/action";
+import { advertisementBannerList } from "@/stores/advertisementBanner/action";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
@@ -21,11 +21,15 @@ interface JournalDataInterface{
   uuid : string
  }
 
-interface ArticleTypeInterface{
+interface AdvertisementBannerInterface{
   _id: string,
   journal_uuid : string,
-  name : string,
-  journal_name: string,
+  journal_name : string,
+  special_issue_advertisement_title : string,
+  banner_type: string,
+  conference_link :string,
+  banner_image: string,
+  banner_image_url : string,
   is_active : Boolean,
   createdAt : string,
   updatedAt : string,
@@ -43,8 +47,8 @@ function Main() {
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const articleTypeListData: ArticleTypeInterface[] =  useSelector((state: RootState) =>(state.articleType?.articleTypedData!=undefined)?state.articleType?.articleTypedData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.articleType?.articleTypedData!=undefined)?state.articleType?.articleTypedData?.count:0)
+  const advertisementBannerListData: AdvertisementBannerInterface[] =  useSelector((state: RootState) =>(state.advertisementBanner?.advertisementBannerData!=undefined)?state.advertisementBanner?.advertisementBannerData?.data:[]);
+  const totalItems = useSelector((state: RootState) =>(state.advertisementBanner?.advertisementBannerData!=undefined)?state.advertisementBanner?.advertisementBannerData?.count:0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [journalUUID, setJournalUUID] = useState("");
@@ -103,7 +107,7 @@ function Main() {
   };
 
   useEffect(()=>{
-    dispatch(articleTypeList(currentPage,itemsPerPage,search,journalUUID))
+    dispatch(advertisementBannerList(currentPage,itemsPerPage,search,journalUUID))
   },[currentPage,itemsPerPage,search,journalUUID])
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -117,7 +121,7 @@ function Main() {
     if(deleteItemUUID !== ""){
       try {
         const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/admin/articleTypeDelete/${deleteItemUUID}`, {
+        const response = await fetch(`${API_BASE_URL}/admin/AdvertisementBannerDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`
@@ -130,7 +134,7 @@ function Main() {
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(articleTypeList(currentPage,itemsPerPage,search, journalUUID))
+        dispatch(advertisementBannerList(currentPage,itemsPerPage,search, journalUUID))
       } catch (error:any) {
         toastFailed(error.message);
       }
@@ -225,7 +229,7 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {map(articleTypeListData, (item, index) => {
+              {map(advertisementBannerListData, (item, index) => {
                   
                  return(
                   <Table.Tr key={index} className="intro-x">
@@ -241,12 +245,12 @@ function Main() {
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small>{item.name}</small>
+                        <small>{item.special_issue_advertisement_title}</small>
                     </div>
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small></small>
+                        <small>{item.banner_type}</small>
                     </div>
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
@@ -285,7 +289,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/article-types-edit" state={item}>
+                      <Link className="flex items-center mr-3" to="/special-issue-and-advertisement-banner-edit" state={item}>
                         {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
                         <FiEdit color="text-primary"/>
                       </Link>
@@ -310,7 +314,7 @@ function Main() {
                  )
              
                     })}
-              {Array.isArray(articleTypeListData) && articleTypeListData.length === 0 && (
+              {Array.isArray(advertisementBannerListData) && advertisementBannerListData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
@@ -322,7 +326,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               )}
-              {!Array.isArray(articleTypeListData) && (
+              {!Array.isArray(advertisementBannerListData) && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 

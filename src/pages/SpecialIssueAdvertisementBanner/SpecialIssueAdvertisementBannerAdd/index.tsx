@@ -30,24 +30,16 @@ import {
    }
   interface FormData {
     journal_uuid?: string;
-    name: string;
-
+    special_issue_advertisement_title: string;
+    banner_type : string;
+    conference_link : string;
+    banner_image : string;
   }
   
   function Main() {
     const navigate = useNavigate();
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
-    const issueType = [
-        {
-            label : "Regular issue",
-            value : "regular"
-        },
-        {
-            label : "Special issue",
-            value : "special"
-        }
-    ]
-
+   
     useEffect(()=>{
         const journalList = async()=>{
           try {
@@ -77,8 +69,10 @@ import {
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
-            name: yup.string().required('Article type  is required'),
-            logo : yup.string().notRequired()
+            special_issue_advertisement_title: yup.string().required('Special Issue/Advertisement title  is required'),
+            banner_type : yup.string().required("Banner type is required."),
+            conference_link : yup.string().required("Conference Link is required."),
+            banner_image : yup.string().required("Banner Image is required.")
         })
         .required();
   
@@ -98,7 +92,7 @@ import {
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/articleTypeAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/AdvertisementBannerAdd`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -112,7 +106,7 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/article-types-list")
+              navigate("/special-issue-and-advertisement-banners")
             } catch (error:any) {
               toastFailed(error.message)
             }
@@ -141,7 +135,7 @@ import {
           }
   
           const data = await response.json();
-          setValue('logo',data?.data?.image?.filename)
+          setValue('banner_image',data?.data?.image?.filename)
           toastSuccess(data?.message);
       
         } catch (error: any) {
@@ -150,7 +144,7 @@ import {
       }
     function runAfterImageDelete(file: FileUploaderProps) {
         console.log({ onDele: file });
-        setValue('logo','')
+        setValue('banner_image','')
     }
 
   
@@ -164,7 +158,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                        Special Issues & Advertisement Banner
+                        Special Issues & Advertisement Banner Add
                         </h2>
                         <Link to="/special-issue-and-advertisement-banners">
                             <Button variant="primary">
@@ -226,20 +220,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_uuid")}
+                                                {...register("special_issue_advertisement_title")}
                                                 id="validation-form-2"
                                                 type="text"
-                                                name="reprint_advertisement"
+                                                name="special_issue_advertisement_title"
                                                 className={clsx({
-                                                "border-danger": errors.journal_uuid,
+                                                "border-danger": errors.special_issue_advertisement_title,
                                                 })}
                                                 placeholder="Enter Journal Highlight Name"
                                             />
                                             
-                                            {errors.journal_uuid && (
+                                            {errors.special_issue_advertisement_title && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_uuid.message === "string" &&
-                                                    errors.journal_uuid.message}
+                                                {typeof errors.special_issue_advertisement_title.message === "string" &&
+                                                    errors.special_issue_advertisement_title.message}
                                                 </div>
                                             )}
                                         </div>
@@ -255,16 +249,16 @@ import {
                                             
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_uuid")}
+                                                {...register("banner_type")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_uuid,
+                                                    "border-danger": errors.banner_type,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("journal_uuid", event.target.value);
+                                                setValue("banner_type", event.target.value);
                                                 
                                                 }}
                                             >
@@ -275,10 +269,10 @@ import {
                                                 <option key="advertisement" value="advertisement">Advertisement</option>
                                             </FormSelect>
                                             
-                                            {errors.journal_uuid && (
+                                            {errors.banner_type && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_uuid.message === "string" &&
-                                                    errors.journal_uuid.message}
+                                                {typeof errors.banner_type.message === "string" &&
+                                                    errors.banner_type.message}
                                                 </div>
                                             )}
                                         </div>
@@ -294,20 +288,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_uuid")}
+                                                {...register("conference_link")}
                                                 id="validation-form-2"
                                                 type="text"
-                                                name="reprint_advertisement"
+                                                name="conference_link"
                                                 className={clsx({
-                                                "border-danger": errors.journal_uuid,
+                                                "border-danger": errors.conference_link,
                                                 })}
                                                 placeholder="Enter Conference Link"
                                             />
                                             
-                                            {errors.journal_uuid && (
+                                            {errors.conference_link && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_uuid.message === "string" &&
-                                                    errors.journal_uuid.message}
+                                                {typeof errors.conference_link.message === "string" &&
+                                                    errors.conference_link.message}
                                                 </div>
                                             )}
                                         </div>
@@ -320,10 +314,10 @@ import {
                                             onFileAdded={(img) => getImageFileObject(img)} 
                                             onFileRemoved={(img) => runAfterImageDelete(img)} 
                                         />
-                                        {errors.logo && (
+                                        {errors.banner_image && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.logo.message === "string" &&
-                                                    errors.logo.message}
+                                                {typeof errors.banner_image.message === "string" &&
+                                                    errors.banner_image.message}
                                                 </div>
                                             )}
                                         </div>

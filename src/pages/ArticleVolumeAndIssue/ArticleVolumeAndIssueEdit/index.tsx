@@ -186,7 +186,10 @@ import {
                                             >
                                                 <option>Select Journal </option>
                                                 {journalData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
+                                                <option key={item.uuid} 
+                                                value={item.uuid}
+                                                selected={(item.uuid === articleVolumeIssueEditData.journal_uuid)}
+                                                >{item.journal_name}</option>
                                                 ))}
                                             </FormSelect>
                                             

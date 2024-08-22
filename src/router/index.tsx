@@ -33,8 +33,10 @@ import YearwisePublishedArticlersAdd from "../pages/YearwisePublishedAriticles/Y
 import YearwisePublishedArticleEdit from "../pages/YearwisePublishedAriticles/YearwisePublishedArticleEdit";
 import JournalHighlight from "../pages/JournalHighlight";
 import JournalHighlightAdd from "../pages/JournalHighlight/JournalHighlightAdd";
+import JournalHighlightEdit from "../pages/JournalHighlight/JournalHighlightEdit";
 import SpecialIssueAndAdvertisementBanner from "../pages/SpecialIssueAdvertisementBanner";
 import SpecialIssueAndAdevertisementBannerAdd from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerAdd";
+import  SpecialIssueAndAdevertisementBannerEdit from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerEdit";
 
 import NewsContent from "../pages/NewsContent";
 import NewsContentAdd from "../pages/NewsContentAdd";
@@ -109,8 +111,10 @@ function Router() {
             <Route path="year-wise-published-article-edit" element={<YearwisePublishedArticleEdit />} />
             <Route path="journal-highlight" element={<JournalHighlight />} />
             <Route path="journal-highlight-add" element={<JournalHighlightAdd />} />
+            <Route path="journal-highlight-edit" element={<JournalHighlightEdit/>} />
             <Route path="special-issue-and-advertisement-banners" element={<SpecialIssueAndAdvertisementBanner />} />
             <Route path="special-issue-and-advertisement-banner-add" element={<SpecialIssueAndAdevertisementBannerAdd/>} />
+            <Route path="special-issue-and-advertisement-banner-edit" element={<SpecialIssueAndAdevertisementBannerEdit />} />
 
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />
