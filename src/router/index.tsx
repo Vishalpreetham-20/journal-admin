@@ -20,6 +20,7 @@ import AllPageAdd from "../pages/AllPageAdd";
 import AllPageEdit from "../pages/AllPageEdit";
 import HomePage from "../pages/HomePage";
 import SiteSetting from "../pages/SiteSetting";
+import ArticlePreview from "../pages/Article/ArticlePreview";
 import Article from "../pages/Article";
 import ArticaleAdd from "../pages/Article/ArticleAdd";
 import ArticleTypes from "../pages/ArticleTypes";
@@ -99,6 +100,7 @@ function Router() {
             <Route path="home-page" element={<HomePage />} />
             <Route path="site-setting" element={<SiteSetting />} />
             <Route path="article-list"  element={<Article />} />
+            <Route path="article-preview" element={<ArticlePreview />} />
             <Route path="article-add" element={<ArticaleAdd />}  />
             <Route path="article-types-list" element={<ArticleTypes />}  />
             <Route path="article-types-add" element={<ArticleTypesAdd />}  />

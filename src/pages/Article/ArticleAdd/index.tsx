@@ -466,25 +466,17 @@ import {
                                                  Article Title <span className="text-danger">*</span>
                                             
                                             </FormLabel>
-                                            <FormSelect
-                                                {...register("journal_classification_uuid")}
-                                                formSelectSize="sm"
-                                                className={clsx({
-                                                    "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_classification_uuid,
-                                                    })}
-                                                aria-label=".form-select-lg example"
-                                                id="validation-form-1"
-                                                onChange={(event)=>{
-                                                setValue("journal_classification_uuid", event.target.value);
-                                                
-                                                }}
-                                            >
-                                                <option>Select  Article Title</option>
-                                                {journalData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
-                                                ))}
-                                            </FormSelect>
+
+                                            <FormTextarea
+                                             {...register("journal_name")}
+                                             id="first_name"
+                                             name="journal_name"
+                                             className={clsx({
+                                                 "border-danger": errors.journal_name,
+                                             })}
+                                             placeholder="Enter Keywords"
+                                            
+                                            />
                                             
                                             {errors.journal_classification_uuid && (
                                                 <div className="mt-2 text-danger">
@@ -528,7 +520,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Related Journal<span className="text-danger">*</span>
+                                                Related Journal Highlight<span className="text-danger">*</span>
                                             </FormLabel>
                                             <div>
                                                 {journalData.map((journal) => (

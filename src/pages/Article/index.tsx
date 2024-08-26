@@ -156,52 +156,17 @@ function Main() {
                     </h2>
                     <Link to="/article-add">
                       <Button variant="primary">
-                          <Lucide icon="Plus" />
+                          <Lucide icon="Plus" /> Add Article
+                      </Button>
+                    </Link>
+                    <Link to="/article-preview">
+                      <Button variant="warning">
+                          <Lucide icon="ArrowUpRight" /> Preview
                       </Button>
                     </Link>
       </div>
 
-        <div className="flex flex-wrap justify-between col-span-12 mt-2 mr-5 ml-5 intro-y sm:flex-nowrap">
-            <FormSelect className="w-20 mt-3 !box sm:mt-0"
-              value={itemsPerPage}
-              onChange={handleSelectChange}
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={35}>35</option>
-              <option value={50}>50</option>
-            </FormSelect>
-               <FormSelect
-                  formSelectSize="sm"
-                      className="w-200 mt-3 !box sm:mt-0"
-                      aria-label=".form-select-lg example"
-                      id="validation-form-1"
-                      onChange={(event)=>{
-                        setClassificationUUID(event.target.value);
-                      }}
-              >
-             <option value="">Select Journal </option>
-             <option value="">All</option>
-                 {journalData.map((item) => (
-            <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
-           ))}
-          </FormSelect>
-          <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
-            <div className="relative w-56 text-slate-500">
-              <FormInput
-                type="text"
-                className="w-56 pr-10 !box"
-                placeholder="Search..."
-                value={search}
-                onChange={handleInputChange}
-              />
-              <Lucide
-                icon="Search"
-                className="absolute inset-y-0 right-0 w-4 h-4 my-auto mr-3"
-              />
-            </div>
-          </div>
-        </div>
+        
       
         {/* BEGIN: Data List */}
         <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{width:'100%',overflowX : 'auto'}}>
@@ -212,9 +177,14 @@ function Main() {
                   Sr. No.
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
-                  Details
+                  Title
                 </Table.Th>
-                
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  Volume
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  Month
+                </Table.Th>
                 <Table.Th className="text-center border-b-0 whitespace-nowrap">
                   Status
                 </Table.Th>
@@ -233,13 +203,18 @@ function Main() {
                         <small>{index + 1}</small>
                     </div>
                   </Table.Td>
-                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                    <div className="flex">
-                        <small>{item.journal_classifications_name}</small>
-                    </div>
+                  <Table.Td className="box w-100 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    {/* <div className="flex"> */}
+                        <small style={{color:'#0000FF'}}>{item.journal_classifications_name}</small><br />
+                        <small>Page Num : 110-116</small>
+                    {/* </div> */}
                   </Table.Td>
-                  
-                  
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                     Volume 10 & Issue 6
+                  </Table.Td>
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                     May-2022
+                  </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div
                       className={clsx([
