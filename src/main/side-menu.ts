@@ -57,36 +57,47 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
     title: "Site Setting",
     pathname: "/site-setting"
   },
+  
   {
     icon: "HardDrive",
-    title: "Article Types",
-    pathname: "/article-types-list"
-  },
-  {
-    icon: "HardDrive",
-    title: "Articles",
-    pathname: "/article-list"
-  },  
-  {
-    icon: "HardDrive",
-    title: "Articles Voume & Issue",
-    pathname: "/articles-volume-and-issue"
-  },
-  {
-    icon : "HardDrive",
-    title : "Year Wise Published Articles",
-    pathname : "/year-wise-published-articles"
-  },
-  {
-    icon : "HardDrive",
-    title : "Journal Highlight",
-    pathname : "/journal-highlight"
-  },
-  {
-    icon : "HardDrive",
-    title : "Special Issue & Advertisement Banners",
-    pathname : "/special-issue-and-advertisement-banners"
-  }
+    title: "Article Management",
+    subMenu: [
+      {
+        icon: "Activity",
+        pathname: "/article-list",
+        title: "Articles",
+      },
+      {
+        icon: "HardDrive",
+        title: "Articles Voume & Issue",
+        pathname: "/articles-volume-and-issue"
+      },
+      {
+        icon : "HardDrive",
+        title : "Year Wise Published Articles",
+        pathname : "/year-wise-published-articles"
+      },
+      {
+        icon : "HardDrive",
+        title : "Journal Highlight",
+        pathname : "/journal-highlight"
+      },
+      {
+        icon : "HardDrive",
+        title : "Special Issue & Advertisement Banners",
+        pathname : "/special-issue-and-advertisement-banners"
+      },
+      {
+        icon: "HardDrive",
+        title: "Article Types",
+        pathname: "/article-types-list"
+      },
+    ],
+  }, 
+ 
+ 
+ 
+ 
 ]:[
   {
     icon: "Home",
