@@ -184,12 +184,24 @@ function Main() {
                     <small>Article Published date: 2021-12-22</small> &#8739; <small>Page Num 512-524</small> &#8739; <small>Old Article id: 0</small>
                     <table style={{ borderCollapse:'collapse', border:'1px solid black'}}>
                         <tr>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Abstract &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>HTML  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Upload PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Authors  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Fulltext Content  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            <Link to="">
+                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Abstract &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
+                            <Link to="">
+                              <th style={{ borderRight:' 1px solid black',padding:'5px'}}>HTML  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
+                            </Link>
+                            <Link to="">
+                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
+                            <Link to="">
+                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>Upload PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
+                            <Link to="">
+                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Authors  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
+                            </Link>
+                            <Link to="">
+                                <th style={{padding:'5px'}}>Fulltext Content  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
                         </tr>
                     </table>
                 </td>
@@ -220,12 +232,24 @@ function Main() {
                     <small>Article Published date: 2021-12-22</small> &#8739; <small>Page Num 512-524</small> &#8739; <small>Old Article id: 0</small>
                     <table style={{ borderCollapse:'collapse', border:'1px solid black'}}>
                         <tr>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Abstract &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>HTML  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Upload PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Authors  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            <th style={{border:' 1px solid black', padding:'5px'}}>Fulltext Content  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            <Link to="">
+                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Abstract &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
+                            <Link to="">
+                              <th style={{ borderRight:' 1px solid black',padding:'5px'}}>HTML  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
+                            </Link>
+                            <Link to="">
+                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
+                            <Link to="">
+                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>Upload PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
+                            <Link to="">
+                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Authors  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
+                            </Link>
+                            <Link to="">
+                                <th style={{padding:'5px'}}>Fulltext Content  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
+                            </Link>
                         </tr>
                     </table>
                 </td>

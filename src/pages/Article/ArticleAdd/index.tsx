@@ -32,12 +32,57 @@ import {
     uuid : string
    }
   interface FormData {
-    journal_classificavation_uuid?: string;
-    journal_name: string;
-    issn: string;
-    whatsapp_number: string;
-    logo: string;
-    is_open_access : any;
+    journal_uuid?: string;
+    volume_issue_uuid?: string;
+    article_type_uuid?: string;
+    article_access_types?: string;
+    month: string;
+    year : string;
+    journal_short_name : string;
+    article_title : string;
+    keyword : string;
+    related_journal_highlights? : any;
+    author_name : string;
+    abstract : string;
+    start_page_number : string;
+    end_page_number: string;
+    received_date: string;
+    manuscript_number : string;
+    editor_assigned : string;
+    pre_qc_number : string;
+    reviewed_date: string;
+    qc_number : string;
+    revised_date : string;
+    revised_manuscript_number : string;
+    accepted_date : string;
+    published_date : string;
+    article_citation : string;
+    article_copyright : string;
+    sources_of_funding : string;
+    competing_interests? : string;
+    supplimentory_file : string;
+    article_old_id : string;
+    old_pdf_name : string;
+    image : string;
+  }
+
+  interface volumeIssueInterface{
+        _id : string,
+        issue_type : string,
+        volume : string,
+        issue : string,
+        uuid : string
+  }
+  interface articleTypeInterface{
+    _id : string,
+    name : string,
+    uuid : string
+  }
+
+  interface journalHighlightInterface{
+    _id :  string,
+    highlight_name : string,
+    uuid : string
   }
   
   function Main() {
@@ -45,6 +90,10 @@ import {
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
     const [phone, setPhone] = useState("");
     const [abstractData, setAbstractData] = useState<string>('');
+    const [journalId, setJournalId] = useState<string>("undefined");
+    const [volumeIssueData, setVolumeIssueData] = useState<volumeIssueInterface[]>([]);
+    const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
+    const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
 
     const months = [
         { key: 0, value: "January" },
@@ -89,18 +138,109 @@ import {
         journalList();
       },[])
 
+    useEffect(()=>{
+        if(journalId != "undefined" && journalId !=""){
+            const volumeIssueList = async()=>{
+                try {
+                  const accessToken = localStorage.getItem('accessToken');    
+                  const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}`, {
+                    method: 'GET',
+                    headers: {
+                      'authorization': `Bearer ${accessToken}`
+                    }
+                  });
+            
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                  setVolumeIssueData(data?.data);
+                } catch (error:any) {
+                  toastFailed(error.message);
+                }
+              }
+              volumeIssueList();
 
+              const articleTypeList = async()=>{
+                try {
+                  const accessToken = localStorage.getItem('accessToken');    
+                  const response = await fetch(`${API_BASE_URL}/admin/articleTypeDropdpwn/${journalId}`, {
+                    method: 'GET',
+                    headers: {
+                      'authorization': `Bearer ${accessToken}`
+                    }
+                  });
+            
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                  setArticleTypeData(data?.data);
+                } catch (error:any) {
+                  toastFailed(error.message);
+                }
+              }
+              articleTypeList();
+              const journalHighlightList = async()=>{
+                try {
+                  const accessToken = localStorage.getItem('accessToken');    
+                  const response = await fetch(`${API_BASE_URL}/admin/journalHighlight/dropdownList/${journalId}`, {
+                    method: 'GET',
+                    headers: {
+                      'authorization': `Bearer ${accessToken}`
+                    }
+                  });
+            
+                  if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                  }
+                  const data = await response.json();
+                  setJournalHighlightData(data?.data);
+                } catch (error:any) {
+                  toastFailed(error.message);
+                }
+              }
+              journalHighlightList();
+        }
+    },[journalId])
 
     const schema = yup
         .object({
-            journal_classification_uuid: yup.string().required('Journal Classification is required'),
-            journal_name: yup.string().required('Journal name is required'),
-            issn: yup.string().required('ISSN is required'),
-            // whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
-            whatsapp_number: yup.string().required('WhatsApp number is required'),
-            // .matches(/^\d{10}$/, 'WhatsApp number must be exactly 10 digits'),
-            logo: yup.string().required('Logo is required'),
-            is_open_access : yup.string().required('IS open Access is required'),
+            journal_uuid: yup.string().required('Journal  is required'),
+            volume_issue_uuid: yup.string().required('Volume issue is required'),
+            article_type_uuid: yup.string().required('Article type is required'),
+            article_access_types: yup.string().required('Article access type is required'),
+            month: yup.string().required('Month is required'),
+            year : yup.string().required('Year is required'),
+            journal_short_name : yup.string().required("Journal Short name is required"),
+            article_title : yup.string().required("Article title is required"),
+            keyword : yup.string().required("Keyword is required"),
+            related_journal_highlights : yup.array().required("Journal Highlights is required"),
+            author_name : yup.string().required("Author name is required."),
+            abstract : yup.string().required("Abstract is required"),
+            start_page_number : yup.string().required("Start Page number is required"),
+            end_page_number : yup.string().required("End Page number is required."),
+            received_date :  yup.string().required("Received Date is required."),
+            manuscript_number : yup.string().required("Manuscript Number is required"),
+            editor_assigned : yup.string().required("Editor Assigned is required"),
+            pre_qc_number : yup.string().required("Pre QC number is required."),
+            reviewed_date: yup.string().required("Reviewed Date is required."),
+            qc_number : yup.string().required("QC number is required"),
+            revised_date : yup.string().required("Revised Date is required"),
+            revised_manuscript_number : yup.string().required("Revised Manuscript number is required."),
+            accepted_date : yup.string().required("Accepted Date is required."),
+            published_date : yup.string().required("Published Date is required"),
+            article_citation : yup.string().required("Article citation is required"),
+            article_copyright : yup.string().required("Article copyright is required."),
+            sources_of_funding : yup.string().required("Sources of funding"),
+            competing_interests : yup.string().required("competing interests is required."),
+            supplimentory_file : yup.string().required("Supplimentory file is required."),
+            article_old_id : yup.string().required("Article old id is required"),
+            old_pdf_name : yup.string().required("Old Pdf name is required."),
+            image : yup.string().required("Image is required.")
         })
         .required();
   
@@ -120,7 +260,7 @@ import {
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/journalAdd`, {
+            const response = await fetch(`${API_BASE_URL}/admin/ArticleAdd`, {
                 method: 'POST',
                 body: JSON.stringify(payload),
                 headers: {
@@ -162,7 +302,7 @@ import {
           }
   
           const data = await response.json();
-          setValue('logo',data?.data?.image?.filename)
+          setValue('image',data?.data?.image?.filename)
           toastSuccess(data?.message);
       
         } catch (error: any) {
@@ -171,7 +311,7 @@ import {
       }
     function runAfterImageDelete(file: FileUploaderProps) {
         console.log({ onDele: file });
-        setValue('logo','')
+        setValue('image','')
     }
 
     const handlePhoneChange = (value: any) => {
@@ -209,17 +349,17 @@ import {
                                             
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_classification_uuid")}
+                                                {...register("journal_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_classification_uuid,
+                                                    "border-danger": errors.journal_uuid,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("journal_classification_uuid", event.target.value);
-                                                
+                                                setValue("journal_uuid", event.target.value);
+                                                setJournalId(event.target.value);
                                                 }}
                                             >
                                                 <option>Select Journal Classification</option>
@@ -228,10 +368,10 @@ import {
                                                 ))}
                                             </FormSelect>
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.journal_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.journal_uuid.message === "string" &&
+                                                    errors.journal_uuid.message}
                                                 </div>
                                             )}
                                         </div>
@@ -249,29 +389,29 @@ import {
                                                 </Link>
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_classification_uuid")}
+                                                {...register("volume_issue_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_classification_uuid,
+                                                    "border-danger": errors.volume_issue_uuid,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("journal_classification_uuid", event.target.value);
+                                                setValue("volume_issue_uuid", event.target.value);
                                                 
                                                 }}
                                             >
                                                 <option>Select Volume & Issue</option>
-                                                {journalData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
+                                                {volumeIssueData.map((item) => (
+                                                <option key={item.uuid} value={item.uuid}>volume {item.volume} & Issue {item.issue}</option>
                                                 ))}
                                             </FormSelect>
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.volume_issue_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.volume_issue_uuid.message === "string" &&
+                                                    errors.volume_issue_uuid.message}
                                                 </div>
                                             )}
                                         </div>
@@ -289,29 +429,29 @@ import {
                                                 </Link>
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_classification_uuid")}
+                                                {...register("article_type_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_classification_uuid,
+                                                    "border-danger": errors.article_type_uuid,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("journal_classification_uuid", event.target.value);
+                                                setValue("article_type_uuid", event.target.value);
                                                 
                                                 }}
                                             >
                                                 <option>Select Article Type</option>
-                                                {journalData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
+                                                {articleTypeData.map((item) => (
+                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
                                                 ))}
                                             </FormSelect>
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.article_type_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.article_type_uuid.message === "string" &&
+                                                    errors.article_type_uuid.message}
                                                 </div>
                                             )}
                                         </div>
@@ -327,16 +467,16 @@ import {
                                             
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_classification_uuid")}
+                                                {...register("article_access_types")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_classification_uuid,
+                                                    "border-danger": errors.article_access_types,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("journal_classification_uuid", event.target.value);
+                                                setValue("article_access_types", event.target.value);
                                                 
                                                 }}
                                             >
@@ -345,10 +485,10 @@ import {
                                                 <option key="subscription" value="subscription">Subscription</option>
                                             </FormSelect>
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.article_access_types && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.article_access_types.message === "string" &&
+                                                    errors.article_access_types.message}
                                                 </div>
                                             )}
                                         </div>
@@ -364,16 +504,16 @@ import {
                                             
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_classification_uuid")}
+                                                {...register("month")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_classification_uuid,
+                                                    "border-danger": errors.month,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("journal_classification_uuid", event.target.value);
+                                                setValue("month", event.target.value);
                                                 
                                                 }}
                                             >
@@ -383,10 +523,10 @@ import {
                                                 ))}
                                             </FormSelect>
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.month && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.month.message === "string" &&
+                                                    errors.month.message}
                                                 </div>
                                             )}
                                         </div>
@@ -402,16 +542,16 @@ import {
                                             
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_classification_uuid")}
+                                                {...register("year")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.journal_classification_uuid,
+                                                    "border-danger": errors.year,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("journal_classification_uuid", event.target.value);
+                                                setValue("year", event.target.value);
                                                 
                                                 }}
                                             >
@@ -421,10 +561,10 @@ import {
                                                 ))}
                                             </FormSelect>
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.year && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.year.message === "string" &&
+                                                    errors.year.message}
                                                 </div>
                                             )}
                                         </div>
@@ -439,19 +579,19 @@ import {
                                                 Enter Journal Short Name<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("journal_short_name")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="journal_short_name"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.journal_short_name,
                                                 })}
                                                 placeholder="Enter Journal Short Name"
                                             />
-                                            {errors.journal_name && (
+                                            {errors.journal_short_name && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_name.message === "string" &&
-                                                        errors.journal_name.message}
+                                                    {typeof errors.journal_short_name.message === "string" &&
+                                                        errors.journal_short_name.message}
                                                 </div>
                                             )}
                                         </div>
@@ -468,20 +608,20 @@ import {
                                             </FormLabel>
 
                                             <FormTextarea
-                                             {...register("journal_name")}
+                                             {...register("article_title")}
                                              id="first_name"
                                              name="journal_name"
                                              className={clsx({
-                                                 "border-danger": errors.journal_name,
+                                                 "border-danger": errors.article_title,
                                              })}
                                              placeholder="Enter Keywords"
                                             
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.article_title && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.article_title.message === "string" &&
+                                                    errors.article_title.message}
                                                 </div>
                                             )}
                                         </div>
@@ -497,18 +637,18 @@ import {
                                                 <span>(Note : keyword should be separated with commas)</span>
                                             </FormLabel>
                                             <FormTextarea
-                                                {...register("journal_name")}
+                                                {...register("keyword")}
                                                 id="first_name"
                                                 name="journal_name"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.keyword,
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
-                                            {errors.journal_name && (
+                                            {errors.keyword && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_name.message === "string" &&
-                                                        errors.journal_name.message}
+                                                    {typeof errors.keyword.message === "string" &&
+                                                        errors.keyword.message}
                                                 </div>
                                             )}
                                         </div>
@@ -523,7 +663,7 @@ import {
                                                 Related Journal Highlight<span className="text-danger">*</span>
                                             </FormLabel>
                                             <div>
-                                                {journalData.map((journal) => (
+                                                {journalHightLightData.map((journal) => (
                                                     <div key={journal.uuid} className="flex items-center">
                                                         <input
                                                             type="checkbox"
@@ -532,14 +672,14 @@ import {
                                                             onChange={()=>console.log("ok")}
                                                             className="mr-2 mt-2"
                                                         />
-                                                        <label htmlFor={`journal-${journal.uuid}`}>{journal.journal_name}</label>
+                                                        <label htmlFor={`journal-${journal.uuid}`}>{journal.highlight_name}</label>
                                                     </div>
                                                 ))}
                                             </div>
-                                            {errors.journal_name && (
+                                            {errors.related_journal_highlights && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_name.message === "string" &&
-                                                        errors.journal_name.message}
+                                                    {typeof errors.related_journal_highlights.message === "string" &&
+                                                        errors.related_journal_highlights.message}
                                                 </div>
                                             )}
                                         </div>
@@ -554,18 +694,18 @@ import {
                                                 Author Names<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
-                                                {...register("journal_name")}
+                                                {...register("author_name")}
                                                 id="first_name"
-                                                name="journal_name"
+                                                name="author_name"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.author_name,
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
-                                            {errors.journal_name && (
+                                            {errors.author_name && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_name.message === "string" &&
-                                                        errors.journal_name.message}
+                                                    {typeof errors.author_name.message === "string" &&
+                                                        errors.author_name.message}
                                                 </div>
                                             )}
                                         </div>
@@ -587,10 +727,10 @@ import {
                                         }}
 
                                     />
-                                    {errors.journal_name && (
+                                    {errors.abstract && (
                                         <div className="mt-2 text-danger">
-                                            {typeof errors.journal_name.message === "string" &&
-                                                errors.journal_name.message}
+                                            {typeof errors.abstract.message === "string" &&
+                                                errors.abstract.message}
                                         </div>
                                     )}
                                     </div>
@@ -606,20 +746,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("start_page_number")}
                                                 id="first_name"
                                                 type="number"
-                                                name="journal_name"
+                                                name="start_page_number"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.start_page_number,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.start_page_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.start_page_number.message === "string" &&
+                                                    errors.start_page_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -635,20 +775,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("end_page_number")}
                                                 id="first_name"
                                                 type="number"
-                                                name="journal_name"
+                                                name="end_page_number"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.end_page_number,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.end_page_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.end_page_number.message === "string" &&
+                                                    errors.end_page_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -665,20 +805,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("received_date")}
                                                 id="first_name"
                                                 type="date"
-                                                name="journal_name"
+                                                name="received_date"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.received_date,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.received_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.received_date.message === "string" &&
+                                                    errors.received_date.message}
                                                 </div>
                                             )}
                                         </div>
@@ -694,20 +834,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("manuscript_number")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="manuscript_number"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.manuscript_number,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.manuscript_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.manuscript_number.message === "string" &&
+                                                    errors.manuscript_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -724,20 +864,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("editor_assigned")}
                                                 id="first_name"
                                                 type="date"
-                                                name="journal_name"
+                                                name="editor_assigned"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.editor_assigned,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.editor_assigned && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.editor_assigned.message === "string" &&
+                                                    errors.editor_assigned.message}
                                                 </div>
                                             )}
                                         </div>
@@ -753,20 +893,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("pre_qc_number")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="pre_qc_number"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.pre_qc_number,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.pre_qc_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.pre_qc_number.message === "string" &&
+                                                    errors.pre_qc_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -783,20 +923,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("reviewed_date")}
                                                 id="first_name"
                                                 type="date"
-                                                name="journal_name"
+                                                name="reviewed_date"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.reviewed_date,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.reviewed_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.reviewed_date.message === "string" &&
+                                                    errors.reviewed_date.message}
                                                 </div>
                                             )}
                                         </div>
@@ -812,20 +952,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("qc_number")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="qc_number"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.qc_number,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.qc_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.qc_number.message === "string" &&
+                                                    errors.qc_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -842,20 +982,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("revised_date")}
                                                 id="first_name"
                                                 type="date"
-                                                name="journal_name"
+                                                name="revised_date"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.revised_date,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.revised_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.revised_date.message === "string" &&
+                                                    errors.revised_date.message}
                                                 </div>
                                             )}
                                         </div>
@@ -871,20 +1011,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("revised_manuscript_number")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="revised_manuscript_number"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.revised_manuscript_number,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.revised_manuscript_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.revised_manuscript_number.message === "string" &&
+                                                    errors.revised_manuscript_number.message}
                                                 </div>
                                             )}
                                         </div>
@@ -901,20 +1041,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("accepted_date")}
                                                 id="first_name"
                                                 type="date"
-                                                name="journal_name"
+                                                name="accepted_date"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.accepted_date,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.accepted_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.accepted_date.message === "string" &&
+                                                    errors.accepted_date.message}
                                                 </div>
                                             )}
                                         </div>
@@ -930,20 +1070,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("published_date")}
                                                 id="first_name"
                                                 type="date"
-                                                name="journal_name"
+                                                name="published_date"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.published_date,
                                                 })}
                                                
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.published_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.published_date.message === "string" &&
+                                                    errors.published_date.message}
                                                 </div>
                                             )}
                                         </div>
@@ -958,18 +1098,18 @@ import {
                                                Enter Article Citation<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
-                                                {...register("journal_name")}
+                                                {...register("article_citation")}
                                                 id="first_name"
-                                                name="journal_name"
+                                                name="article_citation"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.article_citation,
                                                 })}
                                                 
                                             />
-                                            {errors.journal_name && (
+                                            {errors.article_citation && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_name.message === "string" &&
-                                                        errors.journal_name.message}
+                                                    {typeof errors.article_citation.message === "string" &&
+                                                        errors.article_citation.message}
                                                 </div>
                                             )}
                                         </div>
@@ -984,18 +1124,18 @@ import {
                                                Enter Article Copyright<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
-                                                {...register("journal_name")}
+                                                {...register("article_copyright")}
                                                 id="first_name"
-                                                name="journal_name"
+                                                name="article_copyright"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.article_copyright,
                                                 })}
                                                 
                                             />
-                                            {errors.journal_name && (
+                                            {errors.article_copyright && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_name.message === "string" &&
-                                                        errors.journal_name.message}
+                                                    {typeof errors.article_copyright.message === "string" &&
+                                                        errors.article_copyright.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1010,18 +1150,18 @@ import {
                                                Enter Sources of Funding<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
-                                                {...register("journal_name")}
+                                                {...register("sources_of_funding")}
                                                 id="first_name"
-                                                name="journal_name"
+                                                name="sources_of_funding"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.sources_of_funding,
                                                 })}
                                                 
                                             />
-                                            {errors.journal_name && (
+                                            {errors.sources_of_funding && (
                                                 <div className="mt-2 text-danger">
-                                                    {typeof errors.journal_name.message === "string" &&
-                                                        errors.journal_name.message}
+                                                    {typeof errors.sources_of_funding.message === "string" &&
+                                                        errors.sources_of_funding.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1037,28 +1177,23 @@ import {
                                             
                                             </FormLabel>
                                             <FormSelect
-                                            {...register("is_open_access")}
+                                            {...register("competing_interests")}
                                             className="w-full mt-3 !box sm:mt-0"
                                             // defaultValue={journalClassificationEditData.is_active ? "true" : "false"} 
-                                            onChange={(event)=>{setValue("is_open_access", event.target.value)}}
+                                            onChange={(event)=>{setValue("competing_interests", event.target.value)}}
                                             >
                                             <option>select</option>
                                             <option value="true">yes</option>
                                             <option value="false">No</option>
                                             </FormSelect>
-                                            {errors.is_open_access && (
+                                            {errors.competing_interests && (
                                             <div className="mt-2 text-danger">
-                                                {typeof errors.is_open_access.message === "string" &&
-                                                errors.is_open_access.message}
+                                                {typeof errors.competing_interests.message === "string" &&
+                                                errors.competing_interests.message}
                                             </div>
                                             )}
                                             
-                                            {errors.journal_classification_uuid && (
-                                                <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
-                                                </div>
-                                            )}
+                                           
                                         </div>
                                     </div>
                                     {/** Supplimentory file */}
@@ -1072,20 +1207,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("supplimentory_file")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="supplimentory_file"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.supplimentory_file,
                                                 })}
                                                 placeholder="Enter Supplimentory file"
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.supplimentory_file && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.supplimentory_file.message === "string" &&
+                                                    errors.supplimentory_file.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1101,20 +1236,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("article_old_id")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="article_old_id"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.article_old_id,
                                                 })}
                                                 placeholder="Enter Article Old Id"
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.article_old_id && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.article_old_id.message === "string" &&
+                                                    errors.article_old_id.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1130,20 +1265,20 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("old_pdf_name")}
                                                 id="first_name"
                                                 type="text"
-                                                name="journal_name"
+                                                name="old_pdf_name"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.old_pdf_name,
                                                 })}
                                                 placeholder="Enter Article Old Id"
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.old_pdf_name && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.old_pdf_name.message === "string" &&
+                                                    errors.old_pdf_name.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1159,19 +1294,19 @@ import {
                                             
                                             </FormLabel>
                                             <FormInput
-                                                {...register("journal_name")}
+                                                {...register("image")}
                                                 id="first_name"
                                                 type="file"
-                                                name="journal_name"
+                                                name="image"
                                                 className={clsx({
-                                                    "border-danger": errors.journal_name,
+                                                    "border-danger": errors.image,
                                                 })}
                                             />
                                             
-                                            {errors.journal_classification_uuid && (
+                                            {errors.image && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_classification_uuid.message === "string" &&
-                                                    errors.journal_classification_uuid.message}
+                                                {typeof errors.image.message === "string" &&
+                                                    errors.image.message}
                                                 </div>
                                             )}
                                         </div>

@@ -12,7 +12,7 @@ import Table from "@/components/Base/Table";
 import { Link } from "react-router-dom";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
-import { journalList } from "@/stores/journals/actions";
+import { articleList } from "@/stores/articles/action";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
@@ -23,22 +23,65 @@ interface JournalDataInterface{
   journal_name : string,
   uuid : string
  }
-
-interface JournalInterface{
+ interface volumeIssueInterface{
   _id: string,
-  journal_classification_uuid : string,
-  journal_name : string,
-  journal_slug : string,
-  logo : string,
-  image_url :string;
-  issn : string,
-  whatsapp_number : string,
-  is_open_access : Boolean,
+  issue_type: string,
+  volume : string,
+  issue: string,
+  uuid: string
+ }
+ interface articleInterface{
+    _id : string,
+    name : string,
+    uuid : string
+ }
+ interface journalHighlightsInterface{
+  _id : string,
+  highlight_name : string,
+  highlight_content : string,
+  uuid : string
+ }
+
+interface ArticleInterface{
+  _id: string,
+  journal_uuid : string,
+  article_access_types : string,
+  month : string,
+  year : string,
+  journal_short_name : string,
+  article_title : string,
+  keyword : string,
+  related_journal_highlights : any,
+  author_name :  string,
+  abstract :  string,
+  start_page_number : string,
+  end_page_number : string,
+  received_date : string,
+  manuscript_number : string,
+  editor_assigned : string,
+  pre_qc_number : string,
+  reviewed_date : string,
+  qc_number : string,
+  revised_date : string,
+  revised_manuscript_number : string,
+  accepted_date : string,
+  published_date : string,
+  article_citation : string,
+  article_copyright: string,
+  sources_of_funding : string,
+  competing_interests : string,
+  supplimentory_file : string,
+  article_old_id : string,
+  old_pdf_name : string,
+  image : string,
+  volume_issue : [volumeIssueInterface],
+  article_types : [articleInterface],
+  journal_highlights : [journalHighlightsInterface],
   is_active : Boolean,
   createdAt : string,
   updatedAt : string,
   uuid : string,
-  journal_classifications_name : string
+  
 }
 
 
@@ -52,14 +95,15 @@ function Main() {
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const journalListData: JournalInterface[] =  useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.count:0)
+  const articleListData: ArticleInterface[] =  useSelector((state: RootState) =>(state.article?.articleData!=undefined)?state.article?.articleData?.data:[]);
+  const totalItems = useSelector((state: RootState) =>(state.article?.articleData!=undefined)?state.article?.articleData?.count:0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
-  const [classificationUUID, setClassificationUUID] = useState("");
- 
+  const [journalUUID, setJournalUUID] = useState("");
+  const month = ["JAN","FEB","MAR", "APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
   useEffect(()=>{
+    
     const journalList = async()=>{
       try {
         const accessToken = localStorage.getItem('accessToken');    
@@ -113,8 +157,8 @@ function Main() {
   };
 
   useEffect(()=>{
-    dispatch(journalList(currentPage,itemsPerPage,search,classificationUUID))
-  },[currentPage,itemsPerPage,search,classificationUUID])
+    dispatch(articleList(currentPage,itemsPerPage,search,journalUUID))
+  },[currentPage,itemsPerPage,search,journalUUID])
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(parseInt(event.target.value, 10));
@@ -127,7 +171,7 @@ function Main() {
     if(deleteItemUUID !== ""){
       try {
         const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/admin/journalDelete/${deleteItemUUID}`, {
+        const response = await fetch(`${API_BASE_URL}/admin/ArticleDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`
@@ -140,7 +184,7 @@ function Main() {
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(journalList(currentPage,itemsPerPage,search, classificationUUID))
+        dispatch(articleList(currentPage,itemsPerPage,search, journalUUID))
       } catch (error:any) {
         toastFailed(error.message);
       }
@@ -166,7 +210,47 @@ function Main() {
                     </Link>
       </div>
 
-        
+      <div className="flex flex-wrap justify-between col-span-12 mt-2 mr-5 ml-5 intro-y sm:flex-nowrap">
+            <FormSelect className="w-20 mt-3 !box sm:mt-0"
+              value={itemsPerPage}
+              onChange={handleSelectChange}
+            >
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={35}>35</option>
+              <option value={50}>50</option>
+            </FormSelect>
+               <FormSelect
+                  formSelectSize="sm"
+                      className="w-200 mt-3 !box sm:mt-0"
+                      aria-label=".form-select-lg example"
+                      id="validation-form-1"
+                      onChange={(event)=>{
+                        setJournalUUID(event.target.value);
+                      }}
+              >
+             <option value="">Select Journal </option>
+             <option value="">All</option>
+                 {journalData.map((item) => (
+            <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
+           ))}
+          </FormSelect>
+          <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
+            <div className="relative w-56 text-slate-500">
+              <FormInput
+                type="text"
+                className="w-56 pr-10 !box"
+                placeholder="Search..."
+                value={search}
+                onChange={handleInputChange}
+              />
+              <Lucide
+                icon="Search"
+                className="absolute inset-y-0 right-0 w-4 h-4 my-auto mr-3"
+              />
+            </div>
+          </div>
+        </div>
       
         {/* BEGIN: Data List */}
         <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{width:'100%',overflowX : 'auto'}}>
@@ -194,7 +278,7 @@ function Main() {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {map(journalListData, (item, index) => {
+              {map(articleListData, (item, index) => {
                   
                  return(
                   <Table.Tr key={index} className="intro-x">
@@ -205,15 +289,15 @@ function Main() {
                   </Table.Td>
                   <Table.Td className="box w-100 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     {/* <div className="flex"> */}
-                        <small style={{color:'#0000FF'}}>{item.journal_classifications_name}</small><br />
-                        <small>Page Num : 110-116</small>
+                        <small style={{color:'#0000FF'}}>{item.journal_short_name}</small><br />
+                        <small>Page Num : {item.start_page_number}-{item.end_page_number}</small>
                     {/* </div> */}
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                     Volume 10 & Issue 6
+                     Volume {(item.volume_issue.length>0)?item.volume_issue[0].volume:""} & Issue {(item.volume_issue.length>0)?item.volume_issue[0].issue:""}
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
-                     May-2022
+                     {month[Number(item.month)]}-{item.year}
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div
@@ -266,7 +350,7 @@ function Main() {
                  )
              
                     })}
-              {Array.isArray(journalListData) && journalListData.length === 0 && (
+              {Array.isArray(articleListData) && articleListData.length === 0 && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
@@ -278,7 +362,7 @@ function Main() {
                   </Table.Td>
                 </Table.Tr>
               )}
-              {!Array.isArray(journalListData) && (
+              {!Array.isArray(articleListData) && (
                 <Table.Tr className="intro-x">
                   <Table.Td 
                     className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 

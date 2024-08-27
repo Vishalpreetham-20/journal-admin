@@ -12,6 +12,7 @@ import articleTypeReducer from "./articleTypes/articleTypeReducer";
 import articleVolumeissueReducer from "./articleVolumeIssue/articleVolumeissueReducer";
 import yearwisePublishedArticleReducer from "./YearwisePublishedArticle/yearwisePublishedArticleReducer";
 import journalHighlightReducer from "./journalHighlight/journalHighlightReducer";
+import articleReducer from "./articles/articleReducer";
 import advertisementBannerreducer from "./advertisementBanner/advertisementBannerreducer";
 import newscontentreducer from "./newscontent/newscontentreducer";
 import dashboardReducer from "./dashboard/dashboardReducer";
@@ -28,6 +29,7 @@ export const store = configureStore({
     editorialBoard : editorialBoardReducer,
     allpage : allpagereducer,
     articleType : articleTypeReducer,
+    article : articleReducer,
     articleVolumeissue : articleVolumeissueReducer,
     yearwisePublishedArticle : yearwisePublishedArticleReducer,
     journalHighlight : journalHighlightReducer,
