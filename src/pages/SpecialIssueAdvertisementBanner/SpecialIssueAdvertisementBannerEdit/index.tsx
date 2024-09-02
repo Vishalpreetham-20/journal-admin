@@ -35,6 +35,7 @@ import {
     conference_link : string;
     banner_image : string;
     is_active : string;
+    end_date : string;
   }
   interface FormEditData{
     uuid : string;
@@ -44,6 +45,7 @@ import {
     conference_link : string;
     banner_image : string;
     banner_image_url : string;
+    end_date : string;
     is_active : string;
   }
   
@@ -86,6 +88,7 @@ import {
             banner_type : yup.string().required("Banner type is required."),
             conference_link : yup.string().required("Conference Link is required."),
             banner_image : yup.string().required("Banner Image is required."),
+            end_date : yup.string().required("End date is required."),
             is_active :  yup.string().required('Status  is required')
         })
         .required();
@@ -104,6 +107,9 @@ import {
             special_issue_advertisement_title : advertisementBannerEditData.special_issue_advertisement_title,
             banner_type : advertisementBannerEditData.banner_type,
             conference_link : advertisementBannerEditData.conference_link,
+            end_date : advertisementBannerEditData.end_date
+            ? new Date(advertisementBannerEditData.end_date).toISOString().split('T')[0]
+            : "",
             banner_image : advertisementBannerEditData.banner_image,
             is_active: advertisementBannerEditData.is_active,
           },
@@ -393,6 +399,35 @@ import {
                                         </div>
                                     </div>
                                     
+                                    {/* Conference / Special issue end Date */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form lg:col-span-6">
+                                            <FormLabel
+                                                htmlFor="validation-form-1"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Conference / Special issue end Date <span className="text-danger">*</span>
+                                            
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("end_date")}
+                                                id="validation-form-2"
+                                                type="date"
+                                                name="end_date"
+                                                className={clsx({
+                                                "border-danger": errors.end_date,
+                                                })}
+                                            />
+                                            
+                                            {errors.end_date && (
+                                                <div className="mt-2 text-danger">
+                                                {typeof errors.end_date.message === "string" &&
+                                                    errors.end_date.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
                                 </div>
                                                                    
                                 <div className="grid grid-cols-12 gap-6 mt-5">

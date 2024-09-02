@@ -34,6 +34,7 @@ import {
     banner_type : string;
     conference_link : string;
     banner_image : string;
+    end_date : string;
   }
   
   function Main() {
@@ -72,7 +73,8 @@ import {
             special_issue_advertisement_title: yup.string().required('Special Issue/Advertisement title  is required'),
             banner_type : yup.string().required("Banner type is required."),
             conference_link : yup.string().required("Conference Link is required."),
-            banner_image : yup.string().required("Banner Image is required.")
+            banner_image : yup.string().required("Banner Image is required."),
+            end_date : yup.string().required("End date is required.")
         })
         .required();
   
@@ -324,7 +326,34 @@ import {
                                         <span style={{color:'green'}}>Note : Image must be less than 25kb and size(740X90)</span>
                                     </div>
                                    
-                                    
+                                    {/* Conference / Special issue end Date */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+                                        <div className="input-form lg:col-span-6">
+                                            <FormLabel
+                                                htmlFor="validation-form-1"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Conference / Special issue end Date <span className="text-danger">*</span>
+                                            
+                                            </FormLabel>
+                                            <FormInput
+                                                {...register("end_date")}
+                                                id="validation-form-2"
+                                                type="date"
+                                                name="end_date"
+                                                className={clsx({
+                                                "border-danger": errors.end_date,
+                                                })}
+                                            />
+                                            
+                                            {errors.end_date && (
+                                                <div className="mt-2 text-danger">
+                                                {typeof errors.end_date.message === "string" &&
+                                                    errors.end_date.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
                                                                    
                                 <div className="grid grid-cols-12 gap-6 mt-5">

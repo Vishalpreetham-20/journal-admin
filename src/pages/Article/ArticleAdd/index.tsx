@@ -94,6 +94,8 @@ import {
     const [volumeIssueData, setVolumeIssueData] = useState<volumeIssueInterface[]>([]);
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
+    
+   
 
     const months = [
         { key: 0, value: "January" },
@@ -249,11 +251,22 @@ import {
         handleSubmit,
         trigger,
         setValue,
+        watch,
         formState: { errors },
     } = useForm({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
+
+    const selectedJournals = watch("related_journal_highlights");
+    const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const { value, checked } = event.target;
+        if (checked) {
+            setValue("related_journal_highlights", [...selectedJournals, value]);
+        } else {
+            setValue("related_journal_highlights", selectedJournals.filter(uuid => uuid !== value));
+        }
+    };
   
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
@@ -274,7 +287,7 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/journals")
+              navigate("/article-list")
             } catch (error:any) {
               toastFailed(error.message)
             }
@@ -610,7 +623,7 @@ import {
                                             <FormTextarea
                                              {...register("article_title")}
                                              id="first_name"
-                                             name="journal_name"
+                                             name="article_title"
                                              className={clsx({
                                                  "border-danger": errors.article_title,
                                              })}
@@ -639,7 +652,7 @@ import {
                                             <FormTextarea
                                                 {...register("keyword")}
                                                 id="first_name"
-                                                name="journal_name"
+                                                name="keyword"
                                                 className={clsx({
                                                     "border-danger": errors.keyword,
                                                 })}
@@ -668,8 +681,9 @@ import {
                                                         <input
                                                             type="checkbox"
                                                             id={`journal-${journal.uuid}`}
+                                                            {...register("related_journal_highlights")}
                                                             value={journal.uuid}
-                                                            onChange={()=>console.log("ok")}
+                                                            onChange={handleCheckboxChange}
                                                             className="mr-2 mt-2"
                                                         />
                                                         <label htmlFor={`journal-${journal.uuid}`}>{journal.highlight_name}</label>
@@ -723,7 +737,7 @@ import {
                                         onChange={(event: any, editor: any) => {
                                         const data = editor.getData();
                                         setAbstractData(data);
-                                        // setValue("description", data)
+                                        setValue("abstract", data)
                                         }}
 
                                     />
@@ -1183,8 +1197,8 @@ import {
                                             onChange={(event)=>{setValue("competing_interests", event.target.value)}}
                                             >
                                             <option>select</option>
-                                            <option value="true">yes</option>
-                                            <option value="false">No</option>
+                                            <option value="yes">yes</option>
+                                            <option value="no">No</option>
                                             </FormSelect>
                                             {errors.competing_interests && (
                                             <div className="mt-2 text-danger">
@@ -1293,14 +1307,10 @@ import {
                                                 Browse Image <span className="text-danger">*</span>
                                             
                                             </FormLabel>
-                                            <FormInput
-                                                {...register("image")}
-                                                id="first_name"
-                                                type="file"
-                                                name="image"
-                                                className={clsx({
-                                                    "border-danger": errors.image,
-                                                })}
+                                           
+                                            <ImageUploader
+                                                onFileAdded={(img) => getImageFileObject(img)} 
+                                                onFileRemoved={(img) => runAfterImageDelete(img)} 
                                             />
                                             
                                             {errors.image && (

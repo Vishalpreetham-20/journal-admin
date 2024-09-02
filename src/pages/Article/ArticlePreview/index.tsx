@@ -1,7 +1,7 @@
 import {map}from "lodash";
 import clsx from "clsx";
 import { useState, useRef, useEffect, ChangeEvent } from "react";
-import fakerData from "@/utils/faker";
+
 import Button from "@/components/Base/Button";
 import Pagination from "@/components/Base/Pagination";
 import { FormInput, FormSelect } from "@/components/Base/Form";
@@ -9,14 +9,16 @@ import Lucide from "@/components/Base/Lucide";
 import Tippy from "@/components/Base/Tippy";
 import { Dialog, Menu } from "@/components/Base/Headless";
 import Table from "@/components/Base/Table";
-import { Link } from "react-router-dom";
+import { Link, useNavigate,useLocation } from "react-router-dom";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
-import { journalList } from "@/stores/journals/actions";
+import { articlePreviewList } from "@/stores/articlePreview/action";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
+import React from "react";
+import moment  from "moment";
 
 interface JournalDataInterface{
   _id : string,
@@ -24,26 +26,74 @@ interface JournalDataInterface{
   uuid : string
  }
 
-interface JournalInterface{
+ interface volumeIssueInterface{
   _id: string,
-  journal_classification_uuid : string,
-  journal_name : string,
-  journal_slug : string,
-  logo : string,
-  image_url :string;
-  issn : string,
-  whatsapp_number : string,
-  is_open_access : Boolean,
+  issue_type: string,
+  volume : string,
+  issue: string,
+  uuid: string
+ }
+ interface articleInterface{
+    _id : string,
+    name : string,
+    uuid : string
+ }
+ interface journalHighlightsInterface{
+  _id : string,
+  highlight_name : string,
+  highlight_content : string,
+  uuid : string
+ }
+
+interface ArticlePreviewInterface{
+  _id: string,
+  journal_uuid : string,
+  article_access_types : string,
+  month : string,
+  year : string,
+  journal_short_name : string,
+  article_title : string,
+  keyword : string,
+  related_journal_highlights : any,
+  author_name :  string,
+  abstract :  string,
+  start_page_number : string,
+  end_page_number : string,
+  received_date : string,
+  manuscript_number : string,
+  editor_assigned : string,
+  pre_qc_number : string,
+  reviewed_date : string,
+  qc_number : string,
+  revised_date : string,
+  revised_manuscript_number : string,
+  accepted_date : string,
+  published_date : string,
+  article_citation : string,
+  article_copyright: string,
+  sources_of_funding : string,
+  competing_interests : string,
+  supplimentory_file : string,
+  article_old_id : string,
+  old_pdf_name : string,
+  image : string,
+  image_url : string,
+  volume_issue : [volumeIssueInterface],
+  article_types : [articleInterface],
+  journal_highlights : [journalHighlightsInterface],
   is_active : Boolean,
   createdAt : string,
   updatedAt : string,
   uuid : string,
-  journal_classifications_name : string
+  
 }
 
 
 function Main() {
-  
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [journalId, setJournalId] = useState(location.state);
+
   const [currentPage, setCurrentPage] = useState<number>(1);
   
   const [itemsPerPage,setItemsPerPage] = useState<number>(10);
@@ -52,10 +102,8 @@ function Main() {
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const journalListData: JournalInterface[] =  useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.journals?.journalData!=undefined)?state.journals?.journalData?.count:0)
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const [expandedRow, setExpandedRow] = useState<number | null>(null);
+  const articlePreviewListData: ArticlePreviewInterface[] =  useSelector((state: RootState) =>(state.articlePreview?.articlePreviewData!=undefined)?state.articlePreview?.articlePreviewData:[]);
+  console.log("articlePreviewListData:",articlePreviewListData)
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [classificationUUID, setClassificationUUID] = useState("");
  
@@ -83,76 +131,21 @@ function Main() {
     journalList();
   },[])
   // Handle page change
-  const handlePageChange = (page:number) => {
-    setCurrentPage(page);
-  };
-
-  const getPageNumbers = () => {
-    const maxPageLinks = 3; // Maximum number of page links to display
-    const pageNumbers = [];
-
-    // Calculate the range of page links to display
-    let startPage = Math.max(1, currentPage - Math.floor(maxPageLinks / 2));
-    let endPage = Math.min(totalPages, startPage + maxPageLinks - 1);
-
-    // Adjust startPage and endPage if fewer than maxPageLinks available
-    if (endPage - startPage + 1 < maxPageLinks) {
-      if (currentPage < Math.ceil(maxPageLinks / 2)) {
-        endPage = Math.min(totalPages, maxPageLinks);
-      } else {
-        startPage = Math.max(1, totalPages - maxPageLinks + 1);
-      }
-    }
-
-    // Add page numbers
-    for (let i = startPage; i <= endPage; i++) {
-      pageNumbers.push(i);
-    }
-
-    return pageNumbers;
-  };
+ 
 
   useEffect(()=>{
-    dispatch(journalList(currentPage,itemsPerPage,search,classificationUUID))
-  },[currentPage,itemsPerPage,search,classificationUUID])
+    dispatch(articlePreviewList(search,journalId))
+  },[search,journalId])
 
-  const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
-    setItemsPerPage(parseInt(event.target.value, 10));
-  };
-  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setSearch(event.target.value);
-  };
+ 
 
-  const deleteItem = async()=>{
-    if(deleteItemUUID !== ""){
-      try {
-        const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/admin/journalDelete/${deleteItemUUID}`, {
-          method: 'DELETE',
-          headers: {
-            'authorization': `Bearer ${accessToken}`
-          }
-        });
-  
-        if (!response.ok) {
-          const errorMessage = await response.text();
-          throw new Error(JSON.parse(errorMessage).message);
-        }
-        const data = await response.json();
-        toastSuccess(data?.message)
-        dispatch(journalList(currentPage,itemsPerPage,search, classificationUUID))
-      } catch (error:any) {
-        toastFailed(error.message);
-      }
-    }
-  }
   
 
   return (
     <>
         <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
-                    <h2 className="mr-auto text-base font-medium">
-                    Articles  
+                    <h2 className="mr-auto text-base font-medium" style={{color:"green"}}>
+                    {journalData.find(journal => journal.uuid === journalId)?.journal_name}  
                     </h2>
                     <Link to="/article-list">
                         <Button variant="primary">
@@ -166,141 +159,84 @@ function Main() {
         {/* BEGIN: Data List */}
         <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{width:'100%',overflowX : 'auto'}}>
         <Table className="border-separate border-spacing-y-[10px] -mt-2" style={{backgroundColor:'white', padding:10}}>
-            <thead>
-                <tr style={{borderBottom: '1px solid #ddd'}}>
-                <td colSpan={3}>Volume 9, Issue 12</td>
-                </tr>
-            </thead>
-            <tbody>
-                <tr style={{borderBottom: '1px solid #ddd', backgroundColor:"#DCDCDC"}}>
-                <td style={{borderRight: '1px solid #ddd', padding: '8px'}}>1</td>
-                <td style={{borderRight: '1px solid #ddd', padding: '8px'}}>
-                    <small style={{color:'#0000FF'}}>Expression of P53 Protein in Premaligant and Malignant Lession of the oral Cavity</small><br />
-                    Article Type: Research Article <br />
-                    Author(s): Bindthiya RC Babu AR Subasree and Ramalakshmi *, <br />
-                    <Button variant="danger">
-                    ADD ODI &gt;&gt;
-                    </Button> <br />
-                    <small>Article Published date: 2021-12-22</small> &#8739; <small>Page Num 512-524</small> &#8739; <small>Old Article id: 0</small>
-                    <table style={{ borderCollapse:'collapse', border:'1px solid black'}}>
-                        <tr>
-                            <Link to="">
-                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Abstract &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
-                            <Link to="">
-                              <th style={{ borderRight:' 1px solid black',padding:'5px'}}>HTML  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            </Link>
-                            <Link to="">
-                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
-                            <Link to="">
-                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>Upload PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
-                            <Link to="">
-                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Authors  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            </Link>
-                            <Link to="">
-                                <th style={{padding:'5px'}}>Fulltext Content  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
+        {articlePreviewListData !== undefined && map(articlePreviewListData, (item, index) => (
+                <React.Fragment key={index}>
+                    <thead>
+                        <tr style={{ borderBottom: '1px solid #ddd' }}>
+                            <td colSpan={3}>Volume {(item.volume_issue.length>0)?item.volume_issue[0].volume:""} , Issue {(item.volume_issue.length>0)?item.volume_issue[0].issue:""}</td>
                         </tr>
-                    </table>
-                </td>
-                <td style={{padding: '8px'}}>
-                    <Link className="flex items-center mr-3" to="" >
-                    <FiEdit color="#0000FF"/>&nbsp; <small style={{color : "#0000FF"}}>Edit article</small> <br />
-                    </Link>
-                    <small style={{color : "#c0392b"}}> [Full text Should be completed]</small>
-                </td>
-                </tr>
-            </tbody>
-           
-            <thead>
-                <tr style={{borderBottom: '1px solid #ddd'}}>
-                <td colSpan={3}>Volume 9, Issue 12</td>
-                </tr>
-            </thead>
-            <tbody>
-                <tr style={{borderBottom: '1px solid #ddd', backgroundColor:"#DCDCDC"}}>
-                <td style={{borderRight: '1px solid #ddd', padding: '8px'}}>1</td>
-                <td style={{borderRight: '1px solid #ddd', padding: '8px'}}>
-                    <small style={{color:'#0000FF'}}>Expression of P53 Protein in Premaligant and Malignant Lession of the oral Cavity</small><br />
-                    Article Type: Research Article <br />
-                    Author(s): Bindthiya RC Babu AR Subasree and Ramalakshmi *, <br />
-                    <Button variant="danger">
-                    ADD ODI &gt;&gt;
-                    </Button> <br />
-                    <small>Article Published date: 2021-12-22</small> &#8739; <small>Page Num 512-524</small> &#8739; <small>Old Article id: 0</small>
-                    <table style={{ borderCollapse:'collapse', border:'1px solid black'}}>
-                        <tr>
-                            <Link to="">
-                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Abstract &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
-                            <Link to="">
-                              <th style={{ borderRight:' 1px solid black',padding:'5px'}}>HTML  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            </Link>
-                            <Link to="">
-                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
-                            <Link to="">
-                              <th style={{borderRight:' 1px solid black', padding:'5px'}}>Upload PDF  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
-                            <Link to="">
-                               <th style={{borderRight:' 1px solid black', padding:'5px'}}>Authors  &nbsp;<span style={{color:'green'}}>&#10004;</span></th>
-                            </Link>
-                            <Link to="">
-                                <th style={{padding:'5px'}}>Fulltext Content  &nbsp;<span style={{color:'red'}}>&#10006;</span></th>
-                            </Link>
+                    </thead>
+                    <tbody>
+                        <tr style={{ borderBottom: '1px solid #ddd', backgroundColor: "#DCDCDC" }}>
+                            <td style={{ borderRight: '1px solid #ddd', padding: '8px' }}>{index + 1}</td>
+                            <td style={{ borderRight: '1px solid #ddd', padding: '8px' }}>
+                                <small style={{ color: '#0000FF' }}>
+                                    {item.article_title }
+                                </small>
+                                <br />
+                                Article Type: {item.article_types[0].name } <br />
+                                Author(s): {item.author_name } <br />
+                                <Button variant="danger">
+                                    ADD ODI &gt;&gt;
+                                </Button> <br />
+                                <small>Article Published date: {moment(item.published_date).format("DD/MM/YYYY")}</small> &#8739; 
+                                <small>Page Num {item.start_page_number} - {item.end_page_number}</small> &#8739; 
+                                <small>Old Article id: {item.article_old_id || '0'}</small>
+                                <table style={{ borderCollapse: 'collapse', border: '1px solid black' }}>
+                                    <tbody>
+                                        <tr>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    Abstract &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    HTML &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    Upload PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    Authors &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
+                                                </Link>
+                                            </th>
+                                            <th style={{ padding: '5px' }}>
+                                                <Link to="">
+                                                    Fulltext Content &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </Link>
+                                            </th>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                            <td style={{ padding: '8px' }}>
+                                <Link className="flex items-center mr-3" to="/article-edit" state={item}>
+                                    <FiEdit color="#0000FF" />&nbsp; 
+                                    <small style={{ color: "#0000FF" }}>Edit article</small> 
+                                </Link>
+                                <br />
+                                <small style={{ color: "#c0392b" }}> [Full text Should be completed]</small>
+                            </td>
                         </tr>
-                    </table>
-                </td>
-                <td style={{padding: '8px'}}>
-                    <Link className="flex items-center mr-3" to="" >
-                    <FiEdit color="#0000FF"/>&nbsp; <small style={{color : "#0000FF"}}>Edit article</small> <br />
-                    </Link>
-                    <small style={{color : "#c0392b"}}> [Full text Should be completed]</small>
-                </td>
-                </tr>
-            </tbody>
-</Table>
+                    </tbody>
+                </React.Fragment>
+            ))}
+           {articlePreviewListData == undefined ||articlePreviewListData.length == 0 &&<center>No Record Found</center>} 
+        </Table>
         </div>
         {/* END: Data List */}
         {/* BEGIN: Pagination */}
-        <div className="flex justify-end">
-          <div className="flex flex-wrap  items-center col-span-12 intro-y sm:flex-row sm:flex-nowrap">
-            <div className="pagination">
-              {/* Previous page button */}
-              <button
-                className="pagination-button"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-              >
-                <Lucide icon="ChevronLeft" className="w-4 h-4" />
-              </button>
-
-              {/* Page numbers with ellipsis */}
-              {currentPage > 1 && <span className="pagination-ellipsis">...</span>}
-              {getPageNumbers().map((page) => (
-                <button
-                  key={page}
-                  className={`pagination-button ${currentPage === page ? 'active' : ''}`}
-                  onClick={() => handlePageChange(page)}
-                >
-                  {page}
-                </button>
-              ))}
-              {currentPage < totalPages && <span className="pagination-ellipsis">...</span>}
-
-              {/* Next page button */}
-              <button
-                className="pagination-button"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-              >
-                <Lucide icon="ChevronRight" className="w-4 h-4 " />
-              </button>
-            </div>
-          </div>
-        </div>
+        
         {/* END: Pagination */}
      
       {/* BEGIN: Delete Confirmation Modal */}
@@ -341,7 +277,7 @@ function Main() {
               ref={deleteButtonRef}
               onClick ={()=>{
                 setDeleteConfirmationModal(false);
-                deleteItem();
+                // deleteItem();
               }}
             >
               Delete

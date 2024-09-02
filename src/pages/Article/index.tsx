@@ -74,6 +74,7 @@ interface ArticleInterface{
   article_old_id : string,
   old_pdf_name : string,
   image : string,
+  image_url : string,
   volume_issue : [volumeIssueInterface],
   article_types : [articleInterface],
   journal_highlights : [journalHighlightsInterface],
@@ -203,7 +204,7 @@ function Main() {
                           <Lucide icon="Plus" /> Add Article
                       </Button>
                     </Link>
-                    <Link to="/article-preview">
+                    <Link to="/article-preview" state={journalUUID}>
                       <Button variant="warning">
                           <Lucide icon="ArrowUpRight" /> Preview
                       </Button>
@@ -325,8 +326,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/journal-edit" state={item}>
-                        {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
+                      <Link className="flex items-center mr-3" to="/article-edit" state={item}>
                         <FiEdit color="text-primary"/>
                       </Link>
                       <a

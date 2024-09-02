@@ -14,6 +14,7 @@ import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
+import moment from "moment";
 
 interface JournalDataInterface{
   _id : string,
@@ -32,6 +33,7 @@ interface AdvertisementBannerInterface{
   banner_image_url : string,
   is_active : Boolean,
   createdAt : string,
+  end_date : string,
   updatedAt : string,
   uuid : string
 }
@@ -255,12 +257,12 @@ function Main() {
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small></small>
+                        <small>{moment(item.createdAt).format("DD/MM/YYYY")}</small>
                     </div>
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small></small>
+                        <small>{moment(item.end_date).format("DD/MM/YYYY")}</small>
                     </div>
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">

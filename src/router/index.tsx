@@ -23,6 +23,7 @@ import SiteSetting from "../pages/SiteSetting";
 import ArticlePreview from "../pages/Article/ArticlePreview";
 import Article from "../pages/Article";
 import ArticaleAdd from "../pages/Article/ArticleAdd";
+import ArticleEdit from "../pages/Article/ArticleEdit";
 import ArticleTypes from "../pages/ArticleTypes";
 import ArticleTypesAdd from "../pages/ArticleTypes/ArticleTypesAdd";
 import ArticleTypesEdit from "../pages/ArticleTypes/ArticleTypesEdit";
@@ -102,6 +103,7 @@ function Router() {
             <Route path="article-list"  element={<Article />} />
             <Route path="article-preview" element={<ArticlePreview />} />
             <Route path="article-add" element={<ArticaleAdd />}  />
+            <Route path="article-edit" element={<ArticleEdit/>} />
             <Route path="article-types-list" element={<ArticleTypes />}  />
             <Route path="article-types-add" element={<ArticleTypesAdd />}  />
             <Route path="article-types-edit" element={<ArticleTypesEdit />}  />
