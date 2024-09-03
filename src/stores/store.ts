@@ -17,6 +17,8 @@ import articlePreviewReducer from "./articlePreview/articlePreviewReducer";
 import advertisementBannerreducer from "./advertisementBanner/advertisementBannerreducer";
 import newscontentreducer from "./newscontent/newscontentreducer";
 import dashboardReducer from "./dashboard/dashboardReducer";
+import fullTextReducer from "./fulltext/fullTextReducer";
+import fullTextHeadingReducer from "./fullTextHeading/fullTextHeadingreducer";
 
 export const store = configureStore({
   reducer: {
@@ -36,6 +38,8 @@ export const store = configureStore({
     yearwisePublishedArticle : yearwisePublishedArticleReducer,
     journalHighlight : journalHighlightReducer,
     advertisementBanner : advertisementBannerreducer,
+    fullText : fullTextReducer,
+    fullTextHeading : fullTextHeadingReducer,
     newscontent : newscontentreducer,
     dashboard : dashboardReducer
   },

@@ -175,7 +175,7 @@ function Main() {
                  {journalData.map((item) => (
             <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
            ))}
-          </FormSelect>
+               </FormSelect>
           <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
             <div className="relative w-56 text-slate-500">
               <FormInput

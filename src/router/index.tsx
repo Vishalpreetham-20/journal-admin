@@ -39,6 +39,12 @@ import JournalHighlightEdit from "../pages/JournalHighlight/JournalHighlightEdit
 import SpecialIssueAndAdvertisementBanner from "../pages/SpecialIssueAdvertisementBanner";
 import SpecialIssueAndAdevertisementBannerAdd from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerAdd";
 import  SpecialIssueAndAdevertisementBannerEdit from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerEdit";
+import FullText from "../pages/FullText";
+import FullTextAdd from "../pages/FullText/FulltextAdd";
+import FullTextHeading from "../pages/FullText/FullTextHeading";
+import FullTextHeadingAdd from "../pages/FullText/FullTextHeading/FullTextHeadingAdd";
+import FullTextHeadingEdit from "../pages/FullText/FullTextHeading/FullTextHeadingEdit";
+
 
 import NewsContent from "../pages/NewsContent";
 import NewsContentAdd from "../pages/NewsContentAdd";
@@ -119,6 +125,11 @@ function Router() {
             <Route path="special-issue-and-advertisement-banners" element={<SpecialIssueAndAdvertisementBanner />} />
             <Route path="special-issue-and-advertisement-banner-add" element={<SpecialIssueAndAdevertisementBannerAdd/>} />
             <Route path="special-issue-and-advertisement-banner-edit" element={<SpecialIssueAndAdevertisementBannerEdit />} />
+            <Route path="full-text" element={<FullText />} />
+            <Route path="full-text-add" element={<FullTextAdd />} />
+            <Route path="full-text-heading" element={<FullTextHeading />} />
+            <Route path="full-text-heading-add" element={<FullTextHeadingAdd />} />
+            <Route path="full-text-heading-edit" element={<FullTextHeadingEdit />} />
 
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />

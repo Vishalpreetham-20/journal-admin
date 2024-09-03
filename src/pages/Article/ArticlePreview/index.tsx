@@ -103,7 +103,7 @@ function Main() {
   const deleteButtonRef = useRef(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
   const articlePreviewListData: ArticlePreviewInterface[] =  useSelector((state: RootState) =>(state.articlePreview?.articlePreviewData!=undefined)?state.articlePreview?.articlePreviewData:[]);
-  console.log("articlePreviewListData:",articlePreviewListData)
+ 
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [classificationUUID, setClassificationUUID] = useState("");
  
@@ -211,7 +211,7 @@ function Main() {
                                                 </Link>
                                             </th>
                                             <th style={{ padding: '5px' }}>
-                                                <Link to="">
+                                                <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     Fulltext Content &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
                                                 </Link>
                                             </th>
