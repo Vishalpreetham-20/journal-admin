@@ -44,6 +44,8 @@ import {
     const location = useLocation();
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
     const fullTextHeadingEditData: FormEditData = location.state;
+    const journal_uuid: any = location.state.journal_uuid;
+    const article_uuid: any = location.state.article_uuid;
 
     useEffect(()=>{
         const journalList = async()=>{
@@ -132,7 +134,7 @@ import {
                         <h2 className="mr-auto text-base font-medium">
                             Fulltext Heading Update 
                         </h2>
-                        <Link to="/full-text-heading">
+                        <Link to="/full-text-heading" state={{journal_uuid:journal_uuid, article_uuid : article_uuid}}>
                             <Button variant="primary">
                                 <Lucide icon="CornerUpLeft" />
                             </Button>

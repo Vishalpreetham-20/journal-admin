@@ -45,6 +45,42 @@ interface JournalDataInterface{
   uuid : string
  }
 
+ interface headingDetails{
+  __id : string,
+  heading : string,
+  uuid : string
+ }
+
+ interface fulltexts{
+  _id :  string,
+  heading_uuid :  string,
+  content : string,
+  uuid : string,
+  heading_details : [headingDetails]
+ }
+
+ interface Authors{
+  _id :  string,
+  author_name : string,
+  author_affiliation_equal_to : string,
+  qualification : string,
+  department : string,
+  university_name_1 : string,
+  university_name_2 : string,
+  other_information_regular_author : string,
+  other_information_corresponding_author : string,
+  country : string,
+  author_type : string,
+  telephone : string,
+  fax : string,
+  email_1 : string,
+  email_2 : string,
+  is_equal_cotributor : string,
+  uuid : string,
+  designation : string,
+  institue_college : string
+ }
+
 interface ArticlePreviewInterface{
   _id: string,
   journal_uuid : string,
@@ -81,6 +117,10 @@ interface ArticlePreviewInterface{
   volume_issue : [volumeIssueInterface],
   article_types : [articleInterface],
   journal_highlights : [journalHighlightsInterface],
+  is_qc_approval : Boolean,
+  is_converted_into_new_format : Boolean,
+  fulltexts : [fulltexts],
+  authors : [Authors],
   is_active : Boolean,
   createdAt : string,
   updatedAt : string,
@@ -191,7 +231,7 @@ function Main() {
                                                 </Link>
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                <Link to="/html-preview" state={item}>
                                                     HTML &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
                                                 </Link>
                                             </th>
@@ -201,18 +241,50 @@ function Main() {
                                                 </Link>
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                <Link to="/upload-pdf" state={journalId}>
                                                     Upload PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
                                                 </Link>
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     Authors &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
                                                 </Link>
                                             </th>
                                             <th style={{ padding: '5px' }}>
                                                 <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     Fulltext Content &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </Link>
+                                            </th>
+                                        </tr>
+                                        
+                                    </tbody>
+                                </table>
+                                <table style={{ borderCollapse: 'collapse', border: '1px solid black' }}>
+                                    <tbody>
+                                        <tr>
+                                           <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    Is Converted into new format 
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    Yes &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    QC Approval 
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    No &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </Link>
+                                            </th>
+                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="">
+                                                    Remarks 
                                                 </Link>
                                             </th>
                                         </tr>
@@ -225,7 +297,7 @@ function Main() {
                                     <small style={{ color: "#0000FF" }}>Edit article</small> 
                                 </Link>
                                 <br />
-                                <small style={{ color: "#c0392b" }}> [Full text Should be completed]</small>
+                                <small style={{ color: "#c0392b" }}> [Full text Should be completed/ <br/>Article count should be &gt;=5]</small>
                             </td>
                         </tr>
                     </tbody>

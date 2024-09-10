@@ -14,7 +14,7 @@ import {
   import clsx from "clsx";
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
-  import { Link, useNavigate } from "react-router-dom";
+  import { Link, useNavigate,useLocation } from "react-router-dom";
   import "react-image-upload/dist/index.css";
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
@@ -34,8 +34,10 @@ import {
   
   function Main() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
-   
+    const journal_uuid: any = location.state.journal_uuid;
+    const article_uuid: any = location.state.article_uuid;
 
     useEffect(()=>{
         const journalList = async()=>{
@@ -118,7 +120,7 @@ import {
                         <h2 className="mr-auto text-base font-medium">
                             Fulltext Heading Add 
                         </h2>
-                        <Link to="/full-text-heading">
+                        <Link to="/full-text-heading" state={{journal_uuid:journal_uuid, article_uuid : article_uuid}}>
                             <Button variant="primary">
                                 <Lucide icon="CornerUpLeft" />
                             </Button>

@@ -6,7 +6,7 @@ import { FormInput, FormSelect } from "@/components/Base/Form";
 import Lucide from "@/components/Base/Lucide";
 import { Dialog, Menu } from "@/components/Base/Headless";
 import Table from "@/components/Base/Table";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useDispatch,useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
 import { fullTextHeadingList } from "@/stores/fullTextHeading/action";
@@ -35,7 +35,7 @@ interface FullTextHeadingInterface{
 
 
 function Main() {
-  
+  const location = useLocation();
   const [currentPage, setCurrentPage] = useState<number>(1);
   
   const [itemsPerPage,setItemsPerPage] = useState<number>(10);
@@ -49,6 +49,9 @@ function Main() {
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [journalUUID, setJournalUUID] = useState("");
+  // console.log("LOCATION :",location.state)
+  const journal_uuid: any = location.state.journal_uuid;
+  const article_uuid: any = location.state.article_uuid;
  
   useEffect(()=>{
     const journalList = async()=>{
@@ -145,13 +148,13 @@ function Main() {
                     <h2 className="mr-auto text-base font-medium">
                     Fulltext Heading  
                     </h2>
-                    <Link to="/full-text-heading-add">
+                    <Link to="/full-text-heading-add" state={{journal_uuid:journal_uuid, article_uuid : article_uuid}}>
                       <Button variant="primary">
                            Add Heading &nbsp;<Lucide icon="Plus" />
                       </Button>
                     </Link>&nbsp;
-                    <Link to="/full-text">
-                      <Button variant="warning">
+                    <Link to="/full-text" state={{journal_uuid:journal_uuid, article_uuid : article_uuid}}>
+                      <Button variant="success">
                            Fulltext Content &nbsp;<Lucide icon="ListStart" />
                       </Button>
                     </Link>
@@ -271,7 +274,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/full-text-heading-edit" state={item}>
+                      <Link className="flex items-center mr-3" to="/full-text-heading-edit" state={{...item,journal_uuid:journal_uuid, article_uuid : article_uuid}}>
                         <FiEdit color="text-primary"/>
                       </Link>
                       <a

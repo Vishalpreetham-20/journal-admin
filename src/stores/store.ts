@@ -19,6 +19,7 @@ import newscontentreducer from "./newscontent/newscontentreducer";
 import dashboardReducer from "./dashboard/dashboardReducer";
 import fullTextReducer from "./fulltext/fullTextReducer";
 import fullTextHeadingReducer from "./fullTextHeading/fullTextHeadingreducer";
+import Authorreducer from "./author/authorreducer";
 
 export const store = configureStore({
   reducer: {
@@ -39,6 +40,7 @@ export const store = configureStore({
     journalHighlight : journalHighlightReducer,
     advertisementBanner : advertisementBannerreducer,
     fullText : fullTextReducer,
+    author : Authorreducer,
     fullTextHeading : fullTextHeadingReducer,
     newscontent : newscontentreducer,
     dashboard : dashboardReducer

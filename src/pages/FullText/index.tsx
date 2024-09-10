@@ -56,7 +56,7 @@ function Main() {
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const dataId:dataID = location.state;
   const [articleUUID, setArticleUUID] = useState(dataId?.article_uuid);
-  const [journalUUID, setJournalUUID] = useState(dataId?.journal_uuid)
+  const [journalUUID, setJournalUUID] = useState(dataId?.journal_uuid);
   // const article_uuid: string = location.state;
   // console.log("article_uuid : ",article_uuid)
  
@@ -179,7 +179,7 @@ function Main() {
                            Add Content &nbsp;<Lucide icon="Plus" />
                       </Button>
                     </Link>&nbsp;
-                    <Link to="/full-text-heading">
+                    <Link to="/full-text-heading" state={{journal_uuid:journalUUID, article_uuid : articleUUID}}>
                       <Button variant="warning">
                            List Of Headings &nbsp;<Lucide icon="ListStart" />
                       </Button>

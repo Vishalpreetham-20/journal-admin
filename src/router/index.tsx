@@ -44,7 +44,11 @@ import FullTextAdd from "../pages/FullText/FulltextAdd";
 import FullTextHeading from "../pages/FullText/FullTextHeading";
 import FullTextHeadingAdd from "../pages/FullText/FullTextHeading/FullTextHeadingAdd";
 import FullTextHeadingEdit from "../pages/FullText/FullTextHeading/FullTextHeadingEdit";
-
+import UploadPdf from "../pages/Article/UploadPdf";
+import Author from "../pages/Author";
+import AuthorAdd from "../pages/Author/AuthorAdd";
+import AuthorEdit from "../pages/Author/AuthorEdit";
+import Html from "../pages/Article/Html";
 
 import NewsContent from "../pages/NewsContent";
 import NewsContentAdd from "../pages/NewsContentAdd";
@@ -130,6 +134,11 @@ function Router() {
             <Route path="full-text-heading" element={<FullTextHeading />} />
             <Route path="full-text-heading-add" element={<FullTextHeadingAdd />} />
             <Route path="full-text-heading-edit" element={<FullTextHeadingEdit />} />
+            <Route path="upload-pdf" element={<UploadPdf />} />
+            <Route path="author-list" element={<Author />} />
+            <Route path="author-add" element={<AuthorAdd />} />
+            <Route path="author-edit" element={<AuthorEdit />} />
+            <Route path="html-preview" element={<Html />} />
 
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />
