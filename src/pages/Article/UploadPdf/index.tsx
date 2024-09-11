@@ -14,7 +14,6 @@ import {
   import { yupResolver } from "@hookform/resolvers/yup";
   import * as yup from "yup";
   import { Link, useNavigate, useLocation } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
   import "react-image-upload/dist/index.css";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import API_BASE_URL from "@/stores/constant";

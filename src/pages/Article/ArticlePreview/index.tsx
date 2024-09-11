@@ -16,7 +16,7 @@ import { articlePreviewList } from "@/stores/articlePreview/action";
 import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
-import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
+import { FiChevronDown, FiChevronUp, FiEdit, FiUpload } from "react-icons/fi";
 import React from "react";
 import moment  from "moment";
 
@@ -113,6 +113,8 @@ interface ArticlePreviewInterface{
   article_old_id : string,
   old_pdf_name : string,
   image : string,
+  pdf : string,
+  pdf_url : string,
   image_url : string,
   volume_issue : [volumeIssueInterface],
   article_types : [articleInterface],
@@ -232,29 +234,42 @@ function Main() {
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
                                                 <Link to="/html-preview" state={item}>
-                                                    HTML &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                    HTML &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
                                                 </Link>
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                {item.pdf &&<Link to="">
+                                                    PDF &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
+                                                </Link>}
+                                                {!item.pdf &&<Link to="">
                                                     PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                                                </Link>
+                                                </Link>}
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
                                                 <Link to="/upload-pdf" state={journalId}>
-                                                    Upload PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                    <span style={{display:'flex'}}>Upload PDF <FiUpload color="" /></span>
                                                 </Link>
                                             </th>
-                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                            {item.authors.length>0&&<th style={{ borderRight: '1px solid black', padding: '5px' }}>
                                                 <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     Authors &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
                                                 </Link>
-                                            </th>
-                                            <th style={{ padding: '5px' }}>
+                                            </th>}
+                                            {item.authors.length<=0&&<th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                                                <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
+                                                    Authors &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </Link>
+                                            </th>}
+                                            {item.fulltexts.length>0&&<th style={{ padding: '5px' }}>
+                                                <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
+                                                    Fulltext Content &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
+                                                </Link>
+                                            </th>}
+                                            {item.fulltexts.length<=0&&<th style={{ padding: '5px' }}>
                                                 <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     Fulltext Content &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
                                                 </Link>
-                                            </th>
+                                            </th>}
                                         </tr>
                                         
                                     </tbody>
@@ -263,27 +278,33 @@ function Main() {
                                     <tbody>
                                         <tr>
                                            <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                <Link to="/new-format" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     Is Converted into new format 
                                                 </Link>
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                {item.is_converted_into_new_format&&<>
                                                     Yes &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                                                </Link>
+                                                </>}
+                                                {!item.is_converted_into_new_format&&<>
+                                                    No &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
+                                                </>}
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                <Link to="/qc-approval"  state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     QC Approval 
                                                 </Link>
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                               {item.is_qc_approval&&<>
+                                                    Yes &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
+                                                </>}
+                                                {!item.is_qc_approval&&<>
                                                     No &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                                                </Link>
+                                                </>}
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="">
+                                                <Link to="/remarks" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
                                                     Remarks 
                                                 </Link>
                                             </th>

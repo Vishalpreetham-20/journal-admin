@@ -153,28 +153,18 @@ import {
                         <div className="col-span-12 mt-2">
                                 <b>Correspondence : </b>Tnley Deraj, Department Of Molecular Biology University Of Punjab, Lahore Pakistan. Email: <span style={{color:"#3387e9"}}>sana.s@gmail.com</span>
                         </div>
-                        <div className="col-span-12 mt-3">
-                                <h1><b>Abstarct </b></h1><b />
-                        </div>
-                        <div className="col-span-12 mt-5">
-                          <div dangerouslySetInnerHTML={{ __html: HtmlPreviewData.abstract }} />    
-                        </div>
-                        <div className="col-span-12 mt-3">
-                                <h1><b>Introduction </b></h1><b />
-                        </div>
-                        <div className="col-span-12 mt-5">
-                          <div dangerouslySetInnerHTML={{ __html: HtmlPreviewData.abstract }} />    
-                        </div>
-                  
-                        {/* <div className="grid grid-cols-12 gap-6 mt-5">
-                            <div className="col-span-12 intro-y lg:col-span-6"></div>
-                            <div className="col-span-12 intro-y lg:col-span-6">
-                              <Button variant="primary" type="submit" className="mt-5">
-                                Submit
-                              </Button>
-                            </div>
-                        </div> */}
-                        
+                        {HtmlPreviewData.fulltexts.map(item=>
+                             <>
+                             <div className="col-span-12 mt-3">
+                                   <h1><b>{item.heading_details[0]?.heading} </b></h1><b />
+                             </div>
+                             <div className="col-span-12 mt-5">
+                             <div dangerouslySetInnerHTML={{ __html: item.content }} />    
+                             </div>
+                           </>
+                        )
+                         
+                        }                      
                      
                     </Preview>
                     

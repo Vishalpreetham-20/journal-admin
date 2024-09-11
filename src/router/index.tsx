@@ -49,6 +49,9 @@ import Author from "../pages/Author";
 import AuthorAdd from "../pages/Author/AuthorAdd";
 import AuthorEdit from "../pages/Author/AuthorEdit";
 import Html from "../pages/Article/Html";
+import NewFormatConvert from "../pages/Article/newFormatConvert";
+import QCApproval from "../pages/Article/QCApproval";
+import Remarks from "../pages/Article/Remarks";
 
 import NewsContent from "../pages/NewsContent";
 import NewsContentAdd from "../pages/NewsContentAdd";
@@ -139,6 +142,9 @@ function Router() {
             <Route path="author-add" element={<AuthorAdd />} />
             <Route path="author-edit" element={<AuthorEdit />} />
             <Route path="html-preview" element={<Html />} />
+            <Route path="new-format" element={<NewFormatConvert />} />
+            <Route path="qc-approval" element={<QCApproval />} />
+            <Route path="remarks" element={<Remarks />} />
 
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />
