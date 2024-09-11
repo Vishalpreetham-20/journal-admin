@@ -232,7 +232,7 @@ function Main() {
                   
                  return(
                   <Table.Tr key={index} className="intro-x">
-                  <Table.Td  className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                  <Table.Td  className="box w-10 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
                         <small>{index + 1}</small>
                     </div>

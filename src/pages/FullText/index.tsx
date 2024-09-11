@@ -147,6 +147,13 @@ function Main() {
       }
     }
   }
+
+  const truncateText = (text:any, maxLength:any) => {
+    if(text !== undefined){
+      if (text.length <= maxLength) return text;
+      return text.substr(0, maxLength) + '...';
+    }
+  };
   
 
   return (
@@ -228,7 +235,7 @@ function Main() {
                   
                  return(
                   <Table.Tr key={index} className="intro-x">
-                  <Table.Td  className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                  <Table.Td  className="box w-10 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
                         <small>{index + 1}</small>
                     </div>
@@ -238,10 +245,24 @@ function Main() {
                         <small>{item.heading}</small>
                     </div>
                   </Table.Td>
-                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                  {/* <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
                         <small>{item.content}</small>
                     </div>
+                    
+                  </Table.Td> */}
+                  <Table.Td 
+                    className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600"
+                    style={{
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '10rem', // Adjust as needed
+                    }}
+                    title={item.content}
+                  >
+                    <div dangerouslySetInnerHTML={{ __html: truncateText(item.content, 20) }} />
+                  
                   </Table.Td>
                   
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
