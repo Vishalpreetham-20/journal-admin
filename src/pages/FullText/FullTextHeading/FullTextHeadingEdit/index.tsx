@@ -116,7 +116,7 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/full-text-heading")
+              navigate("/full-text-heading", {state:{journal_uuid:journal_uuid, article_uuid : article_uuid}})
             } catch (error:any) {
               toastFailed(error.message)
             }

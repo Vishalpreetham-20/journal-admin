@@ -238,9 +238,14 @@ function Main() {
                                                 </Link>
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                {item.pdf &&<Link to="">
+                                                {item.pdf &&<a
+                                                    href={item.pdf_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{ textDecoration: 'none', color: 'inherit' }}
+                                                  >
                                                     PDF &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                                                </Link>}
+                                                  </a>}
                                                 {!item.pdf &&<Link to="">
                                                     PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
                                                 </Link>}

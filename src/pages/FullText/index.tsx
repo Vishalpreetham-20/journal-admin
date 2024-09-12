@@ -291,7 +291,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/article-types-edit" state={item}>
+                      <Link className="flex items-center mr-3" to="/full-text-edit" state={{...item,article_uuid:articleUUID,journal_uuid : journalUUID}}>
                         {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
                         <FiEdit color="text-primary"/>
                       </Link>

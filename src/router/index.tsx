@@ -41,6 +41,7 @@ import SpecialIssueAndAdevertisementBannerAdd from "../pages/SpecialIssueAdverti
 import  SpecialIssueAndAdevertisementBannerEdit from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerEdit";
 import FullText from "../pages/FullText";
 import FullTextAdd from "../pages/FullText/FulltextAdd";
+import FullTextEdit from "../pages/FullText/FulltextEdit";
 import FullTextHeading from "../pages/FullText/FullTextHeading";
 import FullTextHeadingAdd from "../pages/FullText/FullTextHeading/FullTextHeadingAdd";
 import FullTextHeadingEdit from "../pages/FullText/FullTextHeading/FullTextHeadingEdit";
@@ -134,6 +135,7 @@ function Router() {
             <Route path="special-issue-and-advertisement-banner-edit" element={<SpecialIssueAndAdevertisementBannerEdit />} />
             <Route path="full-text" element={<FullText />} />
             <Route path="full-text-add" element={<FullTextAdd />} />
+            <Route path="full-text-edit" element={<FullTextEdit />} />
             <Route path="full-text-heading" element={<FullTextHeading />} />
             <Route path="full-text-heading-add" element={<FullTextHeadingAdd />} />
             <Route path="full-text-heading-edit" element={<FullTextHeadingEdit />} />
