@@ -127,20 +127,50 @@ import {
                     throw new Error(JSON.parse(errorMessage).message);
                   }
                   const data = await response.json();
+                  console.log("DATA:", data)
                     setValue("journal_uuid",journalData.uuid);
-                    setValue("h_index", data?.data.h_index);
-                    setValue("city_score", data?.data.city_score);
-                    setValue("impact_factor", data?.data.impact_factor);
-                    setValue("publication_time", data?.data.publication_time);
-                    setValue("processing_time", data?.data.processing_time);
-                    setValue("editorial_board_uuid", data?.data.editorial_board_uuid);
-                    setValue("submit_manuscript", data?.data.submit_manuscript);
-                    setValue("h_index_description", data?.data.h_index_description);
-                    setValue("about_journal", data?.data.about_journal);
-                    setManuScriptData(data?.data.submit_manuscript)
-                    setHindexDescriptionData(data?.data.h_index_description)
-                    setAboutJournalData(data?.data.about_journal)
-                    setEditorals(data?.data.editorial_board_uuid)
+                    // setValue("h_index", data?.data.h_index);
+                    // setValue("city_score", data?.data.city_score);
+                    // setValue("impact_factor", data?.data.impact_factor);
+                    // setValue("publication_time", data?.data.publication_time);
+                    // setValue("processing_time", data?.data.processing_time);
+                    // setValue("editorial_board_uuid", data?.data.editorial_board_uuid);
+                    // setValue("submit_manuscript", data?.data.submit_manuscript);
+                    // setValue("h_index_description", data?.data.h_index_description);
+                    // setValue("about_journal", data?.data.about_journal);
+                    // setManuScriptData(data?.data.submit_manuscript)
+                    // setHindexDescriptionData(data?.data.h_index_description)
+                    // setAboutJournalData(data?.data.about_journal)
+                    // setEditorals(data?.data.editorial_board_uuid)
+                    if (data && Object.keys(data).length > 0 && data.data) {
+                        setValue("h_index", data.data.h_index);
+                        setValue("city_score", data.data.city_score);
+                        setValue("impact_factor", data.data.impact_factor);
+                        setValue("publication_time", data.data.publication_time);
+                        setValue("processing_time", data.data.processing_time);
+                        setValue("editorial_board_uuid", data.data.editorial_board_uuid);
+                        setValue("submit_manuscript", data.data.submit_manuscript);
+                        setValue("h_index_description", data.data.h_index_description);
+                        setValue("about_journal", data.data.about_journal);
+                        setManuScriptData(data.data.submit_manuscript);
+                        setHindexDescriptionData(data.data.h_index_description);
+                        setAboutJournalData(data.data.about_journal);
+                        setEditorals(data.data.editorial_board_uuid);
+                    }else{
+                        setValue("h_index", "");
+                        setValue("city_score", "");
+                        setValue("impact_factor", "");
+                        setValue("publication_time", "");
+                        setValue("processing_time", "");
+                        setValue("editorial_board_uuid", []);
+                        setValue("submit_manuscript", "");
+                        setValue("h_index_description", "");
+                        setValue("about_journal", "");
+                        setManuScriptData("");
+                        setHindexDescriptionData("");
+                        setAboutJournalData("");
+                        setEditorals([]);
+                    }
                 } catch (error:any) {
                   toastFailed(error.message)
                 }

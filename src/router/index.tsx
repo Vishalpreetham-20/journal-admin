@@ -9,6 +9,7 @@ import JournalInstructionAuthorAdd from '../pages/journals/JournalInstructionAut
 import JournalManuScriptAdd from '../pages/journals/JournalManuScript/JournalManuScriptAdd';
 import JournalSpecialIssueAdd from '../pages/journals/JournalSpecialIssue/JournalSpecialIssueAdd';
 import JournalContactAdd from '../pages/journals/JournalContact/JournalContactAdd';
+import JournalAimsAndScopeAdd  from '../pages/journals/JournalAimsAndScope/JournalAimsAndScopeAdd';
 import JournalClassification from "../pages/JournalClassification";
 import JournalClassificationAdd from "../pages/JournalClassificationAdd";
 import JournalClassificationEdit from "../pages/JournalClassificationEdit";
@@ -30,6 +31,7 @@ import ArticleTypesEdit from "../pages/ArticleTypes/ArticleTypesEdit";
 import ArticleVolumeAndIssue from "../pages/ArticleVolumeAndIssue";
 import ArticleVolumeAndIssueAdd from "../pages/ArticleVolumeAndIssue/ArticleVolumeAndIssueAdd";
 import ArticleVolumeAndIssueEdit from "../pages/ArticleVolumeAndIssue/ArticleVolumeAndIssueEdit";
+import AddDOI from "../pages/Article/AddDOI";
 import YearwisePublishedArticles from "../pages/YearwisePublishedAriticles";
 import YearwisePublishedArticlersAdd from "../pages/YearwisePublishedAriticles/YearwisePublishedArticleAdd";
 import YearwisePublishedArticleEdit from "../pages/YearwisePublishedAriticles/YearwisePublishedArticleEdit";
@@ -103,6 +105,7 @@ function Router() {
             <Route path="journal-manuscript-add" element={<JournalManuScriptAdd />} />
             <Route path="journal-special-issue-add" element={<JournalSpecialIssueAdd />} />
             <Route path="journal-contact-add" element={<JournalContactAdd />} />
+            <Route path="journal-aims-and-scope" element={<JournalAimsAndScopeAdd />} />
             <Route path="journalclassification" element={<JournalClassification />} />
             <Route path="journal-classification-add" element={<JournalClassificationAdd />} />
             <Route path="journal-classification-edit" element={<JournalClassificationEdit />} />
@@ -124,6 +127,7 @@ function Router() {
             <Route path="articles-volume-and-issue" element={<ArticleVolumeAndIssue />} />
             <Route path="articles-volume-and-issue-add" element={<ArticleVolumeAndIssueAdd />} />
             <Route path="articles-volume-and-issue-edit" element={<ArticleVolumeAndIssueEdit />} />
+            <Route path="articles-add-doi" element={<AddDOI />} />
             <Route path="year-wise-published-articles" element={<YearwisePublishedArticles />} />
             <Route path="year-wise-published-article-add" element={<YearwisePublishedArticlersAdd />} />
             <Route path="year-wise-published-article-edit" element={<YearwisePublishedArticleEdit />} />

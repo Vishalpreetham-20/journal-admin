@@ -148,6 +148,11 @@ function Main() {
  
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [classificationUUID, setClassificationUUID] = useState("");
+
+  const month = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
  
   useEffect(()=>{
     const journalList = async()=>{
@@ -218,9 +223,11 @@ function Main() {
                                 <br />
                                 Article Type: {item.article_types[0].name } <br />
                                 Author(s): {item.author_name } <br />
-                                <Button variant="danger">
-                                    ADD ODI &gt;&gt;
-                                </Button> <br />
+                                <Link to="/articles-add-doi" state={item}>
+                                  <Button variant="danger">
+                                      ADD DOI &gt;&gt;
+                                  </Button>
+                                </Link> <br />
                                 <small>Article Published date: {moment(item.published_date).format("DD/MM/YYYY")}</small> &#8739; 
                                 <small>Page Num {item.start_page_number} - {item.end_page_number}</small> &#8739; 
                                 <small>Old Article id: {item.article_old_id || '0'}</small>
@@ -251,7 +258,7 @@ function Main() {
                                                 </Link>}
                                             </th>
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="/upload-pdf" state={journalId}>
+                                                <Link to="/upload-pdf" state={item.uuid}>
                                                     <span style={{display:'flex'}}>Upload PDF <FiUpload color="" /></span>
                                                 </Link>
                                             </th>
@@ -318,10 +325,28 @@ function Main() {
                                 </table>
                             </td>
                             <td style={{ padding: '8px' }}>
-                                <Link className="flex items-center mr-3" to="/article-edit" state={item}>
-                                    <FiEdit color="#0000FF" />&nbsp; 
+                            {item.fulltexts.length>0&&<div className="flex items-center">
+                                 <input
+                                    id="checked-checkbox"
+                                    type="checkbox"
+                                    value="0"
+                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  />
+                                  <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small  style={{color:"#d68910"}}>({month[Number(item.month)]}-{item.year}) Move to Months</small></label>
+                              </div>}
+                              {item.fulltexts.length>0&&<div className="flex items-center">
+                                 <input
+                                    id="checked-checkbox"
+                                    type="checkbox"
+                                    value="0"
+                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  />
+                                  <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small  style={{color:"#196f3d"}}>Move to Articleinpress</small></label>
+                              </div>}
+                                  <Link className="flex items-center mr-3" to="/article-edit" state={item}>
+                                    <FiEdit color="#0000FF" className="mr-2"/>&nbsp; 
                                     <small style={{ color: "#0000FF" }}>Edit article</small> 
-                                </Link>
+                                  </Link>
                                 <br />
                                 <small style={{ color: "#c0392b" }}> [Full text Should be completed/ <br/>Article count should be &gt;=5]</small>
                             </td>

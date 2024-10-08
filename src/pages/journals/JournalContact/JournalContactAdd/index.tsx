@@ -25,9 +25,9 @@ import {
   import "@/styles/custom.css";
 
   interface FormData {
-    journal_uuid: string;
     address: string;
     email: string;
+    map_iframe : string;
     phone_number: string;
     registered_address: string;
     reprint_advertisement : string;
@@ -43,6 +43,7 @@ import {
     const location = useLocation();
     const journalData: JournalDataInterface = location.state;
     const [address, setAddress] = useState<string>('');
+    const [mapiframe, setMapiframe] = useState<string>('');
     const [registerAddress, setRegisterAddress] = useState<string>('');
     const schema = yup
         .object({
@@ -52,6 +53,7 @@ import {
             phone_number: yup.string().required('Phone Number is required'),
             registered_address: yup.string().required('Registered Address is required'),
             reprint_advertisement: yup.string().required('Reprint Advertisement is required'),
+            map_iframe : yup.string().required("Map ifrmae is required.")
         })
         .required();
   
@@ -85,6 +87,9 @@ import {
                     setValue("journal_uuid", journalData.uuid);
                     setValue("address", data?.data.address);
                     setValue("email", data?.data.email);
+                    if(data?.data?.map_iframe){
+                     setMapiframe(data?.data?.map_iframe);
+                    }
                     setValue("phone_number", data?.data.phone_number);
                     setValue("registered_address", data?.data.registered_address);
                     setValue("reprint_advertisement", data?.data.reprint_advertisement);
@@ -281,6 +286,37 @@ import {
                                         </div>
                                     </div>
                                 </div>
+
+                                <div className="grid grid-cols-12 gap-6 mt-5">
+                       
+                       <div className="input-form lg:col-span-12">
+                          <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                             Map Iframe<span className="text-danger">*</span>
+                          </FormLabel>
+                          <div className="editor-wrapper">
+                            <CKEditor
+                            
+                              editor={ClassicEditor}
+                              data={mapiframe}
+                              onChange={(event: any, editor: any) => {
+                                const data = editor.getData();
+                                setMapiframe(data);
+                                setValue("map_iframe", data)
+                              }}
+
+                            />
+                            {errors.map_iframe && (
+                                <div className="mt-2 text-danger">
+                                    {typeof errors.map_iframe.message === "string" &&
+                                        errors.map_iframe.message}
+                                </div>
+                            )}
+                          </div>
+                        </div>
+                        
+
+
+                    </div>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6"></div>
                                     <div className="col-span-12 intro-y lg:col-span-6">

@@ -607,7 +607,7 @@ import {
                           </div>
                         </div>
                 </div>
-                <div className="grid grid-cols-12 gap-6 mt-5">
+                    <div className="grid grid-cols-12 gap-6 mt-5">
                        
                        <div className="input-form lg:col-span-12">
                           <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">

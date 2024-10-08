@@ -393,6 +393,13 @@ function Main() {
                    </div>
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
+                     <small>Aims And Scope</small>
+                     <Link className="flex items-center" to="/journal-aims-and-scope" state={item}>
+                       <FiEdit style={{ color: 'blue' }} />
+                     </Link>
+                   </div>
+                   <hr className="mt-2 mb-2" />
+                   <div className="flex items-center justify-between w-full">
                      <small>Special Issues</small>
                      <Link className="flex items-center" to="/journal-special-issue-add" state={item}>
                        <FiEdit style={{ color: 'blue' }} />

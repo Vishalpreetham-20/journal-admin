@@ -28,7 +28,7 @@ import {
     const location = useLocation();
     const [journalId, setJournalId] = useState(location.state);
     const [uploadFileName,setUploadFileName] = useState("No File Choosen");
-
+    console.log("journalId : ",journalId)
    const schema = yup
       .object({
         pdf: yup.string().required()
