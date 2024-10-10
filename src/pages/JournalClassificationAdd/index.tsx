@@ -24,8 +24,8 @@ import {
   
   interface FormData {
     name: string;
-    image: string;
-    description: string;
+    image?: any;
+    description?: any;
   }
 
   function Main() {
@@ -34,8 +34,8 @@ import {
    const schema = yup
       .object({
         name: yup.string().required('Journal name is required.').min(2, 'Journal name must be at leat 2 characters.'),
-        image: yup.string().required(),
-        description : yup.string().required("Description is required.")
+        image: yup.string().notRequired().default(""),
+        description : yup.string().notRequired().default("")
       })
       .required();
   

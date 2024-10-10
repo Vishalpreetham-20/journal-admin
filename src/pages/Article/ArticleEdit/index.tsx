@@ -54,16 +54,16 @@ import {
     qc_number : string;
     revised_date : string;
     revised_manuscript_number : string;
-    accepted_date : string;
+    accepted_date? : any;
     published_date : string;
     article_citation : string;
     article_copyright : string;
-    sources_of_funding : string;
+    sources_of_funding? : any;
     competing_interests? : string;
-    supplimentory_file : string;
-    article_old_id : string;
-    old_pdf_name : string;
-    image : string;
+    supplimentory_file? : any;
+    article_old_id? : any;
+    old_pdf_name? : any;
+    image? : any;
     is_active : string
   }
 
@@ -276,16 +276,16 @@ import {
             qc_number : yup.string().required("QC number is required"),
             revised_date : yup.string().required("Revised Date is required"),
             revised_manuscript_number : yup.string().required("Revised Manuscript number is required."),
-            accepted_date : yup.string().required("Accepted Date is required."),
+            accepted_date : yup.string().notRequired(),
             published_date : yup.string().required("Published Date is required"),
             article_citation : yup.string().required("Article citation is required"),
             article_copyright : yup.string().required("Article copyright is required."),
-            sources_of_funding : yup.string().required("Sources of funding"),
+            sources_of_funding : yup.string().notRequired(),
             competing_interests : yup.string().required("competing interests is required."),
-            supplimentory_file : yup.string().required("Supplimentory file is required."),
-            article_old_id : yup.string().required("Article old id is required"),
-            old_pdf_name : yup.string().required("Old Pdf name is required."),
-            image : yup.string().required("Image is required."),
+            supplimentory_file : yup.string().notRequired(),
+            article_old_id : yup.string().notRequired(),
+            old_pdf_name : yup.string().notRequired(),
+            image : yup.string().notRequired(),
             is_active : yup.string().required("Is Active is required")
         })
         .required();
@@ -1154,7 +1154,7 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Accepted Date <span className="text-danger">*</span>
+                                                Accepted Date 
                                             
                                             </FormLabel>
                                             <FormInput
@@ -1264,7 +1264,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                               Enter Sources of Funding<span className="text-danger">*</span>
+                                               Enter Sources of Funding
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("sources_of_funding")}
@@ -1321,7 +1321,7 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Supplimentory file <span className="text-danger">*</span>
+                                                Supplimentory file 
                                             
                                             </FormLabel>
                                             <FormInput
@@ -1350,7 +1350,7 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Old Id <span className="text-danger">*</span>
+                                                Article Old Id 
                                             
                                             </FormLabel>
                                             <FormInput
@@ -1379,7 +1379,7 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Old PDF Name <span className="text-danger">*</span>
+                                                Old PDF Name 
                                             
                                             </FormLabel>
                                             <FormInput
@@ -1408,7 +1408,7 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Browse Image <span className="text-danger">*</span>
+                                                Browse Image 
                                             
                                             </FormLabel>
                                             <ImageUploader

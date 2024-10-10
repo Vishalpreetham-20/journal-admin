@@ -123,6 +123,9 @@ interface ArticlePreviewInterface{
   is_converted_into_new_format : Boolean,
   fulltexts : [fulltexts],
   authors : [Authors],
+  doi : string,
+  is_move_to_articleinpress : Boolean,
+  is_move_to_months : Boolean,
   is_active : Boolean,
   createdAt : string,
   updatedAt : string,
@@ -182,9 +185,45 @@ function Main() {
 
   useEffect(()=>{
     dispatch(articlePreviewList(search,journalId))
-  },[search,journalId])
+  },[search,journalId]);
 
- 
+  interface payload{
+    is_move_to_months? : Boolean,
+    is_move_to_articleinpress? : Boolean
+  }
+
+  const handleCheckboxChange = async(e:any, uuid:string, fieldname : string) =>{
+     
+      try {
+        let payload: payload ={};
+        if(fieldname == "updateArticleMovetoMonths"){
+          payload.is_move_to_months = e.target.checked
+        }
+        if(fieldname == "updateArticleinpress"){
+          payload.is_move_to_articleinpress = e.target.checked
+        }
+        console.log('Sending Payload:', JSON.stringify(payload));
+        const accessToken = localStorage.getItem('accessToken');    
+        const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}/${uuid}`, {
+          method: 'put',
+          body: JSON.stringify(payload),
+          headers: {
+            'Content-Type': 'application/json',
+            'authorization': `Bearer ${accessToken}`
+          }
+        });
+  
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(JSON.parse(errorMessage).message);
+        }
+        const data = await response.json();
+        toastSuccess(data?.message)
+        dispatch(articlePreviewList(search,journalId))
+      } catch (error:any) {
+        toastFailed(error.message);
+      }
+  }
 
   
 
@@ -327,18 +366,22 @@ function Main() {
                             <td style={{ padding: '8px' }}>
                             {item.fulltexts.length>0&&<div className="flex items-center">
                                  <input
-                                    id="checked-checkbox"
+                                     id={`move-to-months-${item.uuid}`}
+                                    checked={(item.is_move_to_months)?true:false}
                                     type="checkbox"
-                                    value="0"
+                                    onChange={(e) => handleCheckboxChange(e, item.uuid,'updateArticleMovetoMonths')}
+                                    value=""
                                     className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                   />
                                   <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small  style={{color:"#d68910"}}>({month[Number(item.month)]}-{item.year}) Move to Months</small></label>
                               </div>}
                               {item.fulltexts.length>0&&<div className="flex items-center">
                                  <input
-                                    id="checked-checkbox"
+                                     id={`move-to-articleinpress-${item.uuid}`}
+                                    checked={(item.is_move_to_articleinpress)?true:false}
+                                    onChange={(e) => handleCheckboxChange(e, item.uuid,'updateArticleinpress')}
                                     type="checkbox"
-                                    value="0"
+                                    value=""
                                     className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                   />
                                   <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small  style={{color:"#196f3d"}}>Move to Articleinpress</small></label>

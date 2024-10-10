@@ -19,11 +19,13 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import API_BASE_URL from "@/stores/constant";
 import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import clsx from "clsx";
+import { json } from "stream/consumers";
 
 interface ArticlePreviewInterface{
     _id: string,
     journal_uuid : string,
-    article_title : string
+    article_title : string,
+    doi : string,
     uuid : string,
     
   }
@@ -35,7 +37,6 @@ function Main() {
     const navigate = useNavigate();
     const location = useLocation();
     const articleData: ArticlePreviewInterface =  location.state;
-
     const schema = yup
         .object({
             doi: yup.string().required('DOI is required')
@@ -51,6 +52,9 @@ function Main() {
     } = useForm({
         mode: "onChange",
         resolver: yupResolver(schema),
+        defaultValues: {
+            doi : articleData.doi  
+        }
     });
 
     const onSubmit = async (payload: FormData) => {
