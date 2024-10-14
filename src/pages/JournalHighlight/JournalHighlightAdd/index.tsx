@@ -32,7 +32,7 @@ import {
     journal_uuid?: string;
     highlight_name: string;
     highlight_content : string;
-    image : string;
+    image? : any;
   }
   
   function Main() {
@@ -71,7 +71,7 @@ import {
             journal_uuid: yup.string().required('Journal  is required'),
             highlight_name: yup.string().required('Highlight name  is required'),
             highlight_content : yup.string().required("Highlight content is required"),
-            image : yup.string().required("Image is required.")
+            image : yup.string().notRequired()
         })
         .required();
   
@@ -266,7 +266,7 @@ import {
                                      {/* Journal Logo */}
                                      <div className="col-span-12 intro-y lg:col-span-6">
                                     <div className="input-form lg:col-span-6">
-                                    <h1>Upload Journal Logo here<span className="text-danger">*</span></h1>
+                                    <h1>Upload Journal Logo here</h1>
                                         <ImageUploader
                                             onFileAdded={(img) => getImageFileObject(img)} 
                                             onFileRemoved={(img) => runAfterImageDelete(img)} 

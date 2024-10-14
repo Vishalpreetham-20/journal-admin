@@ -220,7 +220,14 @@ import {
             journal_short_name : yup.string().required("Journal Short name is required"),
             article_title : yup.string().required("Article title is required"),
             keyword : yup.string().required("Keyword is required"),
-            related_journal_highlights : yup.array().required("Journal Highlights is required"),
+            related_journal_highlights: yup
+            .array()
+            .nullable() 
+            .transform((value) => {
+                return Array.isArray(value) ? value : [];
+            })
+            .min(1, "At least one Journal Highlight is required") 
+            .required("Journal Highlights is required"),
             author_name : yup.string().required("Author name is required."),
             abstract : yup.string().required("Abstract is required"),
             start_page_number : yup.string().required("Start Page number is required"),
