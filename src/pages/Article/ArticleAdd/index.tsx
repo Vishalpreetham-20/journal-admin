@@ -25,6 +25,7 @@ import {
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
+  
  
    interface JournalDataInterface{
     _id : string,
@@ -140,51 +141,59 @@ import {
         journalList();
       },[])
 
+    const volumeIssueList = async()=>{
+      
+        if(journalId != "undefined" && journalId !=""){
+            try {
+                const accessToken = localStorage.getItem('accessToken');    
+                const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}`, {
+                  method: 'GET',
+                  headers: {
+                    'authorization': `Bearer ${accessToken}`
+                  }
+                });
+          
+                if (!response.ok) {
+                  const errorMessage = await response.text();
+                  throw new Error(JSON.parse(errorMessage).message);
+                }
+                const data = await response.json();
+                setVolumeIssueData(data?.data);
+              } catch (error:any) {
+                toastFailed(error.message);
+              }   
+        }
+    }
+
+    const articleTypeList = async()=>{
+        try {
+            if(journalId != "undefined" && journalId !=""){
+            const accessToken = localStorage.getItem('accessToken');    
+            const response = await fetch(`${API_BASE_URL}/admin/articleTypeDropdpwn/${journalId}`, {
+                method: 'GET',
+                headers: {
+                'authorization': `Bearer ${accessToken}`
+                }
+            });
+        
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                throw new Error(JSON.parse(errorMessage).message);
+            }
+            const data = await response.json();
+            setArticleTypeData(data?.data);
+          }
+        } catch (error:any) {
+          toastFailed(error.message);
+        }
+      }
+
     useEffect(()=>{
         if(journalId != "undefined" && journalId !=""){
-            const volumeIssueList = async()=>{
-                try {
-                  const accessToken = localStorage.getItem('accessToken');    
-                  const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}`, {
-                    method: 'GET',
-                    headers: {
-                      'authorization': `Bearer ${accessToken}`
-                    }
-                  });
-            
-                  if (!response.ok) {
-                    const errorMessage = await response.text();
-                    throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                  setVolumeIssueData(data?.data);
-                } catch (error:any) {
-                  toastFailed(error.message);
-                }
-              }
-              volumeIssueList();
+           
+            volumeIssueList();
+            articleTypeList();
 
-              const articleTypeList = async()=>{
-                try {
-                  const accessToken = localStorage.getItem('accessToken');    
-                  const response = await fetch(`${API_BASE_URL}/admin/articleTypeDropdpwn/${journalId}`, {
-                    method: 'GET',
-                    headers: {
-                      'authorization': `Bearer ${accessToken}`
-                    }
-                  });
-            
-                  if (!response.ok) {
-                    const errorMessage = await response.text();
-                    throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                  setArticleTypeData(data?.data);
-                } catch (error:any) {
-                  toastFailed(error.message);
-                }
-              }
-              articleTypeList();
               const journalHighlightList = async()=>{
                 try {
                   const accessToken = localStorage.getItem('accessToken');    
@@ -398,35 +407,52 @@ import {
                                     </div>
                                      {/** Volume & Issue */}
                                      <div className="col-span-12 intro-y lg:col-span-6">
+                                     
                                         <div className="input-form lg:col-span-6">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Select Volume & Issue <span className="text-danger">*</span>&nbsp;&nbsp;
-                                                <Link to="/articles-volume-and-issue-add">
+                                                {/* <Link to="/articles-volume-and-issue-add">
                                                  <span style={{color:"#0d65ff", fontSize:10,cursor: "pointer"}}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
-                                                </Link>
+                                                </Link> */}
+                                                <a href="/articles-volume-and-issue-add" target="_blank" rel="noopener noreferrer">
+                                                    <span style={{color: "#0d65ff", fontSize: 10, cursor: "pointer"}}> + ADD New Volume & Issue (OR) Special Issues Title &gt;&gt;</span>
+                                                </a>
                                             </FormLabel>
-                                            <FormSelect
-                                                {...register("volume_issue_uuid")}
-                                                formSelectSize="sm"
-                                                className={clsx({
-                                                    "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.volume_issue_uuid,
-                                                    })}
-                                                aria-label=".form-select-lg example"
-                                                id="validation-form-1"
-                                                onChange={(event)=>{
-                                                setValue("volume_issue_uuid", event.target.value);
-                                                
-                                                }}
-                                            >
-                                                <option>Select Volume & Issue</option>
-                                                {volumeIssueData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>volume {item.volume} & Issue {item.issue}</option>
-                                                ))}
-                                            </FormSelect>
+                                            <div className="grid grid-cols-12 gap-6 mt-5">
+                                                <div className="col-span-9 intro-y lg:col-span--5">
+                                                    <div className="input-form lg:col-span-6">
+                                                        <FormSelect
+                                                            {...register("volume_issue_uuid")}
+                                                            formSelectSize="sm"
+                                                            className={clsx({
+                                                                "sm": "mt-2 mr-2",
+                                                                "border-danger": errors.volume_issue_uuid,
+                                                                })}
+                                                            aria-label=".form-select-lg example"
+                                                            id="validation-form-1"
+                                                            onChange={(event)=>{
+                                                            setValue("volume_issue_uuid", event.target.value);
+                                                            
+                                                            }}
+                                                        >
+                                                            <option>Select Volume & Issue</option>
+                                                            {volumeIssueData.map((item) => (
+                                                            <option key={item.uuid} value={item.uuid}>volume {item.volume} & Issue {item.issue}</option>
+                                                            ))}
+                                                        </FormSelect>
+                                                    </div> 
+                                                </div>
+                                                <div className="col-span-3 intro-y lg:col-span--5">
+                                                    <div className="flex items-center" onClick={volumeIssueList}>
+                                                        <span className="bg-amber-400 p-1 rounded cursor-pointer">
+                                                            <Lucide icon="RefreshCw" />
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
                                             
                                             {errors.volume_issue_uuid && (
                                                 <div className="mt-2 text-danger">
@@ -444,9 +470,19 @@ import {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Article Type <span className="text-danger">*</span>&nbsp;&nbsp;
-                                                <Link to="/article-types-add">
+                                                {/* <Link to="/article-types-add">
                                                 <span style={{color:"#0d65ff", fontSize:10, cursor: "pointer"}}> + Article Type &gt;&gt;</span>
-                                                </Link>
+                                                </Link> */}
+                                                <a href="/article-types-add" target="_blank" rel="noopener noreferrer">
+                                                    <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}>
+                                                        + Article Type &gt;&gt; 
+                                                    </span>
+                                                </a>
+                                                <div className="flex items-center" onClick={articleTypeList}>
+                                                        <span className="bg-amber-400 p-1 rounded cursor-pointer">
+                                                            <Lucide icon="RefreshCw" />
+                                                        </span>
+                                                    </div>
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("article_type_uuid")}
@@ -461,6 +497,7 @@ import {
                                                 setValue("article_type_uuid", event.target.value);
                                                 
                                                 }}
+                                                // onClick={(event)=>alert("ok")}
                                             >
                                                 <option>Select Article Type</option>
                                                 {articleTypeData.map((item) => (
@@ -746,7 +783,7 @@ import {
                                         setAbstractData(data);
                                         setValue("abstract", data)
                                         }}
-
+                                        
                                     />
                                     {errors.abstract && (
                                         <div className="mt-2 text-danger">

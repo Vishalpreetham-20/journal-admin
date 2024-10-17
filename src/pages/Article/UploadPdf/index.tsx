@@ -23,10 +23,16 @@ import {
     pdf: string;
   }
 
+  interface ArticleData {
+    uuid : string;
+    journal_uuid : string;
+  }
+
   function Main() {
     const navigate = useNavigate();
     const location = useLocation();
-    const [journalId, setJournalId] = useState(location.state);
+    const [journalId, setJournalId] = useState(location.state.uuid);
+    const [journalUUID, setJournalUUID] = useState(location.state.journal_uuid);
     const [uploadFileName,setUploadFileName] = useState("No File Choosen");
     console.log("journalId : ",journalId)
    const schema = yup
@@ -131,11 +137,13 @@ import {
                     <h2 className="mr-auto text-base font-medium">
                       Article Upload Pdf
                     </h2>
-                    <Link to="/article-preview" state={journalId}>
+                    {/* <Link to="/article-preview" state={journalId}> */}
+                    <a href={`/article-preview?journalUUID=${encodeURIComponent(btoa(journalUUID))}`}  rel="noopener noreferrer">
                       <Button variant="primary">
                           <Lucide icon="CornerUpLeft" />
                       </Button>
-                    </Link>
+                    </a>
+                    {/* </Link> */}
                   </div>
                   <div className="p-5">
                     <Preview>

@@ -20,13 +20,15 @@ import API_BASE_URL from "@/stores/constant";
 import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import clsx from "clsx";
 import { json } from "stream/consumers";
+import { useState, useEffect } from "react";
+import { Base64 } from "@/utils/base64";
 
 interface ArticlePreviewInterface{
-    _id: string,
-    journal_uuid : string,
-    article_title : string,
-    doi : string,
-    uuid : string,
+    _id: any,
+    journal_uuid : any,
+    article_title : any,
+    doi : any,
+    uuid : any,
     
   }
   interface FormData {
@@ -36,7 +38,24 @@ interface ArticlePreviewInterface{
 function Main() {
     const navigate = useNavigate();
     const location = useLocation();
-    const articleData: ArticlePreviewInterface =  location.state;
+    const queryParams = new URLSearchParams(location.search);
+    const encodedData = queryParams.get('article');
+
+    const [articleData, setArticleData] = useState<ArticlePreviewInterface | null>({_id:"",journal_uuid:"",article_title:"",doi:"",uuid:""});
+
+    useEffect(() => {
+        if (encodedData) {
+            try {
+                // Decode and parse only if encodedData is not null
+                const decodedData = Base64.decode(encodedData);
+                const data = JSON.parse(decodedData);
+                console.log("DATA : ", data)
+                setArticleData(data);
+            } catch (error) {
+                console.error("Failed to parse article data:", error);
+            }
+        }
+    }, [encodedData]);
     const schema = yup
         .object({
             doi: yup.string().required('DOI is required')
@@ -53,7 +72,7 @@ function Main() {
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
-            doi : articleData.doi  
+            doi : articleData?.doi  
         }
     });
 
@@ -62,7 +81,7 @@ function Main() {
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/Article/updateArticledoi/${articleData.uuid}`, {
+            const response = await fetch(`${API_BASE_URL}/admin/Article/updateArticledoi/${articleData?.uuid}`, {
                 method: 'PUT',
                 body: JSON.stringify(payload),
                 headers: {
@@ -91,7 +110,7 @@ function Main() {
             <div style={{ width: "90%" }} className=" px-5 pt-5 mt-5 intro-y box bg-slate-800 text-white">
                 <div className="flex flex-col pb-5 -mx-5  lg:flex-row ">
                     <div className="px-5 ">
-                        Add Update DOI for " {articleData.article_title} "
+                        Add Update DOI for " {articleData?.article_title} "
                     </div> 
                 </div>
                 <div className="mt-5 flex items-center justify-center">

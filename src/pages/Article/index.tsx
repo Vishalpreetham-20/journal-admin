@@ -17,6 +17,7 @@ import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
+import { Base64 } from "@/utils/base64";
 
 interface JournalDataInterface{
   _id : string,
@@ -204,11 +205,16 @@ function Main() {
                           <Lucide icon="Plus" /> Add Article
                       </Button>
                     </Link>
-                    <Link to="/article-preview" state={journalUUID}>
+                    {/* <Link to="/article-preview" state={journalUUID}>
                       <Button variant="warning">
                           <Lucide icon="ArrowUpRight" /> Preview
                       </Button>
-                    </Link>
+                    </Link> */}
+                    <a href={`/article-preview?journalUUID=${ Base64.encode(journalUUID)}`} target="_blank" rel="noopener noreferrer">
+                        <Button variant="warning">
+                            <Lucide icon="ArrowUpRight" /> Preview
+                        </Button>
+                    </a>
       </div>
 
       <div className="flex flex-wrap justify-between col-span-12 mt-2 mr-5 ml-5 intro-y sm:flex-nowrap">

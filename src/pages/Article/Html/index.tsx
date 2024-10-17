@@ -136,11 +136,13 @@ import {
                     <h2 className="mr-auto text-base font-medium">
                       Article previw HTML
                     </h2>
-                    <Link to="/article-preview" state={HtmlPreviewData.journal_uuid}>
+                    {/* <Link to="/article-preview" state={HtmlPreviewData.journal_uuid}> */}
+                    <a href={`/article-preview?journalUUID=${encodeURIComponent(btoa(HtmlPreviewData.journal_uuid))}`}  rel="noopener noreferrer">
                       <Button variant="primary">
                           <Lucide icon="CornerUpLeft" />
                       </Button>
-                    </Link>
+                    </a>
+                    {/* </Link> */}
                   </div>
                   <div className="p-5">
                     <Preview>

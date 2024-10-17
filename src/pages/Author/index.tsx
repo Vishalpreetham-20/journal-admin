@@ -73,10 +73,28 @@ function Main() {
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [journalUUID, setJournalUUID] = useState("");
-  const dataId:dataID = location.state;
-  const [articleUUID, setArticleUUID] = useState(dataId?.article_uuid);
-  const [journalUUIDS, setJournalUUIDS] = useState(dataId?.journal_uuid);
- 
+  // const dataId:dataID = location.state;
+  const [articleUUID, setArticleUUID] = useState("");
+  const [journalUUIDS, setJournalUUIDS] = useState("");
+  const queryParams = new URLSearchParams(location.search);
+    const encodedData = queryParams.get('data');
+
+    const [dataId, setDataId] = useState<dataID | null>({journal_uuid:"",article_uuid:""});
+    
+    useEffect(() => {
+      if (encodedData) {
+          try {
+              const decodedData = atob(decodeURIComponent(encodedData));
+              const data = JSON.parse(decodedData);
+              setArticleUUID(data.article_uuid);
+              setJournalUUIDS(data.journal_uuid)
+              setDataId(data);
+          } catch (error) {
+              console.error("Failed to parse article data:", error);
+          }
+      }
+  }, [encodedData]);
+
   useEffect(()=>{
     const journalList = async()=>{
       try {

@@ -14,7 +14,7 @@ type AppThunk<ReturnType = void> = ThunkAction<
 const accessToken = localStorage.getItem('accessToken');
 export const articlePreviewList = (
   search : string,
-  journalUUID : string
+  journalUUID : any
 ): AppThunk<void> => async (dispatch, getState) => {
   dispatch(articlePreviewListRequest());
   try {

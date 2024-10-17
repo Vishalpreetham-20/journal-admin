@@ -19,6 +19,7 @@ import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit, FiUpload } from "react-icons/fi";
 import React from "react";
 import moment  from "moment";
+import { Base64 } from "@/utils/base64";
 
 interface JournalDataInterface{
   _id : string,
@@ -133,11 +134,33 @@ interface ArticlePreviewInterface{
   
 }
 
+interface ArticleInpress{
+  uuid : string,
+  is_move_to_articleinpress: boolean
+}
+
+interface ArticleMovetoMonths{
+  uuid : string,
+  is_move_to_months: boolean
+}
+
 
 function Main() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [journalId, setJournalId] = useState(location.state);
+  const queryParams = new URLSearchParams(location.search);
+  const encodedData = queryParams.get('journalUUID');
+  const [journalId, setJournalId] = useState<string | null>(null);
+  const [articleInpress, setArticleInpress] = useState<ArticleInpress[]>([]);
+  const [articleMovetoMonths, setArticleMovetoMonths] = useState<ArticleMovetoMonths[]>([]);
+  
+
+    useEffect(() => {
+        if (encodedData) {
+            const decodedData = Base64.decode(encodedData);
+            setJournalId(decodedData);
+        }
+    }, [encodedData]);
 
   const [currentPage, setCurrentPage] = useState<number>(1);
   
@@ -192,38 +215,85 @@ function Main() {
     is_move_to_articleinpress? : Boolean
   }
 
-  const handleCheckboxChange = async(e:any, uuid:string, fieldname : string) =>{
-     
-      try {
-        let payload: payload ={};
-        if(fieldname == "updateArticleMovetoMonths"){
-          payload.is_move_to_months = e.target.checked
+  const updateOrInsertArticle = (newArticle: ArticleInpress) => {
+    setArticleInpress(prevArticles => {
+        const { uuid } = newArticle;
+        const index = prevArticles.findIndex(article => article.uuid === uuid);
+        if (index !== -1) {
+            // Update the existing article
+            return prevArticles.map(article => 
+                article.uuid === uuid ? { ...article, ...newArticle } : article
+            );
+        } else {
+            // Insert the new article
+            return [...prevArticles, newArticle];
         }
-        if(fieldname == "updateArticleinpress"){
-          payload.is_move_to_articleinpress = e.target.checked
+    });
+};
+
+// Update or insert article in the months array
+const updateOrInsertArticleMonth = (newArticle: ArticleMovetoMonths) => {
+    setArticleMovetoMonths(prevArticles => {
+        const { uuid } = newArticle;
+        const index = prevArticles.findIndex(article => article.uuid === uuid);
+        if (index !== -1) {
+            // Update the existing article
+            return prevArticles.map(article => 
+                article.uuid === uuid ? { ...article, ...newArticle } : article
+            );
+        } else {
+            // Insert the new article
+            return [...prevArticles, newArticle];
         }
-        console.log('Sending Payload:', JSON.stringify(payload));
-        const accessToken = localStorage.getItem('accessToken');    
-        const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}/${uuid}`, {
-          method: 'put',
-          body: JSON.stringify(payload),
-          headers: {
-            'Content-Type': 'application/json',
-            'authorization': `Bearer ${accessToken}`
-          }
-        });
-  
-        if (!response.ok) {
-          const errorMessage = await response.text();
-          throw new Error(JSON.parse(errorMessage).message);
-        }
-        const data = await response.json();
-        toastSuccess(data?.message)
-        dispatch(articlePreviewList(search,journalId))
-      } catch (error:any) {
-        toastFailed(error.message);
+    });
+};
+
+// Handle checkbox change
+const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>, uuid: string, fieldname: string) => {
+    const isChecked = e.target.checked;
+
+    if (fieldname === "updateArticleMovetoMonths") {
+        updateOrInsertArticleMonth({ uuid, is_move_to_months: isChecked });
+        console.log("Count of true in articleMovetoMonths:", articleMovetoMonths.filter(article => article.is_move_to_months).length);
+    }
+    if (fieldname === "updateArticleinpress") {
+        updateOrInsertArticle({ uuid, is_move_to_articleinpress: isChecked });
+    }
+};
+    
+const submitData = async(fieldname : string)=>{
+  try {
+    let payload: any = [];
+    if(fieldname == "updateArticleMovetoMonths"){
+      payload = articleMovetoMonths
+    }
+    if(fieldname == "updateArticleinpress"){
+      payload = articleInpress
+    }
+    console.log('Sending Payload:', JSON.stringify(payload));
+    const accessToken = localStorage.getItem('accessToken');    
+    const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}`, {
+      method: 'put',
+      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'authorization': `Bearer ${accessToken}`
       }
+    });
+
+    if (!response.ok) {
+      const errorMessage = await response.text();
+      throw new Error(JSON.parse(errorMessage).message);
+    }
+    const data = await response.json();
+    toastSuccess(data?.message)
+    // dispatch(articlePreviewList(search,journalId))
+  } catch (error:any) {
+    toastFailed(error.message);
   }
+}
+      
+  
 
   
 
@@ -244,7 +314,7 @@ function Main() {
       
         {/* BEGIN: Data List */}
         <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{width:'100%',overflowX : 'auto'}}>
-        <Table className="border-separate border-spacing-y-[10px] -mt-2" style={{backgroundColor:'white', padding:10}}>
+        <Table className="border-separate overflow-auto border-spacing-y-[10px] -mt-2" style={{backgroundColor:'white', padding:10}}>
         {articlePreviewListData !== undefined && map(articlePreviewListData, (item, index) => (
                 <React.Fragment key={index}>
                     <thead>
@@ -262,11 +332,14 @@ function Main() {
                                 <br />
                                 Article Type: {item.article_types[0].name } <br />
                                 Author(s): {item.author_name } <br />
-                                <Link to="/articles-add-doi" state={item}>
+                                {/* <Link to="/articles-add-doi" state={item}> */}
+                                <a href={`/articles-add-doi?article=${ Base64.encode(JSON.stringify({_id:item._id,journal_uuid:item.journal_uuid,article_title:item.article_title,doi:item.doi,uuid:item.uuid}))}`} target="_blank" rel="noopener noreferrer">
                                   <Button variant="danger">
                                       ADD DOI &gt;&gt;
                                   </Button>
-                                </Link> <br />
+                                </a>
+                                {/* </Link>  */}
+                                <br />
                                 <small>Article Published date: {moment(item.published_date).format("DD/MM/YYYY")}</small> &#8739; 
                                 <small>Page Num {item.start_page_number} - {item.end_page_number}</small> &#8739; 
                                 <small>Old Article id: {item.article_old_id || '0'}</small>
@@ -296,30 +369,39 @@ function Main() {
                                                     PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
                                                 </Link>}
                                             </th>
+                                            
                                             <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="/upload-pdf" state={item.uuid}>
+                                                <Link to="/upload-pdf" state={item}>
                                                     <span style={{display:'flex'}}>Upload PDF <FiUpload color="" /></span>
                                                 </Link>
                                             </th>
                                             {item.authors.length>0&&<th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
+                                                {/* <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
+                                                <a href={`/author-list?data=${encodeURIComponent(btoa(JSON.stringify({article_uuid : item.uuid,journal_uuid: item.journal_uuid})))}`} target="_blank"  rel="noopener noreferrer">
                                                     Authors &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                                                </Link>
+                                                </a>
+                                                {/* </Link> */}
                                             </th>}
                                             {item.authors.length<=0&&<th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                                                <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
+                                                {/* <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
+                                                <a href={`/author-list?data=${encodeURIComponent(btoa(JSON.stringify({article_uuid : item.uuid,journal_uuid: item.journal_uuid})))}`} target="_blank"  rel="noopener noreferrer">
                                                     Authors &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                                                </Link>
+                                                </a>
+                                                {/* </Link> */}
                                             </th>}
                                             {item.fulltexts.length>0&&<th style={{ padding: '5px' }}>
-                                                <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
+                                             <a href={`/full-text?data=${encodeURIComponent(btoa(JSON.stringify({article_uuid : item.uuid,journal_uuid: item.journal_uuid})))}`} target="_blank"  rel="noopener noreferrer">
+                                                {/* <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
                                                     Fulltext Content &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                                                </Link>
+                                                {/* </Link> */}
+                                                </a>
                                             </th>}
                                             {item.fulltexts.length<=0&&<th style={{ padding: '5px' }}>
-                                                <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}>
+                                              <a href={`/full-text?data=${encodeURIComponent(btoa(JSON.stringify({article_uuid : item.uuid,journal_uuid: item.journal_uuid})))}`} target="_blank"  rel="noopener noreferrer">
+                                                {/* <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
                                                     Fulltext Content &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                                                </Link>
+                                                {/* </Link> */}
+                                              </a>
                                             </th>}
                                         </tr>
                                         
@@ -366,8 +448,8 @@ function Main() {
                             <td style={{ padding: '8px' }}>
                             {item.fulltexts.length>0&&<div className="flex items-center">
                                  <input
+                                     key={item.uuid}
                                      id={`move-to-months-${item.uuid}`}
-                                    checked={(item.is_move_to_months)?true:false}
                                     type="checkbox"
                                     onChange={(e) => handleCheckboxChange(e, item.uuid,'updateArticleMovetoMonths')}
                                     value=""
@@ -377,8 +459,9 @@ function Main() {
                               </div>}
                               {item.fulltexts.length>0&&<div className="flex items-center">
                                  <input
+                                     key= {item._id}
                                      id={`move-to-articleinpress-${item.uuid}`}
-                                    checked={(item.is_move_to_articleinpress)?true:false}
+                                    // checked={(item.is_move_to_articleinpress)?true:false}
                                     onChange={(e) => handleCheckboxChange(e, item.uuid,'updateArticleinpress')}
                                     type="checkbox"
                                     value=""
@@ -398,8 +481,18 @@ function Main() {
                 </React.Fragment>
             ))}
            {articlePreviewListData == undefined ||articlePreviewListData.length == 0 &&<center>No Record Found</center>} 
+           
         </Table>
+        <div className="bg-gray-100 text-gray-800 rounded-md p-4 shadow-lg sticky bottom-0 left-0 right-0 flex items-center">
+          {articleMovetoMonths.filter(article => article.is_move_to_months).length >=2 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
+            MOVE ALL TO MONTHS
+          </button>}
+          {articleInpress.filter(article => article.is_move_to_articleinpress).length>=2&&<button onClick={()=>submitData("updateArticleinpress")} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+            MOVE TO ARTICLES IN PRESS
+          </button>}
         </div>
+        </div>
+        
         {/* END: Data List */}
         {/* BEGIN: Pagination */}
         
