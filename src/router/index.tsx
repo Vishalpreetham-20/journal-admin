@@ -64,6 +64,8 @@ import Dashboard from "../pages/ReporterPage/Dashboard";
 import NewsContentReporter from "../pages/ReporterPage/NewsContent";
 import NewsContentReporterAdd from "../pages/ReporterPage/NewsContentAdd";
 import NewsContentReporterEdit from "../pages/ReporterPage/NewsContentEdit";
+import User from "../pages/Users";
+import OnlineSubmitArtcle from "../pages/onlineSubmitArticle";
 
 import Profile from "../pages/ProfileOverview2";
 import ChangePassword from "../pages/ChangePassword";
@@ -151,6 +153,8 @@ function Router() {
             <Route path="new-format" element={<NewFormatConvert />} />
             <Route path="qc-approval" element={<QCApproval />} />
             <Route path="remarks" element={<Remarks />} />
+            <Route path="user-list" element={<User />} />
+            <Route path="online-submit-article" element={<OnlineSubmitArtcle />} />
 
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />

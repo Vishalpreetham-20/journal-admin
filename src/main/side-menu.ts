@@ -1,4 +1,5 @@
 import { type Menu } from "@/stores/menuSlice";
+import { title } from "process";
 
 interface user{
   user : {
@@ -94,7 +95,16 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
       },
     ],
   }, 
- 
+  {
+    icon: "UsersRound",
+    title: "User List",
+    pathname: "/user-list"
+  },
+  {
+    icon : "Newspaper",
+    title : "Online Submit Article",
+    pathname : "/online-submit-article"
+  }
  
  
  

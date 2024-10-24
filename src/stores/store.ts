@@ -20,6 +20,9 @@ import dashboardReducer from "./dashboard/dashboardReducer";
 import fullTextReducer from "./fulltext/fullTextReducer";
 import fullTextHeadingReducer from "./fullTextHeading/fullTextHeadingreducer";
 import Authorreducer from "./author/authorreducer";
+import userReducer from "./users/userReducer";
+import onlineSubmitArticlesReducer from "./onlineSubmitArticles/onlineSubmitArticlesReducer";
+
 
 export const store = configureStore({
   reducer: {
@@ -43,7 +46,9 @@ export const store = configureStore({
     author : Authorreducer,
     fullTextHeading : fullTextHeadingReducer,
     newscontent : newscontentreducer,
-    dashboard : dashboardReducer
+    dashboard : dashboardReducer,
+    user : userReducer,
+    onlinesubmitarticle : onlineSubmitArticlesReducer
   },
 }); 
 
