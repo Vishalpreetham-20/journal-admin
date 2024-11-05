@@ -24,6 +24,7 @@ import {
   
   interface FormData {
     name: string;
+    slug : string;
     image?: any;
     description?: any;
   }
@@ -31,10 +32,27 @@ import {
   function Main() {
     const navigate = useNavigate();
     const [editorData, setEditorData] = useState<string>('');
+    const [ slug, setSlug] = useState<string>("");
+
+    const slugify =(text: string) => {
+      return text
+          .toLowerCase() 
+          .replace(/[^a-z0-9\s-]/g, '') 
+          .trim() 
+          .replace(/\s+/g, '-') 
+          .replace(/--+/g, '-') 
+          .replace(/^-|-$/g, '');
+    }
+
+    const slugGenerate = (event:any) =>{
+      setSlug(slugify(event.target.value));
+      setValue('slug', slug);
+    }
    const schema = yup
       .object({
         name: yup.string().required('Journal name is required.').min(2, 'Journal name must be at leat 2 characters.'),
         image: yup.string().notRequired().default(""),
+        slug : yup.string().required('Slug is required'),
         description : yup.string().notRequired().default("")
       })
       .required();
@@ -146,10 +164,11 @@ import {
                                         id="validation-form-2"
                                         type="text"
                                         name="name"
+                                        onChange={slugGenerate}
                                         className={clsx({
                                         "border-danger": errors.name,
                                         })}
-                                        placeholder="Enter Language"
+                                        placeholder="Enter Classification"
                                     />
                                     
                                     
@@ -164,7 +183,7 @@ import {
                            
                             <div className="col-span-12 intro-y lg:col-span-6">
                                <div className="input-form lg:col-span-6">
-                               <h1>Upload image here<span className="text-danger">*</span></h1>
+                               <h1>Upload image here</h1>
                                  <ImageUploader
                                     onFileAdded={(img) => getImageFileObject(img)} 
                                     onFileRemoved={(img) => runAfterImageDelete(img)} 
@@ -180,8 +199,39 @@ import {
                             
                         </div>
                         <div className="col-span-12 mt-5">
+                            <div className="col-span-12 intro-y lg:col-span-6">
+                                <div className="input-form lg:col-span-6">
+                                    <FormLabel
+                                        htmlFor="validation-form-1"
+                                        className="flex flex-col w-full sm:flex-row"
+                                    >
+                                        Slug<span className="text-danger">*</span>
+                                    
+                                    </FormLabel>
+                                    <FormInput
+                                        {...register("slug")}
+                                        id="validation-form-2"
+                                        type="text"
+                                        name="slug"
+                                        className={clsx({
+                                        "border-danger": errors.slug,
+                                        })}
+                                        placeholder="Enter Slug"
+                                    />
+                                    
+                                    
+                                    {errors.slug && (
+                                        <div className="mt-2 text-danger">
+                                        {typeof errors.slug.message === "string" &&
+                                            errors.slug.message}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="col-span-12 mt-5">
                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                            Description<span className="text-danger">*</span>
+                            Description
                         </FormLabel>
                         <div className="editor-wrapper">
                           <CKEditor

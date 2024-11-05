@@ -41,6 +41,7 @@ import {
     year : string;
     journal_short_name : string;
     article_title : string;
+    slug : string;
     keyword : string;
     related_journal_highlights? : any;
     author_name : string;
@@ -96,6 +97,22 @@ import {
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
     
+    const [ slug, setSlug] = useState<string>("");
+
+    const slugify =(text: string) => {
+      return text
+          .toLowerCase() 
+          .replace(/[^a-z0-9\s-]/g, '') 
+          .trim() 
+          .replace(/\s+/g, '-') 
+          .replace(/--+/g, '-') 
+          .replace(/^-|-$/g, '');
+    }
+
+    const slugGenerate = (event:any) =>{
+      setSlug(slugify(event.target.value));
+      setValue('slug', slug);
+    }
    
 
     const months = [
@@ -229,6 +246,7 @@ import {
             journal_short_name : yup.string().required("Journal Short name is required"),
             article_title : yup.string().required("Article title is required"),
             keyword : yup.string().required("Keyword is required"),
+            slug : yup.string().required('Slug is required'),
             related_journal_highlights: yup
             .array()
             .nullable() 
@@ -668,10 +686,11 @@ import {
                                              {...register("article_title")}
                                              id="first_name"
                                              name="article_title"
+                                             onChange={slugGenerate}
                                              className={clsx({
                                                  "border-danger": errors.article_title,
                                              })}
-                                             placeholder="Enter Keywords"
+                                             placeholder="Enter Article Title"
                                             
                                             />
                                             
@@ -681,6 +700,37 @@ import {
                                                     errors.article_title.message}
                                                 </div>
                                             )}
+                                        </div>
+                                    </div>
+                                    <div className="col-span-12">
+                                        <div className="col-span-12 intro-y lg:col-span-6">
+                                            <div className="input-form lg:col-span-6">
+                                                <FormLabel
+                                                    htmlFor="validation-form-1"
+                                                    className="flex flex-col w-full sm:flex-row"
+                                                >
+                                                    Slug<span className="text-danger">*</span>
+                                                
+                                                </FormLabel>
+                                                <FormInput
+                                                    {...register("slug")}
+                                                    id="validation-form-2"
+                                                    type="text"
+                                                    name="slug"
+                                                    className={clsx({
+                                                    "border-danger": errors.slug,
+                                                    })}
+                                                    placeholder="Enter Slug"
+                                                />
+                                                
+                                                
+                                                {errors.slug && (
+                                                    <div className="mt-2 text-danger">
+                                                    {typeof errors.slug.message === "string" &&
+                                                        errors.slug.message}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                      {/* Keyword */}

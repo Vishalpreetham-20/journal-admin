@@ -35,6 +35,7 @@ import {
    }
   interface FormData {
     journal_classificavation_uuid?: string;
+    journal_slug : string;
     journal_name: string;
     issn: string;
     whatsapp_number: string;
@@ -46,6 +47,23 @@ import {
     const navigate = useNavigate();
     const [journalClassificationData, setJournalClassificationData] = useState<JournalClassificationDataInterface[]>([]);
     const [phone, setPhone] = useState("")
+
+    const [ slug, setSlug] = useState<string>("");
+
+    const slugify =(text: string) => {
+      return text
+          .toLowerCase() 
+          .replace(/[^a-z0-9\s-]/g, '') 
+          .trim() 
+          .replace(/\s+/g, '-') 
+          .replace(/--+/g, '-') 
+          .replace(/^-|-$/g, '');
+  }
+
+  const slugGenerate = (event:any) =>{
+    setSlug(slugify(event.target.value));
+    setValue('journal_slug', slug);
+  }
     // const validatePhoneNumber = (value: string | undefined) => {
     //     const numberOnly = value?.replace(/^\+\d+\s*/, ''); 
     //     return numberOnly?.length === 10 ? true : 'Phone number must be exactly 10 digits';
@@ -82,6 +100,7 @@ import {
             journal_classification_uuid: yup.string().required('Journal Classification is required'),
             journal_name: yup.string().required('Journal name is required'),
             issn: yup.string().required('ISSN is required'),
+            journal_slug : yup.string().required('journal slug is required'),
             // whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
             whatsapp_number: yup.string().required('WhatsApp number is required'),
             // .matches(/^\d{10}$/, 'WhatsApp number must be exactly 10 digits'),
@@ -239,6 +258,7 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.journal_name,
                                                 })}
+                                                onChange={slugGenerate}
                                                 placeholder="Enter Journal Name"
                                             />
                                             {errors.journal_name && (
@@ -247,6 +267,37 @@ import {
                                                         errors.journal_name.message}
                                                 </div>
                                             )}
+                                        </div>
+                                    </div>
+                                    <div className="col-span-12 ">
+                                        <div className="col-span-12 intro-y lg:col-span-6">
+                                            <div className="input-form lg:col-span-6">
+                                                <FormLabel
+                                                    htmlFor="validation-form-1"
+                                                    className="flex flex-col w-full sm:flex-row"
+                                                >
+                                                    Slug<span className="text-danger">*</span>
+                                                
+                                                </FormLabel>
+                                                <FormInput
+                                                    {...register("journal_slug")}
+                                                    id="validation-form-2"
+                                                    type="text"
+                                                    name="journal_slug"
+                                                    className={clsx({
+                                                    "border-danger": errors.journal_slug,
+                                                    })}
+                                                    placeholder="Enter Slug"
+                                                />
+                                                
+                                                
+                                                {errors.journal_slug && (
+                                                    <div className="mt-2 text-danger">
+                                                    {typeof errors.journal_slug.message === "string" &&
+                                                        errors.journal_slug.message}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                     {/* Journal Logo */}

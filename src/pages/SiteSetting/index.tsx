@@ -73,7 +73,7 @@ import {
 
 
   function Main() {
-    let FormeditDefaultData = {
+    let FormeditDefaultData = [{
         color_logo : "",
         white_logo : "",
         email : "",
@@ -84,11 +84,11 @@ import {
         copyright_text : "",
         map_iframe : "",
         social_media_link : [{name : "",icon :"", link:"", is_active : false}]
-    }
+    }]
     const [address, setAddress] = useState<string>('');
     const [registered_address, setregisteredAddress] = useState<string>('');
     const [mapiframe, setMapiframe] = useState<string>('');
-    const [siteSettingEditData, setSiteSettingEditData] = useState<FormEditData>(FormeditDefaultData);
+    const [siteSettingEditData, setSiteSettingEditData] = useState<FormEditData[]>(FormeditDefaultData);
     const [previousUploadedColorLogo, setPreviousUploadedColorLogo] = useState<string | undefined>(
         undefined
       );
@@ -119,22 +119,23 @@ import {
           const data = await response.json();
           setSiteSettingEditData(data.data)
           
-          setAddress(data?.data?.address);
-          setregisteredAddress(data.data?.registered_address);
-          setMapiframe(data?.data?.map_iframe);
-          setValue('color_logo',data.data?.color_logo);
-          setValue('white_logo',data.data?.white_logo);
-          setPreviousUploadedColorLogo(data?.data?.color_logo_url);
-          setPreviousUploadedWhiteLogo(data?.data.white_logo_url);
-          setValue('phone', data.data?.phone)
-          setPhone(data.data?.phone)
-          setValue('email', data.data?.email)
-          setValue('reprint_advertisement', data.data?.reprint_advertisement)
-          setValue('copyright_text', data.data?.copyright_text)
+          if(data.data.length > 0){
+            setAddress(data?.data[0]?.address);
+          setregisteredAddress(data.data[0]?.registered_address);
+          setMapiframe(data?.data[0]?.map_iframe);
+          setValue('color_logo',data.data[0]?.color_logo);
+          setValue('white_logo',data.data[0]?.white_logo);
+          setPreviousUploadedColorLogo(data?.data[0]?.color_logo_url);
+          setPreviousUploadedWhiteLogo(data?.data[0].white_logo_url);
+          setValue('phone', data.data[0]?.phone)
+          setPhone(data.data[0]?.phone)
+          setValue('email', data.data[0]?.email)
+          setValue('reprint_advertisement', data.data[0]?.reprint_advertisement)
+          setValue('copyright_text', data.data[0]?.copyright_text)
          
           // setValue('reprint_advertisement', data.data?.reprint_advertisement)
 
-          data.data?.social_media_link.forEach((item: { name: string; icon: any; link: any; is_active:any }) => {
+          data.data[0]?.social_media_link.forEach((item: { name: string; icon: any; link: any; is_active:any }) => {
             if (item?.name === 'facebook') {
               
               setValue('facebook_icon', item.icon || ''); 
@@ -165,6 +166,7 @@ import {
             }
             
           });
+          }
           
       
         } catch (error: any) {
@@ -210,10 +212,10 @@ import {
       mode: "onChange",
       resolver: yupResolver(schema),
       defaultValues: {
-        color_logo: siteSettingEditData?.color_logo || '',
-        white_logo: siteSettingEditData?.white_logo || '',
-        phone: siteSettingEditData?.phone || '',
-        email: siteSettingEditData?.email || ''
+        color_logo: siteSettingEditData[0]?.color_logo || '',
+        white_logo: siteSettingEditData[0]?.white_logo || '',
+        phone: siteSettingEditData[0]?.phone || '',
+        email: siteSettingEditData[0]?.email || ''
       },
     });
 

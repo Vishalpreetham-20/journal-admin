@@ -142,7 +142,9 @@ import {
                     // setHindexDescriptionData(data?.data.h_index_description)
                     // setAboutJournalData(data?.data.about_journal)
                     // setEditorals(data?.data.editorial_board_uuid)
-                    if (data && Object.keys(data).length > 0 && data.data) {
+                   
+                    if (data && Object.keys(data.data).length > 0 && data.data) {
+                      
                         setValue("h_index", data.data.h_index);
                         setValue("city_score", data.data.city_score);
                         setValue("impact_factor", data.data.impact_factor);

@@ -51,6 +51,7 @@ interface ArticleInterface{
   year : string,
   journal_short_name : string,
   article_title : string,
+  slug : string,
   keyword : string,
   related_journal_highlights : any,
   author_name :  string,

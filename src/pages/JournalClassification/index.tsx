@@ -19,6 +19,7 @@ import { toastFailed, toastSuccess } from "@/stores/services/toats";
 interface JournalClassificationInterface{
   createdAt : string,
   name : string,
+  slug : string,
   description: string,
   is_active : Boolean,
   image : string,

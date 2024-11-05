@@ -29,11 +29,13 @@ import {
   
   interface FormData {
     name: string;
+    slug : string;
     image?: any;
     description? : any;
   }
   interface FormEditData {
     name: string;
+    slug : string,
     image: string;
     description: string;
     image_url : string;
@@ -49,6 +51,22 @@ import {
     const [previousImage, setPreviousImage] = useState<string | undefined>(
         undefined
       );
+    const [ slug, setSlug] = useState<string>("");
+
+    const slugify =(text: string) => {
+        return text
+            .toLowerCase() 
+            .replace(/[^a-z0-9\s-]/g, '') 
+            .trim() 
+            .replace(/\s+/g, '-') 
+            .replace(/--+/g, '-') 
+            .replace(/^-|-$/g, '');
+    }
+  
+    const slugGenerate = (event:any) =>{
+      setSlug(slugify(event.target.value));
+      setValue('slug', slug);
+    }
 
     useEffect(()=>{
         setPreviousImage(journalClassificationEditData.image_url);
@@ -59,6 +77,7 @@ import {
         name: yup.string().required('Journal name is required.').min(2, 'Journal name must be at leat 2 characters.'),
         image: yup.string().notRequired().default(""),
         is_active: yup.string().required('Status is required'),
+        slug: yup.string().required('Slug is required'),
         description: yup.string().notRequired()
       })
       .required();
@@ -74,6 +93,7 @@ import {
       resolver: yupResolver(schema),
       defaultValues: {
         name: journalClassificationEditData.name,
+        slug : journalClassificationEditData.slug,
         image: journalClassificationEditData.image,
         description: journalClassificationEditData.description,
         is_active: journalClassificationEditData.is_active,
@@ -175,12 +195,12 @@ import {
                                         {...register("name")}
                                         id="validation-form-2"
                                         type="text"
-                                        name="title"
-                                        onChange={(event)=>{setValue("name", event.target.value)}}
+                                        name="name"
+                                        onChange={slugGenerate}
                                         className={clsx({
                                         "border-danger": errors.name,
                                         })}
-                                        placeholder="Enter Language"
+                                        placeholder="Enter classification name"
                                     />
                                     
                                     
@@ -243,6 +263,37 @@ import {
                                     Previous Uploaded Image
                                     <img src={previousImage} alt="Previous Image" height={100} width={100} crossOrigin="anonymous"/>
                               </div>
+                            </div>
+                        </div>
+                        <div className="col-span-12 mt-5">
+                            <div className="col-span-12 intro-y lg:col-span-6">
+                                <div className="input-form lg:col-span-6">
+                                    <FormLabel
+                                        htmlFor="validation-form-1"
+                                        className="flex flex-col w-full sm:flex-row"
+                                    >
+                                        Slug<span className="text-danger">*</span>
+                                    
+                                    </FormLabel>
+                                    <FormInput
+                                        {...register("slug")}
+                                        id="validation-form-2"
+                                        type="text"
+                                        name="slug"
+                                        className={clsx({
+                                        "border-danger": errors.slug,
+                                        })}
+                                        placeholder="Enter Slug"
+                                    />
+                                    
+                                    
+                                    {errors.slug && (
+                                        <div className="mt-2 text-danger">
+                                        {typeof errors.slug.message === "string" &&
+                                            errors.slug.message}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
                         <div className="col-span-12 mt-5">

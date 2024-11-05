@@ -50,6 +50,7 @@ const authSlice = createSlice({
       state.login_user = action.payload;
       localStorage.setItem('userData', JSON.stringify(action.payload));
       localStorage.setItem('accessToken', action.payload.accessToken);
+      localStorage.setItem('refreshToken', action.payload.refreshToken);
       window.location.reload(); 
     },
     loginFailure: (state, action: PayloadAction<string>) => {

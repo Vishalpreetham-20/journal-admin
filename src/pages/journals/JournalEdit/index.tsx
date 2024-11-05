@@ -31,6 +31,7 @@ import {
    interface FormData {
     journal_classification_uuid: string;
     journal_name: string;
+    journal_slug : string;
     issn: string;
     whatsapp_number: string;
     logo: string;
@@ -42,6 +43,7 @@ import {
     uuid : string;
     journal_classification_uuid: string;
     journal_name: string;
+    journal_slug : string;
     issn: string;
     whatsapp_number: string;
     logo: string;
@@ -58,7 +60,24 @@ import {
     const [previousImage, setPreviousImage] = useState<string | undefined>(
       undefined
     );
-    const [phone, setPhone] = useState("")
+    const [phone, setPhone] = useState("");
+
+    const [ slug, setSlug] = useState<string>("");
+
+    const slugify =(text: string) => {
+      return text
+          .toLowerCase() 
+          .replace(/[^a-z0-9\s-]/g, '') 
+          .trim() 
+          .replace(/\s+/g, '-') 
+          .replace(/--+/g, '-') 
+          .replace(/^-|-$/g, '');
+  }
+
+  const slugGenerate = (event:any) =>{
+    setSlug(slugify(event.target.value));
+    setValue('journal_slug', slug);
+  }
 
 
     useEffect(()=>{
@@ -94,8 +113,10 @@ import {
         journal_classification_uuid: yup.string().required('Journal Classification is required'),
         journal_name: yup.string().required('Journal name is required'),
         issn: yup.string().required('ISSN is required'),
-        whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
+        // whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
+        whatsapp_number: yup.string().required('WhatsApp number is required'),
         logo: yup.string().required(),
+        journal_slug : yup.string().required("Journal slug is required."),
         is_open_access : yup.string().required('IS open Access is required'),
         is_active: yup.string().required('Status is required')
       })
@@ -107,6 +128,7 @@ import {
       defaultValues: {
         journal_classification_uuid: journalEditData.journal_classification_uuid,
         journal_name: journalEditData.journal_name,
+        journal_slug : journalEditData.journal_slug,
         issn: journalEditData.issn,
         whatsapp_number: journalEditData.whatsapp_number,
         logo : journalEditData.logo,
@@ -260,6 +282,37 @@ import {
                                                         errors.journal_name.message}
                                                 </div>
                                             )}
+                                        </div>
+                                    </div>
+                                    <div className="col-span-12 ">
+                                        <div className="col-span-12 intro-y lg:col-span-6">
+                                            <div className="input-form lg:col-span-6">
+                                                <FormLabel
+                                                    htmlFor="validation-form-1"
+                                                    className="flex flex-col w-full sm:flex-row"
+                                                >
+                                                    Slug<span className="text-danger">*</span>
+                                                
+                                                </FormLabel>
+                                                <FormInput
+                                                    {...register("journal_slug")}
+                                                    id="validation-form-2"
+                                                    type="text"
+                                                    name="journal_slug"
+                                                    className={clsx({
+                                                    "border-danger": errors.journal_slug,
+                                                    })}
+                                                    placeholder="Enter Slug"
+                                                />
+                                                
+                                                
+                                                {errors.journal_slug && (
+                                                    <div className="mt-2 text-danger">
+                                                    {typeof errors.journal_slug.message === "string" &&
+                                                        errors.journal_slug.message}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                     {/* Journal Logo */}

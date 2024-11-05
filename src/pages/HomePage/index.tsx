@@ -40,7 +40,7 @@ import {
   function Main() {
   
     const [pageContent, setPageContent] = useState<string>('');
-    const [homePageEditData, setHomePageEditData] = useState<FormEditData>({banner_image:null,about_text:"",image_url:""});
+    const [homePageEditData, setHomePageEditData] = useState<FormEditData[]>([{banner_image:null,about_text:"",image_url:""}]);
     const [previousImage, setPreviousImage] = useState<string | undefined>(
         undefined
       );
@@ -64,9 +64,11 @@ import {
           const data = await response.json();
         //   console.log(`DATA : ${data.data}`)
           setHomePageEditData(data.data)
-          setPageContent(data?.data?.about_text);
-          setValue('banner_image',data.data?.banner_image);
-          setPreviousImage(data?.data?.image_url);
+          if(data.data.length > 0){
+            setPageContent(data?.data[0]?.about_text);
+            // setValue('banner_image',data.data[0]?.banner_image);
+            setPreviousImage(data?.data[0]?.image_url);
+          }
         } catch (error: any) {
           toastFailed(error.message);
         }
@@ -91,8 +93,8 @@ import {
       mode: "onChange",
       resolver: yupResolver(schema),
       defaultValues: {
-        banner_image : homePageEditData?.banner_image,
-        about_text: homePageEditData?.about_text
+        banner_image : homePageEditData[0]?.banner_image,
+        about_text: homePageEditData[0]?.about_text
       },
     });
 
