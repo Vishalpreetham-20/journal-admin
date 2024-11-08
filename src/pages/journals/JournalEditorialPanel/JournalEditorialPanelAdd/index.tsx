@@ -20,6 +20,7 @@ import {
   import TomSelect from "@/components/Base/TomSelect";
   import { useState, useEffect } from "react";
   import "@/styles/custom.css";
+  import { Base64 } from "@/utils/base64";
   
   interface JournalDataInterface {
     journal_name: string;
@@ -40,7 +41,11 @@ import {
   function Main() {
     const navigate = useNavigate();
     const location = useLocation();
-    const journalData: JournalDataInterface = location.state;
+    // const journalData: JournalDataInterface = location.state;
+    const queryParams = new URLSearchParams(location.search);
+    const encodedData = queryParams.get('journalUUID');
+    const [journalData, setJournalData] = useState(JSON.parse(Base64.decode(encodedData)));
+    
     const [editorialBoard, setEditoralsBoard] = useState<string[]>([]);
     const [editorialChief, setEditoralsChief] = useState<string[]>([]);
     const [editorialBoardList, setEditorialBoardList] = useState<EditorialBoardData[]>([]);

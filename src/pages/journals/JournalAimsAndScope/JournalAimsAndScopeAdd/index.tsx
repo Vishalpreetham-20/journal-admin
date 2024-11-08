@@ -23,6 +23,7 @@ import {
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
+  import { Base64 } from "@/utils/base64";
 
   interface FormData {
     journal_uuid: string;
@@ -40,7 +41,11 @@ import {
     const navigate = useNavigate();
     const location = useLocation();
     const [aimsAndScope, setAimsAndScope] = useState<string>('');
-    const journalData: JournalDataInterface = location.state;
+    // const journalData: JournalDataInterface = location.state;
+
+    const queryParams = new URLSearchParams(location.search);
+    const encodedData = queryParams.get('journalUUID');
+    const [journalData, setJournalData] = useState(JSON.parse(Base64.decode(encodedData)));
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal uuid is required'),

@@ -23,6 +23,7 @@ import {
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
+  import { Base64 } from "@/utils/base64";
 
   interface JournalDataInterface {
     journal_name: string;
@@ -49,15 +50,27 @@ import {
   
   function Main() {
     const location = useLocation();
-    const journalData: JournalDataInterface = location.state;
+    // const journalData: JournalDataInterface = location.state;
+   
 
     const navigate = useNavigate();
-    
+
+    const queryParams = new URLSearchParams(location.search);
+    const encodedData = queryParams.get('journalUUID');
+    const [journalData, setJournalData] = useState(JSON.parse(Base64.decode(encodedData)));
     const [editorialBoardList, setEditorialBoardList] = useState<EditorialBoardData[]>([]);
     const [editoral, setEditorals] = useState<string[]>([]);
     const [manuscriptData, setManuScriptData] = useState<string>('');
     const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
     const [aboutJournalData, setAboutJournalData] = useState<string>('');
+
+
+    useEffect(() => {
+        if (encodedData) {
+            const decodedData = Base64.decode(encodedData);
+            setJournalData(JSON.parse(decodedData));
+        }
+    }, [encodedData]);
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal uuid is required'),

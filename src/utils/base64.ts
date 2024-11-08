@@ -2,7 +2,7 @@
 
 export class Base64 {
     // Encode a string to Base64
-    static encode(str: string): string {
+    static encode(str: any): any {
         const bytes = new TextEncoder().encode(str);
         let binaryString = '';
         bytes.forEach(byte => {
@@ -12,7 +12,7 @@ export class Base64 {
     }
 
     // Decode a Base64 string to a regular string
-    static decode(base64: string): string {
+    static decode(base64: any): any {
         const binaryString = atob(base64);
         const byteNumbers = new Uint8Array(binaryString.length);
         

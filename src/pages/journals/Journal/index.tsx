@@ -17,6 +17,7 @@ import { RootState } from "@/stores/store";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
+import { Base64 } from "@/utils/base64";
 
 interface JournalClassificationDataInterface{
   _id : string,
@@ -359,9 +360,11 @@ function Main() {
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
                      <small>Home Page</small>
-                     <Link className="flex items-center" to="/journal-home-add" state={item}>
+                     <a href={`/journal-home-add?journalUUID=${ Base64.encode(JSON.stringify({uuid:item.uuid,journal_name:item.journal_name}))}`} target="_blank" rel="noopener noreferrer">
+                     {/* <Link className="flex items-center" to="/journal-home-add" state={item}> */}
                        <FiEdit style={{ color: 'blue' }} />
-                     </Link>
+                     {/* </Link> */}
+                     </a>
                    </div>
                    {/* <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
@@ -373,44 +376,56 @@ function Main() {
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
                      <small>Journal Editorial Panel</small>
-                     <Link className="flex items-center" to="/journal-editoral-panel-add" state={item}>
+                     <a href={`/journal-editoral-panel-add?journalUUID=${ Base64.encode(JSON.stringify({uuid:item.uuid,journal_name:item.journal_name}))}`} target="_blank" rel="noopener noreferrer">
+                     {/* <Link className="flex items-center" to="/journal-editoral-panel-add" state={item}> */}
                        <FiEdit style={{ color: 'blue' }} />
-                     </Link>
+                     {/* </Link> */}
+                     </a>
                    </div>
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
                      <small>Instructions for Authors</small>
-                     <Link className="flex items-center" to="/journal-instruction-author" state={item}>
+                     <a href={`/journal-instruction-author?journalUUID=${ Base64.encode(JSON.stringify({uuid:item.uuid,journal_name:item.journal_name}))}`} target="_blank" rel="noopener noreferrer">
+                     {/* <Link className="flex items-center" to="/journal-instruction-author" state={item}> */}
                        <FiEdit style={{ color: 'blue' }} />
-                     </Link>
+                     {/* </Link> */}
+                     </a>
                    </div>
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
                      <small>Submit Manuscript</small>
-                     <Link className="flex items-center" to="/journal-manuscript-add" state={item}>
+                     <a href={`/journal-manuscript-add?journalUUID=${ Base64.encode(JSON.stringify({uuid:item.uuid,journal_name:item.journal_name}))}`} target="_blank" rel="noopener noreferrer">
+                     {/* <Link className="flex items-center" to="/journal-manuscript-add" state={item}> */}
                        <FiEdit style={{ color: 'blue' }} />
-                     </Link>
+                     {/* </Link> */}
+                     </a>
                    </div>
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
                      <small>Aims And Scope</small>
-                     <Link className="flex items-center" to="/journal-aims-and-scope" state={item}>
+                     <a href={`/journal-aims-and-scope?journalUUID=${ Base64.encode(JSON.stringify({uuid:item.uuid,journal_name:item.journal_name}))}`} target="_blank" rel="noopener noreferrer">
+                     {/* <Link className="flex items-center" to="/journal-aims-and-scope" state={item}> */}
                        <FiEdit style={{ color: 'blue' }} />
-                     </Link>
+                     {/* </Link> */}
+                     </a>
                    </div>
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
                      <small>Special Issues</small>
-                     <Link className="flex items-center" to="/journal-special-issue-add" state={item}>
+                     <a href={`/journal-special-issue-add?journalUUID=${ Base64.encode(JSON.stringify({uuid:item.uuid,journal_name:item.journal_name}))}`} target="_blank" rel="noopener noreferrer">
+                     {/* <Link className="flex items-center" to="/journal-special-issue-add" state={item}> */}
                        <FiEdit style={{ color: 'blue' }} />
-                     </Link>
+                     {/* </Link> */}
+                     </a>
                    </div>
                    <hr className="mt-2 mb-2" />
                    <div className="flex items-center justify-between w-full">
                      <small>Contact</small>
-                     <Link className="flex items-center" to="/journal-contact-add" state={item}>
+                     <a href={`/journal-contact-add?journalUUID=${ Base64.encode(JSON.stringify({uuid:item.uuid,journal_name:item.journal_name}))}`} target="_blank" rel="noopener noreferrer">
+                     {/* <Link className="flex items-center" to="/journal-contact-add" state={item}> */}
                        <FiEdit style={{ color: 'blue' }} />
-                     </Link>
+                     {/* </Link> */}
+                     </a>
                    </div>
                  </div>
                  

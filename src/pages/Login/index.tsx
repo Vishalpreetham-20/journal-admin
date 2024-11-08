@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux';
 import { loginUser } from '../../stores/auth/actions';
 
 import ThemeSwitcher from "@/components/ThemeSwitcher";
-import logoUrl from "@/assets/images/logo.svg";
+import logoUrl from "@/assets/images/logo.png";
 import illustrationUrl from "@/assets/images/illustration.svg";
 import { FormInput, FormCheck } from "@/components/Base/Form";
 import Button from "@/components/Base/Button";
@@ -93,10 +93,10 @@ function Main() {
               <a href="" className="flex items-center pt-5 -intro-x">
                 <img
                   alt="Midone Tailwind HTML Admin Template"
-                  className="w-6"
+                  className="w-60"
                   src={logoUrl}
                 />
-                <span className="ml-3 text-lg text-white"> JOURNALS ADMIN</span>
+                {/* <span className="ml-3 text-lg text-white"> JOURNALS ADMIN</span> */}
               </a>
               <div className="my-auto">
                 <img

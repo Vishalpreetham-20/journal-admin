@@ -238,6 +238,7 @@ import {
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
+                                                defaultValue={journalEditData.journal_classification_uuid}
                                                 onChange={(event)=>{
                                                 setValue("journal_classification_uuid", event.target.value);
                                                 
@@ -245,7 +246,11 @@ import {
                                             >
                                                 <option>Select Journal Classification</option>
                                                 {journalClassificationData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                  <option key={item.uuid} value={item.uuid}
+                                                  selected={item.uuid === journalEditData.journal_classification_uuid}
+                                                  >
+                                                    {item.name}
+                                                  </option>
                                                 ))}
                                             </FormSelect>
                                             
@@ -417,7 +422,7 @@ import {
                                             <FormSelect
                                             {...register("is_open_access")}
                                             className="w-full mt-3 !box sm:mt-0"
-                                            // defaultValue={journalClassificationEditData.is_active ? "true" : "false"} 
+                                            defaultValue={journalEditData.is_open_access ? "true" : "false"} 
                                             onChange={(event)=>{setValue("is_open_access", event.target.value)}}
                                             >
                                             <option>select</option>
