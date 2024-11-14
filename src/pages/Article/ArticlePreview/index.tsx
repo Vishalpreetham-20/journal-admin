@@ -127,6 +127,7 @@ interface ArticlePreviewInterface{
   doi : string,
   is_move_to_articleinpress : Boolean,
   is_move_to_months : Boolean,
+  is_current_issue_highlight : Boolean,
   is_active : Boolean,
   createdAt : string,
   updatedAt : string,
@@ -260,6 +261,35 @@ const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>, uuid: stri
         updateOrInsertArticle({ uuid, is_move_to_articleinpress: isChecked });
     }
 };
+
+const handleCheckboxCurrentIssue = async (e: React.ChangeEvent<HTMLInputElement>, uuid: string) => {
+  const isChecked = e.target.checked;
+  try {
+    let payload = {
+      is_current_issue_highlight : isChecked,
+      uuid : uuid
+    }
+    const accessToken = localStorage.getItem('accessToken');    
+    const response = await fetch(`${API_BASE_URL}/admin/Article/updateArticleToCurrentIssueHighlight`, {
+      method: 'put',
+      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'authorization': `Bearer ${accessToken}`
+      }
+    });
+
+    if (!response.ok) {
+      const errorMessage = await response.text();
+      throw new Error(JSON.parse(errorMessage).message);
+    }
+    const data = await response.json();
+    toastSuccess(data?.message)
+    dispatch(articlePreviewList(search,journalId))
+  } catch (error:any) {
+    toastFailed(error.message);
+  }
+};
     
 const submitData = async(fieldname : string)=>{
   try {
@@ -270,7 +300,7 @@ const submitData = async(fieldname : string)=>{
     if(fieldname == "updateArticleinpress"){
       payload = articleInpress
     }
-    console.log('Sending Payload:', JSON.stringify(payload));
+   
     const accessToken = localStorage.getItem('accessToken');    
     const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}`, {
       method: 'put',
@@ -474,6 +504,18 @@ const submitData = async(fieldname : string)=>{
                                     <small style={{ color: "#0000FF" }}>Edit article</small> 
                                   </Link>
                                 <br />
+                                <div className="flex items-center">
+                                  <input
+                                     key={item.uuid}
+                                     id={`current-issue-highlight-${item.uuid}`}
+                                    type="checkbox"
+                                    checked={item.is_current_issue_highlight === true}
+                                    onChange={(e) => handleCheckboxCurrentIssue(e, item.uuid)}
+                                    value=""
+                                    className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                  />
+                                  <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small  style={{color:"#0e6655"}}>current issue highlight</small></label>
+                                </div>
                                 <small style={{ color: "#c0392b" }}> [Full text Should be completed/ <br/>Article count should be &gt;=5]</small>
                             </td>
                         </tr>

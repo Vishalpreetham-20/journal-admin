@@ -187,7 +187,7 @@ import {
                                     onChange={(event)=>{setValue("board_type", event.target.value)}}
                                     >
                                     <option>Select Type</option>
-                                    <option value="editorial">Editorial</option>
+                                    <option value="editorial">Editor</option>
                                     <option value="reviewer">Reviewer</option>
                                   </FormSelect>
                                 </div>
