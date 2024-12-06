@@ -24,7 +24,7 @@ import {
   import "react-image-upload/dist/index.css";
 
   interface FormData {
-    banner_image : any,
+    banner_image? : any,
     about_text : any
   }
   interface FormEditData {
@@ -78,7 +78,7 @@ import {
 
     const schema = yup
       .object({
-        banner_image : yup.string().required("Banner Image is required"),
+        banner_image : yup.string().notRequired(),
         about_text : yup.string().required("About is required.")
       })
       .required();
@@ -101,6 +101,9 @@ import {
 
     const onSubmit = async (payload: FormData) => {
       const result = await trigger();
+      if(payload.banner_image === null){
+        payload.banner_image = ""
+      }
       if (result) {
         try {
           const accessToken = localStorage.getItem('accessToken');
@@ -184,7 +187,7 @@ import {
                           
                        <div className="col-span-12 intro-y lg:col-span-3">
                                <div className="input-form lg:col-span-3" >
-                                    <h1>Update Banner Image here<span className="text-danger">*</span></h1>
+                                    <h1>Update Banner Image here</h1>
                                     <ImageUploader
                                         onFileAdded={(img) => getImageFileObject(img)} 
                                         onFileRemoved={(img) => runAfterImageDelete(img)} 
