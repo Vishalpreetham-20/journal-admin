@@ -21,6 +21,7 @@ import fullTextReducer from "./fulltext/fullTextReducer";
 import fullTextHeadingReducer from "./fullTextHeading/fullTextHeadingreducer";
 import Authorreducer from "./author/authorreducer";
 import userReducer from "./users/userReducer";
+import PagemenuReducer from "./Pagemenu/PagemenuReducer";
 import onlineSubmitArticlesReducer from "./onlineSubmitArticles/onlineSubmitArticlesReducer";
 
 
@@ -48,7 +49,8 @@ export const store = configureStore({
     newscontent : newscontentreducer,
     dashboard : dashboardReducer,
     user : userReducer,
-    onlinesubmitarticle : onlineSubmitArticlesReducer
+    onlinesubmitarticle : onlineSubmitArticlesReducer,
+    pagemenu : PagemenuReducer
   },
 }); 
 

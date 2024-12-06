@@ -45,6 +45,11 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
   },
   {
     icon: "HardDrive",
+    title: "Page Menu",
+    pathname: "/page-menu"
+  },
+  {
+    icon: "HardDrive",
     title: "All Pages",
     pathname: "/all-page"
   },

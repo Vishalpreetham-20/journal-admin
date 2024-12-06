@@ -66,6 +66,9 @@ import NewsContentReporterAdd from "../pages/ReporterPage/NewsContentAdd";
 import NewsContentReporterEdit from "../pages/ReporterPage/NewsContentEdit";
 import User from "../pages/Users";
 import OnlineSubmitArtcle from "../pages/onlineSubmitArticle";
+import Pagemenu from "../pages/Pagemenu/PageMenuList";
+import PagemenuAdd from "../pages/Pagemenu/PageMenuAdd";
+import PagemenuUpdate from "../pages/Pagemenu/PageMenuUpdate";
 
 import Profile from "../pages/ProfileOverview2";
 import ChangePassword from "../pages/ChangePassword";
@@ -155,7 +158,9 @@ function Router() {
             <Route path="remarks" element={<Remarks />} />
             <Route path="user-list" element={<User />} />
             <Route path="online-submit-article" element={<OnlineSubmitArtcle />} />
-
+            <Route path="page-menu" element={<Pagemenu />} />
+            <Route path="page-menu-add" element={<PagemenuAdd />}  />
+            <Route path="page-menu-update" element={<PagemenuUpdate />} />
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />
             <Route path="news-content-edit" element={<NewsContentEdit />} />

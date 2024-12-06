@@ -23,7 +23,7 @@ import {
   
 
   interface FormData {
-    page_name : string,
+    page_menu_uuid : string,
     page_heading : string,
     page_heading_slug : string,
     meta_title : string,
@@ -33,7 +33,7 @@ import {
     is_active : string,
   }
   interface FormEditData {
-    page_name : string,
+    page_menu_uuid : string,
     page_heading : string,
     page_heading_slug : string,
     meta_title : string,
@@ -45,8 +45,8 @@ import {
   }
 
   interface PageData{
-    label : string,
-    value : string
+    uuid : string,
+    menu : string
   }
 
 
@@ -56,37 +56,39 @@ import {
     const allPageEditData: FormEditData = location.state;
     const [pageContent, setPageContent] = useState<string>('');
     const [pageHeadingSlug, setpageHeadingSlug] = useState("");
-    const [pagenameData, setPageNameData] = useState<PageData[]>([])
+    const [pagenameData, setPageNameData] = useState<PageData[]>([]);
+
 
     useEffect(()=>{
-      const PageData = (async()=>{
-        try {
-          const accessToken = localStorage.getItem('accessToken');
-          const response = await fetch(`${API_BASE_URL}/admin/pageDropdown`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'authorization': `Bearer ${accessToken}`
-            }
-          });
-          if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(JSON.parse(errorMessage).message);
+      pageMenuList();
+    },[])
+
+    const pageMenuList = async () =>{
+      try {
+        const accessToken = localStorage.getItem('accessToken');
+        const response = await fetch(`${API_BASE_URL}/admin/pagemenudropdown`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'authorization': `Bearer ${accessToken}`
           }
-          const data = await response.json();
-           setPageNameData(data.data)
-        } catch (error: any) {
-          toastFailed(error.message);
+        });
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(JSON.parse(errorMessage).message);
         }
-       })
-       PageData();
-      setPageContent(allPageEditData.page_content)
-      setpageHeadingSlug(allPageEditData.page_heading_slug);
-  },[])
+        const data = await response.json();
+         setPageNameData(data.data)
+      } catch (error: any) {
+        toastFailed(error.message);
+      }
+    }
+
+   
 
     const schema = yup
       .object({
-        page_name : yup.string().required("Page Name is required"),
+        page_menu_uuid : yup.string().required("Page Name is required"),
         page_heading : yup.string().required("Page heading is required."),
         page_heading_slug : yup.string().required("Page heading slug required."),
         meta_title : yup.string().required("Meta title required."),
@@ -107,7 +109,7 @@ import {
       mode: "onChange",
       resolver: yupResolver(schema),
       defaultValues: {
-        page_name : allPageEditData.page_name,
+        page_menu_uuid : allPageEditData.page_menu_uuid,
         page_heading: allPageEditData.page_heading,
         page_heading_slug: allPageEditData.page_heading_slug,
         meta_title: allPageEditData.meta_title,
@@ -174,37 +176,46 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Select Page<span className="text-danger">*</span>
-                                            
+                                                Select Page<span className="text-danger mr-5">*</span>
+                                                <a href="/page-menu-add" target="_blank" rel="noopener noreferrer">
+                                                    <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}>
+                                                        + Page Menu &gt;&gt; 
+                                                    </span>
+                                                </a>
+                                                <div className="flex items-center" onClick={pageMenuList}>
+                                                        <span className="bg-amber-400 p-1 rounded cursor-pointer">
+                                                            <Lucide icon="RefreshCw" />
+                                                        </span>
+                                                    </div>
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("page_name")}
+                                                {...register("page_menu_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.page_name,
+                                                    "border-danger": errors.page_menu_uuid,
                                                     })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event)=>{
-                                                setValue("page_name", event.target.value);
+                                                setValue("page_menu_uuid", event.target.value);
                                                 
                                                 }}
                                             >
                                                 <option>Select Page</option>
                                                 {pagenameData.map((item) => (
                                                 <option 
-                                                key={item.value} 
-                                                value={item.value}
-                                                selected={ allPageEditData.page_name === item.value}
-                                                >{item.label}</option>
+                                                key={item.uuid} 
+                                                value={item.uuid}
+                                                selected={ allPageEditData.page_menu_uuid === item.uuid}
+                                                >{item.menu}</option>
                                                 ))}
                                             </FormSelect>
                                             
-                                            {errors.page_name && (
+                                            {errors.page_menu_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.page_name.message === "string" &&
-                                                    errors.page_name.message}
+                                                {typeof errors.page_menu_uuid.message === "string" &&
+                                                    errors.page_menu_uuid.message}
                                                 </div>
                                             )}
                                         </div>

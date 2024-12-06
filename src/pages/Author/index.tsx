@@ -43,7 +43,8 @@ interface JournalDataInterface{
   email_1 : string,
   email_2 : string,
   is_equal_cotributor : string
-  is_active : string,
+  is_active : boolean,
+  is_anchor_id_required_at_affiliation : boolean,
   createdAt : string,
   updatedAt : string
   uuid : string,
@@ -80,7 +81,10 @@ function Main() {
     const encodedData = queryParams.get('data');
 
     const [dataId, setDataId] = useState<dataID | null>({journal_uuid:"",article_uuid:""});
-    
+    // useEffect(()=>{
+    //   dispatch(authorList(currentPage,itemsPerPage,search,articleUUID,journalUUID))
+    // },[currentPage,itemsPerPage,search])
+
     useEffect(() => {
       if (encodedData) {
           try {
@@ -89,11 +93,14 @@ function Main() {
               setArticleUUID(data.article_uuid);
               setJournalUUIDS(data.journal_uuid)
               setDataId(data);
+              dispatch(authorList(currentPage,itemsPerPage,search,data.article_uuid,data.journal_uuid))
           } catch (error) {
               console.error("Failed to parse article data:", error);
           }
       }
-  }, [encodedData]);
+  }, [encodedData,currentPage,itemsPerPage,search]);
+
+ 
 
   useEffect(()=>{
     const journalList = async()=>{
@@ -148,9 +155,7 @@ function Main() {
     return pageNumbers;
   };
 
-  useEffect(()=>{
-    dispatch(authorList(currentPage,itemsPerPage,search,articleUUID,journalUUID))
-  },[currentPage,itemsPerPage,search,journalUUID])
+  
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(parseInt(event.target.value, 10));
@@ -180,6 +185,62 @@ function Main() {
       } catch (error:any) {
         toastFailed(error.message);
       }
+    }
+  }
+
+  const updateShowHide = async (uuid : string, is_active : boolean)=>{
+    try {
+      let payload = {
+        uuid : uuid,
+        is_active: is_active
+      }
+      const accessToken = localStorage.getItem('accessToken');    
+      const response = await fetch(`${API_BASE_URL}/admin/authorShowHide`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+        headers: {
+                  'Content-Type': 'application/json',
+                  'authorization' : `Bearer ${accessToken}`
+                }
+      });
+
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(JSON.parse(errorMessage).message);
+      }
+      const data = await response.json();
+      toastSuccess(data?.message)
+      dispatch(authorList(currentPage,itemsPerPage,search,articleUUID, journalUUID))
+    } catch (error:any) {
+      toastFailed(error.message);
+    }
+  }
+
+  const updateIsAnchorIdRequiredYesNo = async (uuid : string, is_anchor_id_required_at_affiliation : boolean)=>{
+    try {
+      let payload = {
+        uuid : uuid,
+        is_anchor_id_required_at_affiliation: is_anchor_id_required_at_affiliation
+      }
+      const accessToken = localStorage.getItem('accessToken');    
+      const response = await fetch(`${API_BASE_URL}/admin/isAnchorIdRequiredYesNo`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+        headers: {
+                  'Content-Type': 'application/json',
+                  'authorization' : `Bearer ${accessToken}`
+                }
+      });
+
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(JSON.parse(errorMessage).message);
+      }
+      const data = await response.json();
+      toastSuccess(data?.message)
+      dispatch(authorList(currentPage,itemsPerPage,search,articleUUID, journalUUID))
+    } catch (error:any) {
+      toastFailed(error.message);
     }
   }
   
@@ -295,8 +356,21 @@ function Main() {
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div >
-                        <small style={{fontWeight:"bold"}}> <span style={{color:'green'}}>Show</span> / Hide</small><br/>
-                        <small>Anchor Id required at affiliation?</small> &nbsp; &nbsp; <small style={{fontWeight:"bold"}}> <span>Yes</span> / <span style={{color:'red'}}>No</span></small>
+                        {item.is_active === true &&<small style={{fontWeight:"bold", cursor: "pointer"}}> 
+                          <span style={{color:'green'}} onClick={() =>updateShowHide(item.uuid, true)}>Show</span> / <span onClick={() =>updateShowHide(item.uuid, false)}>Hide</span>
+                        </small>}
+                        {item.is_active === false &&<small style={{fontWeight:"bold",cursor: "pointer"}}> 
+                          <span onClick={() =>updateShowHide(item.uuid, true)}>Show</span> / <span style={{color:'red'}} onClick={() =>updateShowHide(item.uuid, false)}>Hide</span>
+                        </small>}
+                          <br/>
+
+                        <small>Anchor Id required at affiliation?</small> &nbsp; &nbsp; 
+                        {item.is_anchor_id_required_at_affiliation ===false &&<small style={{fontWeight:"bold",cursor: "pointer"}}> 
+                          <span onClick={()=>updateIsAnchorIdRequiredYesNo(item.uuid,true)}>Yes</span> / <span style={{color:'red'}} onClick={()=>updateIsAnchorIdRequiredYesNo(item.uuid,false)}>No</span>
+                        </small>}
+                        {item.is_anchor_id_required_at_affiliation ===true &&<small style={{fontWeight:"bold",cursor: "pointer"}}> 
+                          <span onClick={()=>updateIsAnchorIdRequiredYesNo(item.uuid,true)} style={{color:'green'}}>Yes</span> / <span  onClick={()=>updateIsAnchorIdRequiredYesNo(item.uuid,false)}>No</span>
+                        </small>}
                     </div>
                   </Table.Td>
                   

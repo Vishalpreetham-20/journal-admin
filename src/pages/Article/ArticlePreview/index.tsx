@@ -368,6 +368,7 @@ const submitData = async(fieldname : string)=>{
                                       ADD DOI &gt;&gt;
                                   </Button>
                                 </a>
+                                DOI : {item.doi}
                                 {/* </Link>  */}
                                 <br />
                                 <small>Article Published date: {moment(item.published_date).format("DD/MM/YYYY")}</small> &#8739; 
@@ -481,6 +482,7 @@ const submitData = async(fieldname : string)=>{
                                      key={item.uuid}
                                      id={`move-to-months-${item.uuid}`}
                                     type="checkbox"
+                                    checked={item.is_move_to_months === true}
                                     onChange={(e) => handleCheckboxChange(e, item.uuid,'updateArticleMovetoMonths')}
                                     value=""
                                     className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
@@ -491,7 +493,7 @@ const submitData = async(fieldname : string)=>{
                                  <input
                                      key= {item._id}
                                      id={`move-to-articleinpress-${item.uuid}`}
-                                    // checked={(item.is_move_to_articleinpress)?true:false}
+                                     checked={item.is_move_to_articleinpress === true}
                                     onChange={(e) => handleCheckboxChange(e, item.uuid,'updateArticleinpress')}
                                     type="checkbox"
                                     value=""
