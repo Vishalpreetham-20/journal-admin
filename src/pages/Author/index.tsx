@@ -15,6 +15,7 @@ import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
 import moment from "moment";
+import React from "react";
 
 interface JournalDataInterface{
   _id : string,
@@ -50,6 +51,7 @@ interface JournalDataInterface{
   uuid : string,
   article_title : string,
   journal_name : string,
+  anchor_ids : [],
  }
 
 
@@ -78,7 +80,7 @@ function Main() {
   const [articleUUID, setArticleUUID] = useState("");
   const [journalUUIDS, setJournalUUIDS] = useState("");
   const queryParams = new URLSearchParams(location.search);
-    const encodedData = queryParams.get('data');
+  const encodedData = queryParams.get('data');
 
     const [dataId, setDataId] = useState<dataID | null>({journal_uuid:"",article_uuid:""});
     // useEffect(()=>{
@@ -349,9 +351,33 @@ function Main() {
                         <small><b>Department :</b>{item.department}</small>, <small><b>Institue/Colleage :</b>{item.institue_college} </small><br />
                         <small><b>Universities :</b>{item.university_name_1}</small><br/>
                         <small><b>Country :</b>{item.country}</small><br/>
-                        <small><b>Pointing to Affiliation -&gt;</b><span style={{color:'red'}}>Anchor Ids are not assigned!</span></small><br/>
-                        <small><b>Is Equal Contributor  -&gt;</b>{item.is_equal_cotributor}</small><br/>
-                        <small style={{color:"#3d96f5", fontWeight:"bold"}}>Set Anchorid's (Reset Anchorid's)</small>
+                        <small><b>Pointing to Affiliation -&gt;</b></small>
+                        {item.anchor_ids.length === 0&& item.is_anchor_id_required_at_affiliation === false &&<><small><span style={{color:'red'}}>Anchor Ids are not assigned!</span></small></>}
+                        {item.anchor_ids.length > 0 && item.is_anchor_id_required_at_affiliation === true && (
+                            <small>
+                              <span>
+                                {item.anchor_ids.map((it: any, ind: number) => (
+                                  <React.Fragment key={index}>
+                                    {ind + 1}
+                                    {ind < item.anchor_ids.length - 1 && ', '}
+                                  </React.Fragment>
+                                ))}
+                              </span>
+                            </small>
+                          )}
+                        <br/><small><b>Is Equal Contributor  -&gt;</b>{item.is_equal_cotributor}</small><br/>
+                        {item.is_anchor_id_required_at_affiliation === true && <Link to="/set-anchor-id" 
+                        state={{
+                          article_uuid:item.article_uuid,
+                          journal_uuid:item.journal_uuid,
+                          author_uuid : item.uuid,
+                          author_name : item.author_name,
+                          journal_name : item.journal_name,
+                          article_title : item.article_title,
+                          anchor_ids : item.anchor_ids
+                          }}>
+                          <small style={{color:"#3d96f5", fontWeight:"bold"}}>Set Anchorid's (Reset Anchorid's)</small>
+                        </Link>}
                     </div>
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">

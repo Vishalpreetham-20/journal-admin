@@ -64,8 +64,8 @@ import {
     institue_college : string;
     university_name_1 : string;
     university_name_2 : string;
-    other_information_regular_author : string;
-    other_information_corresponding_author : string;
+    other_information_regular_author? : any;
+    other_information_corresponding_author? : any;
     country : string;
     author_type : string;
     telephone : string;
@@ -179,8 +179,8 @@ import {
             institue_college : yup.string().required("Institue college is required."),
             university_name_1 : yup.string().required("University name-1 is required."),
             university_name_2 : yup.string().required("University name-2 is required."),
-            other_information_regular_author : yup.string().required("Other information regular author"),
-            other_information_corresponding_author : yup.string().required("Other information Corresponding author"),
+            other_information_regular_author : yup.string().notRequired(),
+            other_information_corresponding_author : yup.string().notRequired(),
             country : yup.string().required("Country is required."),
             author_type : yup.string().required("Author type is required."),
             telephone : yup.string().required("Telephone is required."),
@@ -204,6 +204,19 @@ import {
   
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
+        if(payload.author_type === 'regular'){
+            if(payload.other_information_regular_author === "" || payload.other_information_regular_author === undefined){
+                toastFailed("Other information of regular author is required.");
+                return false;
+            }
+        }
+
+        if(payload.author_type === 'corresponding'){
+            if(payload.other_information_corresponding_author === "" || payload.other_information_corresponding_author === undefined){
+                toastFailed("Other information of corresponding author is required.");
+                return false;
+            }
+        }
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');

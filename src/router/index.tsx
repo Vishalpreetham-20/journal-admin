@@ -64,6 +64,9 @@ import Dashboard from "../pages/ReporterPage/Dashboard";
 import NewsContentReporter from "../pages/ReporterPage/NewsContent";
 import NewsContentReporterAdd from "../pages/ReporterPage/NewsContentAdd";
 import NewsContentReporterEdit from "../pages/ReporterPage/NewsContentEdit";
+
+import SetAnchorId from "../pages/Author/SetAnchorId";
+
 import User from "../pages/Users";
 import OnlineSubmitArtcle from "../pages/onlineSubmitArticle";
 import Pagemenu from "../pages/Pagemenu/PageMenuList";
@@ -152,6 +155,7 @@ function Router() {
             <Route path="author-list" element={<Author />} />
             <Route path="author-add" element={<AuthorAdd />} />
             <Route path="author-edit" element={<AuthorEdit />} />
+            <Route path="set-anchor-id" element={<SetAnchorId />} />
             <Route path="html-preview" element={<Html />} />
             <Route path="new-format" element={<NewFormatConvert />} />
             <Route path="qc-approval" element={<QCApproval />} />

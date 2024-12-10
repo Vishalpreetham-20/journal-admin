@@ -21,6 +21,32 @@ import {
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import { useState, useEffect } from "react";
   import "@/styles/custom.css";
+
+
+  interface AuthorDataInterface{
+    _id : string,
+    article_uuid : string,
+    journal_uuid : string,
+    author_name : string,
+    author_affiliation_equal_to : string,
+    qualification : string,
+    department : string,
+    designation : string,
+    institue_college : string,
+    university_name_1 : string,
+    university_name_2 : string,
+    other_information_regular_author : string,
+    other_information_corresponding_author : string,
+    country : string,
+    author_type : string,
+    telephone : string,
+    fax : string,
+    email_1 : string,
+    email_2 : string,
+    is_equal_cotributor : string,
+    uuid : string
+    is_anchor_id_required_at_affiliation : string
+  }
  
    interface JournalDataInterface{
     _id : string,
@@ -38,8 +64,8 @@ import {
     institue_college : string;
     university_name_1 : string;
     university_name_2 : string;
-    other_information_regular_author : string;
-    other_information_corresponding_author : string;
+    other_information_regular_author? : any,
+    other_information_corresponding_author? : any,
     country : string;
     author_type : string;
     telephone : string;
@@ -90,10 +116,53 @@ import {
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
     const location = useLocation();
     const authorEditData: FormEditData = location.state;
-
+    const [authorList, setAuthorList] = useState<AuthorDataInterface[]>([]);
+    const [authorAffiliationData, setAuthorAffiliationData] = useState<AuthorDataInterface>();
     const journal:any = journalData.find(j => j.uuid === authorEditData.journal_uuid);
     const country = ["Afghanistan", "Albania", "Algeria", "American Samoa", "Andorra", "Angola", "Anguilla", "Antarctica", "Antigua and Barbuda", "Argentina", "Armenia", "Aruba", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bermuda", "Bhutan", "Bolivia", "Bosnia and Herzegowina", "Botswana", "Bouvet Island", "Brazil", "British Indian Ocean Territory", "Brunei Darussalam", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada", "Cape Verde", "Cayman Islands", "Central African Republic", "Chad", "Chile", "China", "Christmas Island", "Cocos (Keeling) Islands", "Colombia", "Comoros", "Congo", "Congo, the Democratic Republic of the", "Cook Islands", "Costa Rica", "Cote d'Ivoire", "Croatia (Hrvatska)", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "East Timor", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Ethiopia", "Falkland Islands (Malvinas)", "Faroe Islands", "Fiji", "Finland", "France", "France Metropolitan", "French Guiana", "French Polynesia", "French Southern Territories", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada", "Guadeloupe", "Guam", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Heard and Mc Donald Islands", "Holy See (Vatican City State)", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran (Islamic Republic of)", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Korea, Democratic People's Republic of", "Korea, Republic of", "Kuwait", "Kyrgyzstan", "Lao, People's Democratic Republic", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libyan Arab Jamahiriya", "Liechtenstein", "Lithuania", "Luxembourg", "Macau", "Macedonia, The Former Yugoslav Republic of", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania", "Mauritius", "Mayotte", "Mexico", "Micronesia, Federated States of", "Moldova, Republic of", "Monaco", "Mongolia", "Montserrat", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "Netherlands Antilles", "New Caledonia", "New Zealand", "Nicaragua", "Niger", "Nigeria", "Niue", "Norfolk Island", "Northern Mariana Islands", "Norway", "Oman", "Pakistan", "Palau", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Pitcairn", "Poland", "Portugal", "Puerto Rico", "Qatar", "Reunion", "Romania", "Russian Federation", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Seychelles", "Sierra Leone", "Singapore", "Slovakia (Slovak Republic)", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Georgia and the South Sandwich Islands", "Spain", "Sri Lanka", "St. Helena", "St. Pierre and Miquelon", "Sudan", "Suriname", "Svalbard and Jan Mayen Islands", "Swaziland", "Sweden", "Switzerland", "Syrian Arab Republic", "Taiwan, Province of China", "Tajikistan", "Tanzania, United Republic of", "Thailand", "Togo", "Tokelau", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Turks and Caicos Islands", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "United States Minor Outlying Islands", "Uruguay", "Uzbekistan", "Vanuatu", "Venezuela", "Vietnam", "Virgin Islands (British)", "Virgin Islands (U.S.)", "Wallis and Futuna Islands", "Western Sahara", "Yemen", "Yugoslavia", "Zambia", "Zimbabwe"];
     
+    const selectedAuthorAffliation = (uuid : string) =>{
+        const foundObject = authorList.find(item => item.uuid === uuid);
+        if(foundObject){
+            setAuthorAffiliationData(foundObject)
+            setValue("qualification", foundObject.qualification);
+            setValue("designation", foundObject.designation);
+            setValue("department", foundObject.department);
+            setValue("institue_college", foundObject.institue_college);
+            setValue("university_name_1", foundObject.university_name_1);
+            setValue("university_name_2", foundObject.university_name_2);
+            setValue("other_information_regular_author", foundObject.other_information_regular_author);
+            setValue("other_information_corresponding_author", foundObject.other_information_corresponding_author);
+            setValue("country",foundObject.country)
+            setValue("author_type", foundObject.author_type)
+            setValue("telephone",foundObject.telephone)
+            setValue("fax", foundObject.fax)
+            setValue("email_1", foundObject.email_1)
+            setValue("email_2", foundObject.email_2)
+            setValue("is_equal_cotributor", foundObject.is_equal_cotributor)
+        }
+    } 
+
+    const authorListData = async()=>{
+        try {
+          const accessToken = localStorage.getItem('accessToken');    
+          const response = await fetch(`${API_BASE_URL}/admin/authorListByArticle/${authorEditData.article_uuid}`, {
+            method: 'GET',
+            headers: {
+              'authorization': `Bearer ${accessToken}`
+            }
+          });
+    
+          if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(JSON.parse(errorMessage).message);
+          }
+          const data = await response.json();
+          setAuthorList(data?.data);
+        } catch (error:any) {
+          toastFailed(error.message);
+        }
+      }
 
     useEffect(()=>{
         const journalList = async()=>{
@@ -117,6 +186,7 @@ import {
           }
         }
         journalList();
+        authorListData();
       },[])
 
 
@@ -133,8 +203,8 @@ import {
             institue_college : yup.string().required("Institue college is required."),
             university_name_1 : yup.string().required("University name-1 is required."),
             university_name_2 : yup.string().required("University name-2 is required."),
-            other_information_regular_author : yup.string().required("Other information regular author"),
-            other_information_corresponding_author : yup.string().required("Other information Corresponding author"),
+            other_information_regular_author : yup.string().notRequired(),
+            other_information_corresponding_author : yup.string().notRequired(),
             country : yup.string().required("Country is required."),
             author_type : yup.string().required("Author type is required."),
             telephone : yup.string().required("Telephone is required."),
@@ -177,6 +247,20 @@ import {
   
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
+        if(payload.author_type === 'regular'){
+            if(payload.other_information_regular_author === "" || payload.other_information_regular_author === undefined){
+                toastFailed("Other information of regular author is required.");
+                return false;
+            }
+        }
+
+        if(payload.author_type === 'corresponding'){
+            if(payload.other_information_corresponding_author === "" || payload.other_information_corresponding_author === undefined){
+                toastFailed("Other information of corresponding author is required.");
+                return false;
+            }
+        }
+    
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
@@ -276,11 +360,18 @@ import {
                                                 id="validation-form-1"
                                                 defaultValue={authorEditData.author_affiliation_equal_to}
                                                 onChange={(event)=>{
+                                                 if(event.target.value !=""){
+                                                    selectedAuthorAffliation(event.target.value)
+                                                 }   
                                                 setValue("author_affiliation_equal_to", event.target.value);
                                                 
                                                 }}
                                             >
+                                                <option value="">--Select Affiliation--</option>
                                                 <option value="Still Not Added">Still Not Added</option>
+                                                {authorList.map((item) => (
+                                                    <option key={item.uuid} value={item.uuid}>{item.author_name}</option>
+                                                ))}
                                               
                                             </FormSelect>
                                             
