@@ -1,0 +1,122 @@
+import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { PreviewComponent, Preview, } from "@/components/Base/PreviewComponent";
+import { FormLabel, FormInput, FormSelect, } from "@/components/Base/Form";
+import Button from "@/components/Base/Button";
+import Lucide from "@/components/Base/Lucide";
+import { useForm } from "react-hook-form";
+import clsx from "clsx";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { toastSuccess, toastFailed } from "@/stores/services/toats";
+import API_BASE_URL from "@/stores/constant";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+function Main() {
+    const navigate = useNavigate();
+    const [pageContent, setPageContent] = useState('');
+    const [pageHeadingSlug, setpageHeadingSlug] = useState("");
+    const [pagenameData, setPageNameData] = useState([]);
+    const schema = yup
+        .object({
+        page_menu_uuid: yup.string().required("Page Name is required"),
+        page_heading: yup.string().required("Page heading is required."),
+        page_heading_slug: yup.string().required("Page heading slug required."),
+        meta_title: yup.string().required("Meta title required."),
+        meta_description: yup.string().required("Meta Description is required.").min(6),
+        meta_keyword: yup.string().required("Meta Keyword is required."),
+        page_content: yup.string().required("Page content is required.")
+    })
+        .required();
+    const { register, trigger, handleSubmit, formState: { errors }, setValue } = useForm({
+        mode: "onChange",
+        resolver: yupResolver(schema),
+    });
+    useEffect(() => {
+        pageMenuList();
+    }, []);
+    const pageMenuList = async () => {
+        try {
+            const accessToken = localStorage.getItem('accessToken');
+            const response = await fetch(`${API_BASE_URL}/admin/pagemenudropdown`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'authorization': `Bearer ${accessToken}`
+                }
+            });
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                throw new Error(JSON.parse(errorMessage).message);
+            }
+            const data = await response.json();
+            setPageNameData(data.data);
+        }
+        catch (error) {
+            toastFailed(error.message);
+        }
+    };
+    const onSubmit = async (payload) => {
+        const result = await trigger();
+        if (result) {
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/allPageAdd`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                }
+                const data = await response.json();
+                toastSuccess(data?.message);
+                navigate("/all-page");
+            }
+            catch (error) {
+                toastFailed(error.message);
+            }
+        }
+    };
+    return (_jsx(_Fragment, { children: _jsx(PreviewComponent, { className: "intro-y box", children: _jsxs(_Fragment, { children: [_jsxs("div", { className: " flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400", children: [_jsx("h2", { className: "mr-auto text-base font-medium", children: "All Page Add" }), _jsx(Link, { to: "/all-page", children: _jsx(Button, { variant: "primary", children: _jsx(Lucide, { icon: "CornerUpLeft" }) }) })] }), _jsx("div", { className: "p-5", children: _jsx(Preview, { children: _jsxs("form", { className: "validate-form", onSubmit: handleSubmit(onSubmit), children: [_jsxs("div", { className: "grid grid-cols-12 gap-6 mt-5", children: [_jsx("div", { className: "col-span-12 intro-y lg:col-span-6", children: _jsxs("div", { className: "input-form lg:col-span-6", children: [_jsxs(FormLabel, { htmlFor: "validation-form-1", className: "flex flex-col w-full sm:flex-row", children: ["Select Page", _jsx("span", { className: "text-danger mr-5", children: "*" }), _jsx("a", { href: "/page-menu-add", target: "_blank", rel: "noopener noreferrer", children: _jsx("span", { style: { color: "#0d65ff", fontSize: 10, cursor: "pointer" }, children: "+ Page Menu >>" }) }), _jsx("div", { className: "flex items-center", onClick: pageMenuList, children: _jsx("span", { className: "bg-amber-400 p-1 rounded cursor-pointer", children: _jsx(Lucide, { icon: "RefreshCw" }) }) })] }), _jsxs(FormSelect, { ...register("page_menu_uuid"), formSelectSize: "sm", className: clsx({
+                                                                "sm": "mt-2 mr-2",
+                                                                "border-danger": errors.page_menu_uuid,
+                                                            }), "aria-label": ".form-select-lg example", id: "validation-form-1", onChange: (event) => {
+                                                                setValue("page_menu_uuid", event.target.value);
+                                                            }, children: [_jsx("option", { children: "Select Page" }), pagenameData.map((item) => (_jsx("option", { value: item.uuid, children: item.menu }, item.uuid)))] }), errors.page_menu_uuid && (_jsx("div", { className: "mt-2 text-danger", children: typeof errors.page_menu_uuid.message === "string" &&
+                                                                errors.page_menu_uuid.message }))] }) }), _jsx("div", { className: "col-span-12 intro-y lg:col-span-6", children: _jsxs("div", { className: "input-form", children: [_jsxs(FormLabel, { htmlFor: "validation-form-2", className: "flex flex-col w-full sm:flex-row", children: ["Page Heading", _jsx("span", { className: "text-danger", children: "*" })] }), _jsx(FormInput, { ...register("page_heading"), id: "validation-form-2", type: "text", onChange: (event) => {
+                                                                let value = event.target.value.toLowerCase()
+                                                                    .trim()
+                                                                    .replace(/[^a-z0-9\s-]/g, '')
+                                                                    .replace(/\s+/g, '-')
+                                                                    .replace(/-+/g, '-');
+                                                                setpageHeadingSlug(value);
+                                                                setValue("page_heading_slug", value);
+                                                            }, name: "page_heading", className: clsx({
+                                                                "border-danger": errors.page_heading,
+                                                            }), placeholder: "Enter Page Heading Name" }), errors.page_heading && (_jsx("div", { className: "mt-2 text-danger", children: typeof errors.page_heading.message === "string" &&
+                                                                errors.page_heading.message }))] }) }), _jsx("div", { className: "col-span-12 intro-y lg:col-span-6", children: _jsxs("div", { className: "input-form", children: [_jsxs(FormLabel, { htmlFor: "validation-form-2", className: "flex flex-col w-full sm:flex-row", children: ["Page Heading Slug", _jsx("span", { className: "text-danger", children: "*" }), "\u00A0", _jsx("small", { children: "(Auto generate)" })] }), _jsx(FormInput, { ...register("page_heading_slug"), id: "validation-form-2", type: "text", value: pageHeadingSlug, name: "page_heading_slug", className: clsx({
+                                                                "border-danger": errors.page_heading_slug,
+                                                            }), placeholder: "Enter Page Heading Slug", readOnly: true }), errors.page_heading_slug && (_jsx("div", { className: "mt-2 text-danger", children: typeof errors.page_heading_slug.message === "string" &&
+                                                                errors.page_heading_slug.message }))] }) }), _jsx("div", { className: "col-span-12 intro-y lg:col-span-6", children: _jsxs("div", { className: "input-form", children: [_jsxs(FormLabel, { htmlFor: "validation-form-2", className: "flex flex-col w-full sm:flex-row", children: ["Meta Title", _jsx("span", { className: "text-danger", children: "*" })] }), _jsx(FormInput, { ...register("meta_title"), id: "validation-form-2", type: "text", name: "meta_title", className: clsx({
+                                                                "border-danger": errors.meta_title,
+                                                            }), placeholder: "Meta title" }), errors.meta_title && (_jsx("div", { className: "mt-2 text-danger", children: typeof errors.meta_title.message === "string" &&
+                                                                errors.meta_title.message }))] }) }), _jsx("div", { className: "col-span-12 intro-y lg:col-span-6", children: _jsxs("div", { className: "input-form", children: [_jsxs(FormLabel, { htmlFor: "validation-form-2", className: "flex flex-col w-full sm:flex-row", children: ["Meta Discription", _jsx("span", { className: "text-danger", children: "*" })] }), _jsx(FormInput, { ...register("meta_description"), id: "validation-form-2", type: "text", name: "meta_description", className: clsx({
+                                                                "border-danger": errors.meta_description,
+                                                            }), placeholder: "Meta Description" }), errors.meta_description && (_jsx("div", { className: "mt-2 text-danger", children: typeof errors.meta_description.message === "string" &&
+                                                                errors.meta_description.message }))] }) }), _jsx("div", { className: "col-span-12 intro-y lg:col-span-6", children: _jsxs("div", { className: "input-form", children: [_jsxs(FormLabel, { htmlFor: "validation-form-2", className: "flex flex-col w-full sm:flex-row", children: ["Meta Keyword", _jsx("span", { className: "text-danger", children: "*" })] }), _jsx(FormInput, { ...register("meta_keyword"), id: "validation-form-2", type: "text", name: "meta_keyword", className: clsx({
+                                                                "border-danger": errors.meta_keyword,
+                                                            }), placeholder: "Meta Keyword" }), errors.meta_keyword && (_jsx("div", { className: "mt-2 text-danger", children: typeof errors.meta_keyword.message === "string" &&
+                                                                errors.meta_keyword.message }))] }) })] }), _jsxs("div", { className: "col-span-12 mt-5", children: [_jsxs(FormLabel, { htmlFor: "validation-form-1", className: "flex flex-col w-full sm:flex-row", children: ["Page Content", _jsx("span", { className: "text-danger", children: "*" })] }), _jsxs("div", { className: "editor-wrapper", children: [_jsx(CKEditor, { editor: ClassicEditor, data: pageContent, onChange: (event, editor) => {
+                                                            const data = editor.getData();
+                                                            setPageContent(data);
+                                                            setValue("page_content", data);
+                                                        } }), errors.page_content && (_jsx("div", { className: "mt-2 text-danger", children: typeof errors.page_content.message === "string" &&
+                                                            errors.page_content.message }))] })] }), _jsxs("div", { className: "grid grid-cols-12 gap-6 mt-5", children: [_jsx("div", { className: "col-span-12 intro-y lg:col-span-6" }), _jsx("div", { className: "col-span-12 intro-y lg:col-span-6", children: _jsx(Button, { variant: "primary", type: "submit", className: "mt-5", children: "Submit" }) })] })] }) }) })] }) }) }));
+}
+export default Main;

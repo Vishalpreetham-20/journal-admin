@@ -73,7 +73,7 @@ function Main() {
 
   // Handle page change
   const handlePageChange = (page:number) => {
-    alert(page)
+    // alert(page)
     setCurrentPage(page);
   };
 

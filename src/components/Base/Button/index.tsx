@@ -206,6 +206,7 @@ const Button: ButtonComponent = forwardRef(
       <Component
         {...props}
         ref={ref}
+        type={props.type}
         className={twMerge([
           generalStyles,
           size == "sm" && small,

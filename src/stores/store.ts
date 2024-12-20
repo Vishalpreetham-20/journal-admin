@@ -23,7 +23,7 @@ import Authorreducer from "./author/authorreducer";
 import userReducer from "./users/userReducer";
 import PagemenuReducer from "./Pagemenu/PagemenuReducer";
 import onlineSubmitArticlesReducer from "./onlineSubmitArticles/onlineSubmitArticlesReducer";
-
+import articleInPressAndArchiveReducer from "./articleInPressAndArchive/articleInPressAndArchiveReducer";
 
 export const store = configureStore({
   reducer: {
@@ -50,7 +50,8 @@ export const store = configureStore({
     dashboard : dashboardReducer,
     user : userReducer,
     onlinesubmitarticle : onlineSubmitArticlesReducer,
-    pagemenu : PagemenuReducer
+    pagemenu : PagemenuReducer,
+    articlePressArchive : articleInPressAndArchiveReducer,
   },
 }); 
 

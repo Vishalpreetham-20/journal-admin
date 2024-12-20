@@ -19,7 +19,7 @@ import {
   import API_BASE_URL from "@/stores/constant";
   import { toastSuccess, toastFailed } from "@/stores/services/toats";
   import TomSelect from "@/components/Base/TomSelect";
-  import { useState, useEffect } from "react";
+  import { useState, useEffect, useRef } from "react";
   import { CKEditor } from '@ckeditor/ckeditor5-react';
   import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
   import "@/styles/custom.css";
@@ -39,6 +39,52 @@ import {
     journal_uuid : string;
     type : string;
     content : string;
+  }
+
+
+
+  // Custom Upload Adapter Plugin
+function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+      return new MyUploadAdapter(loader);
+    };
+  }
+   
+  // Implementation of Upload Adapter
+  class MyUploadAdapter {
+    loader: any;
+    constructor(loader: any) {
+      this.loader = loader;
+    }
+   
+    upload() {
+      return this.loader.file
+        .then((file: string | Blob) => {
+          return new Promise((resolve, reject) => {
+            const formData = new FormData();
+            formData.append('upload', file);
+   
+            fetch(`${API_BASE_URL}/upload/editorimage`, {
+              method: 'POST',
+              body: formData,
+            })
+              .then((response) => response.json())
+              .then((data) => {
+                console.log(data.url)
+                resolve({
+                  default: data.url, // Ensure your API responds with the uploaded file URL
+                });
+              })
+              .catch((error) => {
+                reject(error);
+              });
+          });
+        });
+    }
+   
+    abort() {
+      // Handle the abort logic if necessary
+    }
   }
   
   function Main() {
@@ -62,6 +108,16 @@ import {
     
     const [journalInstruction,setAboutJournalInstruction] = useState<journalAuthorInstructionData[]>([]);
     const [content, setContent] = useState<string>('');
+    const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (containerRef.current) {
+      const images = containerRef.current.querySelectorAll("img");
+      images.forEach((img) => {
+        img.setAttribute("crossorigin", "anonymous");
+      });
+    }
+  }, [content]);
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal uuid is required'),
@@ -156,7 +212,7 @@ import {
                             </Button>
                         </Link>
                     </div>
-                    <div className="p-5">
+                    <div className="p-5" ref={containerRef}>
                         <Preview>
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
@@ -225,10 +281,13 @@ import {
                                     
                                         editor={ClassicEditor}
                                         data={content}
+                                        config={{
+                                            extraPlugins: [MyCustomUploadAdapterPlugin],
+                                          }}
                                         onChange={(event: any, editor: any) => {
-                                        const data = editor.getData();
+                                        let data = editor.getData();
                                         setContent(data);
-                                        setValue("content", data)
+                                        setValue("content", data, { shouldValidate: true })
                                         }}
 
                                     />

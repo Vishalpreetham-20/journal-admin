@@ -74,6 +74,11 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
         title: "Articles",
       },
       {
+        icon : "ActivitySquare",
+        pathname : "/article-in-press-and-archive",
+        title : "Articles in Press & Archive"
+      },
+      {
         icon: "HardDrive",
         title: "Articles Voume & Issue",
         pathname: "/articles-volume-and-issue"

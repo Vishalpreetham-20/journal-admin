@@ -66,6 +66,7 @@ import NewsContentReporterAdd from "../pages/ReporterPage/NewsContentAdd";
 import NewsContentReporterEdit from "../pages/ReporterPage/NewsContentEdit";
 
 import SetAnchorId from "../pages/Author/SetAnchorId";
+import ArticleInPressAndArchive from "../pages/Article/ArticleInPressAndArchive";
 
 import User from "../pages/Users";
 import OnlineSubmitArtcle from "../pages/onlineSubmitArticle";
@@ -126,6 +127,7 @@ function Router() {
             <Route path="home-page" element={<HomePage />} />
             <Route path="site-setting" element={<SiteSetting />} />
             <Route path="article-list"  element={<Article />} />
+            <Route path="article-in-press-and-archive" element={<ArticleInPressAndArchive />} />
             <Route path="article-preview" element={<ArticlePreview />} />
             <Route path="article-add" element={<ArticaleAdd />}  />
             <Route path="article-edit" element={<ArticleEdit/>} />
