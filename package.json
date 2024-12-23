@@ -62,7 +62,6 @@
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.7",
     "@types/axios": "^0.14.4",
-    "@types/ckeditor__ckeditor5-core": "^37.0.4",
     "@types/dropzone": "^5.7.8",
     "@types/flat": "^5.0.5",
     "@types/js-beautify": "^1.14.3",
