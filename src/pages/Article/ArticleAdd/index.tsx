@@ -1,93 +1,137 @@
 import {
     PreviewComponent,
     Preview,
-  } from "@/components/Base/PreviewComponent";
-  import {
+} from "@/components/Base/PreviewComponent";
+import {
     FormLabel,
     FormInput,
     FormSelect,
     FormTextarea,
-    
-  } from "@/components/Base/Form";
-  import Button from "@/components/Base/Button";
-  import Lucide from "@/components/Base/Lucide";
-  import { useForm } from "react-hook-form";
-  import clsx from "clsx";
-  import { yupResolver } from "@hookform/resolvers/yup";
-  import * as yup from "yup";
-  import { Link, useNavigate } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
-  import "react-image-upload/dist/index.css";
-  import API_BASE_URL from "@/stores/constant";
-  import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  import TomSelect from "@/components/Base/TomSelect";
-  import { useState, useEffect } from "react";
-  import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-  import "@/styles/custom.css";
-  
- 
-   interface JournalDataInterface{
-    _id : string,
-    journal_name : string,
-    uuid : string
-   }
-  interface FormData {
+
+} from "@/components/Base/Form";
+import Button from "@/components/Base/Button";
+import Lucide from "@/components/Base/Lucide";
+import { useForm } from "react-hook-form";
+import clsx from "clsx";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { Link, useNavigate } from "react-router-dom";
+import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+import "react-image-upload/dist/index.css";
+import API_BASE_URL from "@/stores/constant";
+import { toastSuccess, toastFailed } from "@/stores/services/toats";
+import TomSelect from "@/components/Base/TomSelect";
+import { useState, useEffect, useRef } from "react";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import "@/styles/custom.css";
+
+
+interface JournalDataInterface {
+    _id: string,
+    journal_name: string,
+    uuid: string
+}
+interface FormData {
     journal_uuid?: string;
     volume_issue_uuid?: string;
     article_type_uuid?: string;
     article_access_types?: string;
     month: string;
-    year : string;
-    journal_short_name : string;
-    article_title : string;
-    slug : string;
-    keyword : string;
-    related_journal_highlights? : any;
-    author_name : string;
-    abstract : string;
-    start_page_number : string;
+    year: string;
+    journal_short_name: string;
+    article_title: string;
+    slug: string;
+    keyword: string;
+    related_journal_highlights?: any;
+    author_name: string;
+    abstract: string;
+    start_page_number: string;
     end_page_number: string;
     received_date: string;
-    manuscript_number : string;
-    editor_assigned : string;
-    pre_qc_number : string;
+    manuscript_number: string;
+    editor_assigned: string;
+    pre_qc_number: string;
     reviewed_date: string;
-    qc_number : string;
-    revised_date : string;
-    revised_manuscript_number : string;
-    accepted_date? : any;
-    published_date : string;
-    article_citation : string;
-    article_copyright : string;
-    sources_of_funding? : any;
-    competing_interests? : string;
-    supplimentory_file? : any;
-    article_old_id? : any;
-    old_pdf_name? : any;
-    image? : any;
-  }
+    qc_number: string;
+    revised_date: string;
+    revised_manuscript_number: string;
+    accepted_date?: any;
+    published_date: string;
+    article_citation: string;
+    article_copyright: string;
+    sources_of_funding?: any;
+    competing_interests?: string;
+    supplimentory_file?: any;
+    article_old_id?: any;
+    old_pdf_name?: any;
+    image?: any;
+}
 
-  interface volumeIssueInterface{
-        _id : string,
-        issue_type : string,
-        volume : string,
-        issue : string,
-        uuid : string
-  }
-  interface articleTypeInterface{
-    _id : string,
-    name : string,
-    uuid : string
-  }
+interface volumeIssueInterface {
+    _id: string,
+    issue_type: string,
+    volume: string,
+    issue: string,
+    uuid: string
+}
+interface articleTypeInterface {
+    _id: string,
+    name: string,
+    uuid: string
+}
 
-  interface journalHighlightInterface{
-    _id :  string,
-    highlight_name : string,
-    uuid : string
-  }
-  
-  function Main() {
+interface journalHighlightInterface {
+    _id: string,
+    highlight_name: string,
+    uuid: string
+}
+
+// Custom Upload Adapter Plugin
+function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+        return new MyUploadAdapter(loader);
+    };
+}
+
+// Implementation of Upload Adapter
+class MyUploadAdapter {
+    loader: any;
+    constructor(loader: any) {
+        this.loader = loader;
+    }
+
+    upload() {
+        return this.loader.file
+            .then((file: string | Blob) => {
+                return new Promise((resolve, reject) => {
+                    const formData = new FormData();
+                    formData.append('upload', file);
+
+                    fetch(`${API_BASE_URL}/upload/editorimage`, {
+                        method: 'POST',
+                        body: formData,
+                    })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            console.log(data.url)
+                            resolve({
+                                default: data.url, // Ensure your API responds with the uploaded file URL
+                            });
+                        })
+                        .catch((error) => {
+                            reject(error);
+                        });
+                });
+            });
+    }
+
+    abort() {
+        // Handle the abort logic if necessary
+    }
+}
+
+function Main() {
     const navigate = useNavigate();
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
     const [phone, setPhone] = useState("");
@@ -96,24 +140,35 @@ import {
     const [volumeIssueData, setVolumeIssueData] = useState<volumeIssueInterface[]>([]);
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
-    
-    const [ slug, setSlug] = useState<string>("");
 
-    const slugify =(text: string) => {
-      return text
-          .toLowerCase() 
-          .replace(/[^a-z0-9\s-]/g, '') 
-          .trim() 
-          .replace(/\s+/g, '-') 
-          .replace(/--+/g, '-') 
-          .replace(/^-|-$/g, '');
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (containerRef.current) {
+            const images = containerRef.current.querySelectorAll("img");
+            images.forEach((img) => {
+                img.setAttribute("crossorigin", "anonymous");
+            });
+        }
+    }, [abstractData]);
+
+    const [slug, setSlug] = useState<string>("");
+
+    const slugify = (text: string) => {
+        return text
+            .toLowerCase()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .trim()
+            .replace(/\s+/g, '-')
+            .replace(/--+/g, '-')
+            .replace(/^-|-$/g, '');
     }
 
-    const slugGenerate = (event:any) =>{
-      setSlug(slugify(event.target.value));
-      setValue('slug', slug);
+    const slugGenerate = (event: any) => {
+        setSlug(slugify(event.target.value));
+        setValue('slug', slug);
     }
-   
+
 
     const months = [
         { key: 0, value: "January" },
@@ -134,106 +189,106 @@ import {
         value: 2000 + i
     }));
 
-    useEffect(()=>{
-        const journalList = async()=>{
-          try {
-            const accessToken = localStorage.getItem('accessToken');    
-            const response = await fetch(`${API_BASE_URL}/journal/dropdownList`, {
-              method: 'GET',
-              headers: {
-                'authorization': `Bearer ${accessToken}`
-              }
-            });
-      
-            if (!response.ok) {
-              const errorMessage = await response.text();
-              throw new Error(JSON.parse(errorMessage).message);
+    useEffect(() => {
+        const journalList = async () => {
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/journal/dropdownList`, {
+                    method: 'GET',
+                    headers: {
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                }
+                const data = await response.json();
+                setJournalData(data?.data);
+            } catch (error: any) {
+                toastFailed(error.message);
             }
-            const data = await response.json();
-            setJournalData(data?.data);
-          } catch (error:any) {
-            toastFailed(error.message);
-          }
         }
         journalList();
-      },[])
+    }, [])
 
-    const volumeIssueList = async()=>{
-      
-        if(journalId != "undefined" && journalId !=""){
+    const volumeIssueList = async () => {
+
+        if (journalId != "undefined" && journalId != "") {
             try {
-                const accessToken = localStorage.getItem('accessToken');    
+                const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}`, {
-                  method: 'GET',
-                  headers: {
-                    'authorization': `Bearer ${accessToken}`
-                  }
+                    method: 'GET',
+                    headers: {
+                        'authorization': `Bearer ${accessToken}`
+                    }
                 });
-          
+
                 if (!response.ok) {
-                  const errorMessage = await response.text();
-                  throw new Error(JSON.parse(errorMessage).message);
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
                 }
                 const data = await response.json();
                 setVolumeIssueData(data?.data);
-              } catch (error:any) {
+            } catch (error: any) {
                 toastFailed(error.message);
-              }   
+            }
         }
     }
 
-    const articleTypeList = async()=>{
+    const articleTypeList = async () => {
         try {
-            if(journalId != "undefined" && journalId !=""){
-            const accessToken = localStorage.getItem('accessToken');    
-            const response = await fetch(`${API_BASE_URL}/admin/articleTypeDropdpwn/${journalId}`, {
-                method: 'GET',
-                headers: {
-                'authorization': `Bearer ${accessToken}`
-                }
-            });
-        
-            if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(JSON.parse(errorMessage).message);
-            }
-            const data = await response.json();
-            setArticleTypeData(data?.data);
-          }
-        } catch (error:any) {
-          toastFailed(error.message);
-        }
-      }
+            if (journalId != "undefined" && journalId != "") {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/articleTypeDropdpwn/${journalId}`, {
+                    method: 'GET',
+                    headers: {
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
 
-    useEffect(()=>{
-        if(journalId != "undefined" && journalId !=""){
-           
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                }
+                const data = await response.json();
+                setArticleTypeData(data?.data);
+            }
+        } catch (error: any) {
+            toastFailed(error.message);
+        }
+    }
+
+    useEffect(() => {
+        if (journalId != "undefined" && journalId != "") {
+
             volumeIssueList();
             articleTypeList();
 
-              const journalHighlightList = async()=>{
+            const journalHighlightList = async () => {
                 try {
-                  const accessToken = localStorage.getItem('accessToken');    
-                  const response = await fetch(`${API_BASE_URL}/admin/journalHighlight/dropdownList/${journalId}`, {
-                    method: 'GET',
-                    headers: {
-                      'authorization': `Bearer ${accessToken}`
+                    const accessToken = localStorage.getItem('accessToken');
+                    const response = await fetch(`${API_BASE_URL}/admin/journalHighlight/dropdownList/${journalId}`, {
+                        method: 'GET',
+                        headers: {
+                            'authorization': `Bearer ${accessToken}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const errorMessage = await response.text();
+                        throw new Error(JSON.parse(errorMessage).message);
                     }
-                  });
-            
-                  if (!response.ok) {
-                    const errorMessage = await response.text();
-                    throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                  setJournalHighlightData(data?.data);
-                } catch (error:any) {
-                  toastFailed(error.message);
+                    const data = await response.json();
+                    setJournalHighlightData(data?.data);
+                } catch (error: any) {
+                    toastFailed(error.message);
                 }
-              }
-              journalHighlightList();
+            }
+            journalHighlightList();
         }
-    },[journalId])
+    }, [journalId])
 
     const schema = yup
         .object({
@@ -242,44 +297,45 @@ import {
             article_type_uuid: yup.string().required('Article type is required'),
             article_access_types: yup.string().required('Article access type is required'),
             month: yup.string().required('Month is required'),
-            year : yup.string().required('Year is required'),
-            journal_short_name : yup.string().required("Journal Short name is required"),
-            article_title : yup.string().required("Article title is required"),
-            keyword : yup.string().required("Keyword is required"),
-            slug : yup.string().required('Slug is required'),
+            year: yup.string().required('Year is required'),
+            journal_short_name: yup.string().required("Journal Short name is required"),
+            article_title: yup.string().required("Article title is required"),
+            keyword: yup.string().required("Keyword is required"),
+            slug: yup.string().required('Slug is required'),
             related_journal_highlights: yup
-            .array()
-            .nullable() 
-            .transform((value) => {
-                return Array.isArray(value) ? value : [];
-            })
-            .min(1, "At least one Journal Highlight is required") 
-            .required("Journal Highlights is required"),
-            author_name : yup.string().required("Author name is required."),
-            abstract : yup.string().required("Abstract is required"),
-            start_page_number : yup.string().required("Start Page number is required"),
-            end_page_number : yup.string().required("End Page number is required."),
-            received_date :  yup.string().required("Received Date is required."),
-            manuscript_number : yup.string().required("Manuscript Number is required"),
-            editor_assigned : yup.string().required("Editor Assigned is required"),
-            pre_qc_number : yup.string().required("Pre QC number is required."),
+                .array()
+                .nullable()
+                .transform((value) => {
+                    return Array.isArray(value) ? value : [];
+                })
+                .min(1, "At least one Journal Highlight is required")
+                .required("Journal Highlights is required"),
+            author_name: yup.string().required("Author name is required."),
+            abstract: yup.string().required("Abstract is required"),
+            start_page_number: yup.string().required("Start Page number is required"),
+            end_page_number: yup.string().required("End Page number is required."),
+            received_date: yup.string().required("Received Date is required."),
+            manuscript_number: yup.string().required("Manuscript Number is required"),
+            editor_assigned: yup.string().required("Editor Assigned is required"),
+            pre_qc_number: yup.string().required("Pre QC number is required."),
             reviewed_date: yup.string().required("Reviewed Date is required."),
-            qc_number : yup.string().required("QC number is required"),
-            revised_date : yup.string().required("Revised Date is required"),
-            revised_manuscript_number : yup.string().required("Revised Manuscript number is required."),
-            accepted_date : yup.string().notRequired(),
-            published_date : yup.string().required("Published Date is required"),
-            article_citation : yup.string().required("Article citation is required"),
-            article_copyright : yup.string().required("Article copyright is required."),
-            sources_of_funding : yup.string().notRequired(),
-            competing_interests : yup.string().required("competing interests is required."),
-            supplimentory_file : yup.string().notRequired(),
-            article_old_id : yup.string().notRequired(),
-            old_pdf_name : yup.string().notRequired(),
-            image : yup.string().notRequired()
+            qc_number: yup.string().required("QC number is required"),
+            revised_date: yup.string().required("Revised Date is required"),
+            revised_manuscript_number: yup.string().required("Revised Manuscript number is required."),
+            accepted_date: yup.string().notRequired(),
+            published_date: yup.string().required("Published Date is required"),
+            article_citation: yup.string().required("Article citation is required"),
+            article_copyright: yup.string().required("Article copyright is required."),
+            sources_of_funding: yup.string().notRequired(),
+            // competing_interests : yup.string().required("competing interests is required."),
+            competing_interests: yup.string(),
+            supplimentory_file: yup.string().notRequired(),
+            article_old_id: yup.string().notRequired(),
+            old_pdf_name: yup.string().notRequired(),
+            image: yup.string().notRequired()
         })
         .required();
-  
+
     const {
         register,
         handleSubmit,
@@ -301,29 +357,29 @@ import {
             setValue("related_journal_highlights", selectedJournals.filter(uuid => uuid !== value));
         }
     };
-  
+
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
-            try{
-            const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/ArticleAdd`, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-                headers: {
-                  'Content-Type': 'application/json',
-                  'authorization' : `Bearer ${accessToken}`
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/ArticleAdd`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
                 }
-              });
-              if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(JSON.parse(errorMessage).message);
-              }
-              const data = await response.json();
-              toastSuccess(data?.message)
-              navigate("/article-list")
-            } catch (error:any) {
-              toastFailed(error.message)
+                const data = await response.json();
+                toastSuccess(data?.message)
+                navigate("/article-list")
+            } catch (error: any) {
+                toastFailed(error.message)
             }
         }
     };
@@ -331,40 +387,40 @@ import {
     async function getImageFileObject(imageFile: FileUploaderProps) {
         console.log({ onAdd: imageFile });
         try {
-          const accessToken = localStorage.getItem('accessToken');
-          const formData = new FormData();
-          formData.append('file', imageFile.file);
-  
-          const response = await fetch(`${API_BASE_URL}/upload/image`, {
-            method: 'POST', 
-            body: formData, 
-            headers: {
-              'authorization': `Bearer ${accessToken}`
+            const accessToken = localStorage.getItem('accessToken');
+            const formData = new FormData();
+            formData.append('file', imageFile.file);
+
+            const response = await fetch(`${API_BASE_URL}/upload/image`, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'authorization': `Bearer ${accessToken}`
+                }
+            });
+
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                throw new Error(JSON.parse(errorMessage).message);
             }
-          });
-  
-          if (!response.ok) {
-            const errorMessage = await response.text();
-            throw new Error(JSON.parse(errorMessage).message);
-          }
-  
-          const data = await response.json();
-          setValue('image',data?.data?.image?.filename)
-          toastSuccess(data?.message);
-      
+
+            const data = await response.json();
+            setValue('image', data?.data?.image?.filename)
+            toastSuccess(data?.message);
+
         } catch (error: any) {
-          toastFailed(error.message);
+            toastFailed(error.message);
         }
-      }
+    }
     function runAfterImageDelete(file: FileUploaderProps) {
         console.log({ onDele: file });
-        setValue('image','')
+        setValue('image', '')
     }
 
     const handlePhoneChange = (value: any) => {
         setPhone(value);
-      };
-  
+    };
+
     return (
         <>
             {/* BEGIN: Form Validation */}
@@ -380,7 +436,7 @@ import {
                             </Button>
                         </Link>
                     </div>
-                    <div className="p-5">
+                    <div className="p-5" ref={containerRef}>
                         <Preview>
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
@@ -393,7 +449,7 @@ import {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Journal <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("journal_uuid")}
@@ -401,31 +457,31 @@ import {
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
                                                     "border-danger": errors.journal_uuid,
-                                                    })}
+                                                })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
-                                                onChange={(event)=>{
-                                                setValue("journal_uuid", event.target.value);
-                                                setJournalId(event.target.value);
+                                                onChange={(event) => {
+                                                    setValue("journal_uuid", event.target.value);
+                                                    setJournalId(event.target.value);
                                                 }}
                                             >
                                                 <option>Select Journal Classification</option>
                                                 {journalData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
+                                                    <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
                                                 ))}
                                             </FormSelect>
-                                            
+
                                             {errors.journal_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.journal_uuid.message === "string" &&
-                                                    errors.journal_uuid.message}
+                                                    {typeof errors.journal_uuid.message === "string" &&
+                                                        errors.journal_uuid.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                     {/** Volume & Issue */}
-                                     <div className="col-span-12 intro-y lg:col-span-6">
-                                     
+                                    {/** Volume & Issue */}
+                                    <div className="col-span-12 intro-y lg:col-span-6">
+
                                         <div className="input-form lg:col-span-6">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
@@ -436,7 +492,7 @@ import {
                                                  <span style={{color:"#0d65ff", fontSize:10,cursor: "pointer"}}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
                                                 </Link> */}
                                                 <a href="/articles-volume-and-issue-add" target="_blank" rel="noopener noreferrer">
-                                                    <span style={{color: "#0d65ff", fontSize: 10, cursor: "pointer"}}> + ADD New Volume & Issue (OR) Special Issues Title &gt;&gt;</span>
+                                                    <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}> + ADD New Volume & Issue (OR) Special Issues Title &gt;&gt;</span>
                                                 </a>
                                             </FormLabel>
                                             <div className="grid grid-cols-12 gap-6 mt-5">
@@ -448,20 +504,20 @@ import {
                                                             className={clsx({
                                                                 "sm": "mt-2 mr-2",
                                                                 "border-danger": errors.volume_issue_uuid,
-                                                                })}
+                                                            })}
                                                             aria-label=".form-select-lg example"
                                                             id="validation-form-1"
-                                                            onChange={(event)=>{
-                                                            setValue("volume_issue_uuid", event.target.value);
-                                                            
+                                                            onChange={(event) => {
+                                                                setValue("volume_issue_uuid", event.target.value);
+
                                                             }}
                                                         >
                                                             <option>Select Volume & Issue</option>
                                                             {volumeIssueData.map((item) => (
-                                                            <option key={item.uuid} value={item.uuid}>volume {item.volume} & Issue {item.issue}</option>
+                                                                <option key={item.uuid} value={item.uuid}>volume {item.volume} & Issue {item.issue}</option>
                                                             ))}
                                                         </FormSelect>
-                                                    </div> 
+                                                    </div>
                                                 </div>
                                                 <div className="col-span-3 intro-y lg:col-span--5">
                                                     <div className="flex items-center" onClick={volumeIssueList}>
@@ -471,11 +527,11 @@ import {
                                                     </div>
                                                 </div>
                                             </div>
-                                            
+
                                             {errors.volume_issue_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.volume_issue_uuid.message === "string" &&
-                                                    errors.volume_issue_uuid.message}
+                                                    {typeof errors.volume_issue_uuid.message === "string" &&
+                                                        errors.volume_issue_uuid.message}
                                                 </div>
                                             )}
                                         </div>
@@ -493,14 +549,14 @@ import {
                                                 </Link> */}
                                                 <a href="/article-types-add" target="_blank" rel="noopener noreferrer">
                                                     <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}>
-                                                        + Article Type &gt;&gt; 
+                                                        + Article Type &gt;&gt;
                                                     </span>
                                                 </a>
                                                 <div className="flex items-center" onClick={articleTypeList}>
-                                                        <span className="bg-amber-400 p-1 rounded cursor-pointer">
-                                                            <Lucide icon="RefreshCw" />
-                                                        </span>
-                                                    </div>
+                                                    <span className="bg-amber-400 p-1 rounded cursor-pointer">
+                                                        <Lucide icon="RefreshCw" />
+                                                    </span>
+                                                </div>
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("article_type_uuid")}
@@ -508,38 +564,38 @@ import {
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
                                                     "border-danger": errors.article_type_uuid,
-                                                    })}
+                                                })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
-                                                onChange={(event)=>{
-                                                setValue("article_type_uuid", event.target.value);
-                                                
+                                                onChange={(event) => {
+                                                    setValue("article_type_uuid", event.target.value);
+
                                                 }}
-                                                // onClick={(event)=>alert("ok")}
+                                            // onClick={(event)=>alert("ok")}
                                             >
                                                 <option>Select Article Type</option>
                                                 {articleTypeData.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                    <option key={item.uuid} value={item.uuid}>{item.name}</option>
                                                 ))}
                                             </FormSelect>
-                                            
+
                                             {errors.article_type_uuid && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.article_type_uuid.message === "string" &&
-                                                    errors.article_type_uuid.message}
+                                                    {typeof errors.article_type_uuid.message === "string" &&
+                                                        errors.article_type_uuid.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                     {/** Article Access Type */}
-                                     <div className="col-span-12 intro-y lg:col-span-3">
+                                    {/** Article Access Type */}
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Article Access Type <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("article_access_types")}
@@ -547,23 +603,23 @@ import {
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
                                                     "border-danger": errors.article_access_types,
-                                                    })}
+                                                })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
-                                                onChange={(event)=>{
-                                                setValue("article_access_types", event.target.value);
-                                                
+                                                onChange={(event) => {
+                                                    setValue("article_access_types", event.target.value);
+
                                                 }}
                                             >
                                                 <option>Select Article Access Type</option>
                                                 <option key="open access" value="open access">Open Access</option>
                                                 <option key="subscription" value="subscription">Subscription</option>
                                             </FormSelect>
-                                            
+
                                             {errors.article_access_types && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.article_access_types.message === "string" &&
-                                                    errors.article_access_types.message}
+                                                    {typeof errors.article_access_types.message === "string" &&
+                                                        errors.article_access_types.message}
                                                 </div>
                                             )}
                                         </div>
@@ -576,7 +632,7 @@ import {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Month <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("month")}
@@ -584,24 +640,24 @@ import {
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
                                                     "border-danger": errors.month,
-                                                    })}
+                                                })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
-                                                onChange={(event)=>{
-                                                setValue("month", event.target.value);
-                                                
+                                                onChange={(event) => {
+                                                    setValue("month", event.target.value);
+
                                                 }}
                                             >
                                                 <option>Select Month</option>
                                                 {months.map((item) => (
-                                                <option key={item.key} value={item.key}>{item.value}</option>
+                                                    <option key={item.key} value={item.key}>{item.value}</option>
                                                 ))}
                                             </FormSelect>
-                                            
+
                                             {errors.month && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.month.message === "string" &&
-                                                    errors.month.message}
+                                                    {typeof errors.month.message === "string" &&
+                                                        errors.month.message}
                                                 </div>
                                             )}
                                         </div>
@@ -614,7 +670,7 @@ import {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Years <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormSelect
                                                 {...register("year")}
@@ -622,24 +678,24 @@ import {
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
                                                     "border-danger": errors.year,
-                                                    })}
+                                                })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
-                                                onChange={(event)=>{
-                                                setValue("year", event.target.value);
-                                                
+                                                onChange={(event) => {
+                                                    setValue("year", event.target.value);
+
                                                 }}
                                             >
                                                 <option>Select Years</option>
                                                 {years.map((item) => (
-                                                <option key={item.key} value={item.key}>{item.value}</option>
+                                                    <option key={item.key} value={item.key}>{item.value}</option>
                                                 ))}
                                             </FormSelect>
-                                            
+
                                             {errors.year && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.year.message === "string" &&
-                                                    errors.year.message}
+                                                    {typeof errors.year.message === "string" &&
+                                                        errors.year.message}
                                                 </div>
                                             )}
                                         </div>
@@ -678,26 +734,26 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                 Article Title <span className="text-danger">*</span>
-                                            
+                                                Article Title <span className="text-danger">*</span>
+
                                             </FormLabel>
 
                                             <FormTextarea
-                                             {...register("article_title")}
-                                             id="first_name"
-                                             name="article_title"
-                                             onChange={slugGenerate}
-                                             className={clsx({
-                                                 "border-danger": errors.article_title,
-                                             })}
-                                             placeholder="Enter Article Title"
-                                            
+                                                {...register("article_title")}
+                                                id="first_name"
+                                                name="article_title"
+                                                onChange={slugGenerate}
+                                                className={clsx({
+                                                    "border-danger": errors.article_title,
+                                                })}
+                                                placeholder="Enter Article Title"
+
                                             />
-                                            
+
                                             {errors.article_title && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.article_title.message === "string" &&
-                                                    errors.article_title.message}
+                                                    {typeof errors.article_title.message === "string" &&
+                                                        errors.article_title.message}
                                                 </div>
                                             )}
                                         </div>
@@ -710,7 +766,7 @@ import {
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
                                                     Slug<span className="text-danger">*</span>
-                                                
+
                                                 </FormLabel>
                                                 <FormInput
                                                     {...register("slug")}
@@ -718,23 +774,23 @@ import {
                                                     type="text"
                                                     name="slug"
                                                     className={clsx({
-                                                    "border-danger": errors.slug,
+                                                        "border-danger": errors.slug,
                                                     })}
                                                     placeholder="Enter Slug"
                                                 />
-                                                
-                                                
+
+
                                                 {errors.slug && (
                                                     <div className="mt-2 text-danger">
-                                                    {typeof errors.slug.message === "string" &&
-                                                        errors.slug.message}
+                                                        {typeof errors.slug.message === "string" &&
+                                                            errors.slug.message}
                                                     </div>
                                                 )}
                                             </div>
                                         </div>
                                     </div>
-                                     {/* Keyword */}
-                                     <div className="col-span-12 intro-y lg:col-span-12">
+                                    {/* Keyword */}
+                                    <div className="col-span-12 intro-y lg:col-span-12">
                                         <div className="input-form">
                                             <FormLabel
                                                 htmlFor="first_name"
@@ -820,38 +876,41 @@ import {
                                     </div>
                                     {/* Abastract Data */}
                                     <div className="col-span-12 mt-5">
-                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                        Absctract Data<span className="text-danger">*</span>
-                                    </FormLabel>
-                                    <div className="editor-wrapper">
-                                    <CKEditor
-                                    
-                                        editor={ClassicEditor}
-                                        data={abstractData}
-                                        onChange={(event: any, editor: any) => {
-                                        const data = editor.getData();
-                                        setAbstractData(data);
-                                        setValue("abstract", data)
-                                        }}
-                                        
-                                    />
-                                    {errors.abstract && (
-                                        <div className="mt-2 text-danger">
-                                            {typeof errors.abstract.message === "string" &&
-                                                errors.abstract.message}
+                                        <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                            Absctract Data<span className="text-danger">*</span>
+                                        </FormLabel>
+                                        <div className="editor-wrapper">
+                                            <CKEditor
+
+                                                editor={ClassicEditor}
+                                                data={abstractData}
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                }}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setAbstractData(data);
+                                                    setValue("abstract", data)
+                                                }}
+
+                                            />
+                                            {errors.abstract && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.abstract.message === "string" &&
+                                                        errors.abstract.message}
+                                                </div>
+                                            )}
                                         </div>
-                                    )}
                                     </div>
-                                   </div>
-                                   {/** start page number */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    {/** start page number */}
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Start Page Number <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("start_page_number")}
@@ -861,26 +920,26 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.start_page_number,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.start_page_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.start_page_number.message === "string" &&
-                                                    errors.start_page_number.message}
+                                                    {typeof errors.start_page_number.message === "string" &&
+                                                        errors.start_page_number.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                     {/** End page number */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 End Page Number <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("end_page_number")}
@@ -890,27 +949,27 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.end_page_number,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.end_page_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.end_page_number.message === "string" &&
-                                                    errors.end_page_number.message}
+                                                    {typeof errors.end_page_number.message === "string" &&
+                                                        errors.end_page_number.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    
+
                                     {/** Received Date */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Received Date <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("received_date")}
@@ -920,26 +979,26 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.received_date,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.received_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.received_date.message === "string" &&
-                                                    errors.received_date.message}
+                                                    {typeof errors.received_date.message === "string" &&
+                                                        errors.received_date.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                     {/** Manuscript number */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Manuscript Number <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("manuscript_number")}
@@ -949,27 +1008,27 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.manuscript_number,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.manuscript_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.manuscript_number.message === "string" &&
-                                                    errors.manuscript_number.message}
+                                                    {typeof errors.manuscript_number.message === "string" &&
+                                                        errors.manuscript_number.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
 
                                     {/** Editor Assigned */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Editor Assigned <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("editor_assigned")}
@@ -979,26 +1038,26 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.editor_assigned,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.editor_assigned && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.editor_assigned.message === "string" &&
-                                                    errors.editor_assigned.message}
+                                                    {typeof errors.editor_assigned.message === "string" &&
+                                                        errors.editor_assigned.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                     {/** PreQC No */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 PreQC No <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("pre_qc_number")}
@@ -1008,27 +1067,27 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.pre_qc_number,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.pre_qc_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.pre_qc_number.message === "string" &&
-                                                    errors.pre_qc_number.message}
+                                                    {typeof errors.pre_qc_number.message === "string" &&
+                                                        errors.pre_qc_number.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    
+
                                     {/** Reviewed Date */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Reviewed Date <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("reviewed_date")}
@@ -1038,26 +1097,26 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.reviewed_date,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.reviewed_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.reviewed_date.message === "string" &&
-                                                    errors.reviewed_date.message}
+                                                    {typeof errors.reviewed_date.message === "string" &&
+                                                        errors.reviewed_date.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                     {/** QC No. */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 QC No <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("qc_number")}
@@ -1067,27 +1126,27 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.qc_number,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.qc_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.qc_number.message === "string" &&
-                                                    errors.qc_number.message}
+                                                    {typeof errors.qc_number.message === "string" &&
+                                                        errors.qc_number.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
 
-                                     {/** Revised Date */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    {/** Revised Date */}
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Revised Date <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("revised_date")}
@@ -1097,26 +1156,26 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.revised_date,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.revised_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.revised_date.message === "string" &&
-                                                    errors.revised_date.message}
+                                                    {typeof errors.revised_date.message === "string" &&
+                                                        errors.revised_date.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                     {/** Revised Manuscript No */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Revised Manuscript No <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("revised_manuscript_number")}
@@ -1126,27 +1185,27 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.revised_manuscript_number,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.revised_manuscript_number && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.revised_manuscript_number.message === "string" &&
-                                                    errors.revised_manuscript_number.message}
+                                                    {typeof errors.revised_manuscript_number.message === "string" &&
+                                                        errors.revised_manuscript_number.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
-                                    
+
                                     {/** Accepted Date */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Accepted Date 
-                                            
+                                                Accepted Date
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("accepted_date")}
@@ -1156,26 +1215,26 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.accepted_date,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.accepted_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.accepted_date.message === "string" &&
-                                                    errors.accepted_date.message}
+                                                    {typeof errors.accepted_date.message === "string" &&
+                                                        errors.accepted_date.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                     {/** Published Date */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Published Date <span className="text-danger">*</span>
-                                            
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("published_date")}
@@ -1185,13 +1244,13 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.published_date,
                                                 })}
-                                               
+
                                             />
-                                            
+
                                             {errors.published_date && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.published_date.message === "string" &&
-                                                    errors.published_date.message}
+                                                    {typeof errors.published_date.message === "string" &&
+                                                        errors.published_date.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1203,7 +1262,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                               Enter Article Citation<span className="text-danger">*</span>
+                                                Enter Article Citation<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("article_citation")}
@@ -1212,7 +1271,7 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.article_citation,
                                                 })}
-                                                
+
                                             />
                                             {errors.article_citation && (
                                                 <div className="mt-2 text-danger">
@@ -1229,7 +1288,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                               Enter Article Copyright<span className="text-danger">*</span>
+                                                Enter Article Copyright<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("article_copyright")}
@@ -1238,7 +1297,7 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.article_copyright,
                                                 })}
-                                                
+
                                             />
                                             {errors.article_copyright && (
                                                 <div className="mt-2 text-danger">
@@ -1255,7 +1314,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                               Enter Sources of Funding<span className="text-danger">*</span>
+                                                Enter Sources of Funding<span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("sources_of_funding")}
@@ -1264,7 +1323,7 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.sources_of_funding,
                                                 })}
-                                                
+
                                             />
                                             {errors.sources_of_funding && (
                                                 <div className="mt-2 text-danger">
@@ -1275,33 +1334,33 @@ import {
                                         </div>
                                     </div>
                                     {/** Competing Interests */}
-                                   <div className="col-span-12 intro-y lg:col-span-3">
+                                    <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Competing Interests <span className="text-danger">*</span>
-                                            
+                                                Competing Interests
+
                                             </FormLabel>
                                             <FormSelect
-                                            {...register("competing_interests")}
-                                            className="w-full mt-3 !box sm:mt-0"
-                                            // defaultValue={journalClassificationEditData.is_active ? "true" : "false"} 
-                                            onChange={(event)=>{setValue("competing_interests", event.target.value)}}
+                                                {...register("competing_interests")}
+                                                className="w-full mt-3 !box sm:mt-0"
+                                                // defaultValue={journalClassificationEditData.is_active ? "true" : "false"} 
+                                                onChange={(event) => { setValue("competing_interests", event.target.value) }}
                                             >
-                                            <option>select</option>
-                                            <option value="yes">yes</option>
-                                            <option value="no">No</option>
+                                                <option>select</option>
+                                                <option value="yes">yes</option>
+                                                <option value="no">No</option>
                                             </FormSelect>
-                                            {errors.competing_interests && (
+                                            {/* {errors.competing_interests && (
                                             <div className="mt-2 text-danger">
                                                 {typeof errors.competing_interests.message === "string" &&
                                                 errors.competing_interests.message}
                                             </div>
-                                            )}
-                                            
-                                           
+                                            )} */}
+
+
                                         </div>
                                     </div>
                                     {/** Supplimentory file */}
@@ -1311,8 +1370,8 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Supplimentory file 
-                                            
+                                                Supplimentory file
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("supplimentory_file")}
@@ -1324,11 +1383,11 @@ import {
                                                 })}
                                                 placeholder="Enter Supplimentory file"
                                             />
-                                            
+
                                             {errors.supplimentory_file && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.supplimentory_file.message === "string" &&
-                                                    errors.supplimentory_file.message}
+                                                    {typeof errors.supplimentory_file.message === "string" &&
+                                                        errors.supplimentory_file.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1340,8 +1399,8 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Old Id 
-                                            
+                                                Article Old Id
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("article_old_id")}
@@ -1353,11 +1412,11 @@ import {
                                                 })}
                                                 placeholder="Enter Article Old Id"
                                             />
-                                            
+
                                             {errors.article_old_id && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.article_old_id.message === "string" &&
-                                                    errors.article_old_id.message}
+                                                    {typeof errors.article_old_id.message === "string" &&
+                                                        errors.article_old_id.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1369,8 +1428,8 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Old PDF Name 
-                                            
+                                                Old PDF Name
+
                                             </FormLabel>
                                             <FormInput
                                                 {...register("old_pdf_name")}
@@ -1382,11 +1441,11 @@ import {
                                                 })}
                                                 placeholder="Enter Article Old Id"
                                             />
-                                            
+
                                             {errors.old_pdf_name && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.old_pdf_name.message === "string" &&
-                                                    errors.old_pdf_name.message}
+                                                    {typeof errors.old_pdf_name.message === "string" &&
+                                                        errors.old_pdf_name.message}
                                                 </div>
                                             )}
                                         </div>
@@ -1398,25 +1457,25 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Browse Image 
-                                            
+                                                Browse Image
+
                                             </FormLabel>
-                                           
+
                                             <ImageUploader
-                                                onFileAdded={(img) => getImageFileObject(img)} 
-                                                onFileRemoved={(img) => runAfterImageDelete(img)} 
+                                                onFileAdded={(img) => getImageFileObject(img)}
+                                                onFileRemoved={(img) => runAfterImageDelete(img)}
                                             />
-                                            
+
                                             {errors.image && (
                                                 <div className="mt-2 text-danger">
-                                                {typeof errors.image.message === "string" &&
-                                                    errors.image.message}
+                                                    {typeof errors.image.message === "string" &&
+                                                        errors.image.message}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                 </div>
-                                                                   
+
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6"></div>
                                     <div className="col-span-12 intro-y lg:col-span-6">
@@ -1434,6 +1493,6 @@ import {
             {/* END: Form Validation */}
         </>
     );
-  }
-  
-  export default Main;
+}
+
+export default Main;

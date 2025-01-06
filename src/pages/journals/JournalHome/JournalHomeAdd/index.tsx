@@ -1,57 +1,101 @@
 import {
     PreviewComponent,
     Preview,
-  } from "@/components/Base/PreviewComponent";
-  import {
+} from "@/components/Base/PreviewComponent";
+import {
     FormLabel,
     FormInput,
     FormSelect
-  } from "@/components/Base/Form";
-  import Button from "@/components/Base/Button";
-  import Lucide from "@/components/Base/Lucide";
-  import { useForm } from "react-hook-form";
-  import clsx from "clsx";
-  import { yupResolver } from "@hookform/resolvers/yup";
-  import * as yup from "yup";
-  import { Link, useNavigate, useLocation } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
-  import "react-image-upload/dist/index.css";
-  import API_BASE_URL from "@/stores/constant";
-  import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  import TomSelect from "@/components/Base/TomSelect";
-  import { useState, useEffect } from "react";
-  import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-  import "@/styles/custom.css";
-  import { Base64 } from "@/utils/base64";
+} from "@/components/Base/Form";
+import Button from "@/components/Base/Button";
+import Lucide from "@/components/Base/Lucide";
+import { useForm } from "react-hook-form";
+import clsx from "clsx";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+import "react-image-upload/dist/index.css";
+import API_BASE_URL from "@/stores/constant";
+import { toastSuccess, toastFailed } from "@/stores/services/toats";
+import TomSelect from "@/components/Base/TomSelect";
+import { useState, useEffect, useRef } from "react";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import "@/styles/custom.css";
+import { Base64 } from "@/utils/base64";
 
-  interface JournalDataInterface {
+interface JournalDataInterface {
     journal_name: string;
     uuid: string;
-  }
+}
 
-  interface EditorialBoardData{
-    uuid : string,
-    name : string
-  }
+interface EditorialBoardData {
+    uuid: string,
+    name: string
+}
 
-  interface FormData{
-        journal_uuid : string,
-        h_index: string,
-        city_score :string,
-        impact_factor : string,
-        publication_time : string,
-        processing_time : string,
-        editorial_board_uuid : any,
-        submit_manuscript : string,
-        h_index_description : string,
-        about_journal : string
-  }
-  
-  function Main() {
+interface FormData {
+    journal_uuid: string,
+    h_index: string,
+    city_score: string,
+    impact_factor: string,
+    publication_time: string,
+    processing_time: string,
+    editorial_board_uuid: any,
+    submit_manuscript: string,
+    h_index_description: string,
+    about_journal: string
+}
+
+// Custom Upload Adapter Plugin
+function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+        return new MyUploadAdapter(loader);
+    };
+}
+
+// Implementation of Upload Adapter
+class MyUploadAdapter {
+    loader: any;
+    constructor(loader: any) {
+        this.loader = loader;
+    }
+
+    upload() {
+        return this.loader.file
+            .then((file: string | Blob) => {
+                return new Promise((resolve, reject) => {
+                    const formData = new FormData();
+                    formData.append('upload', file);
+
+                    fetch(`${API_BASE_URL}/upload/editorimage`, {
+                        method: 'POST',
+                        body: formData,
+                    })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            console.log(data.url)
+                            resolve({
+                                default: data.url, // Ensure your API responds with the uploaded file URL
+                            });
+                        })
+                        .catch((error) => {
+                            reject(error);
+                        });
+                });
+            });
+    }
+
+    abort() {
+        // Handle the abort logic if necessary
+    }
+}
+
+function Main() {
     const location = useLocation();
     // const journalData: JournalDataInterface = location.state;
-   
+
 
     const navigate = useNavigate();
 
@@ -64,6 +108,16 @@ import {
     const [hindexDescriptionData, setHindexDescriptionData] = useState<string>('');
     const [aboutJournalData, setAboutJournalData] = useState<string>('');
 
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (containerRef.current) {
+            const images = containerRef.current.querySelectorAll("img");
+            images.forEach((img) => {
+                img.setAttribute("crossorigin", "anonymous");
+            });
+        }
+    }, [hindexDescriptionData, manuscriptData, aboutJournalData]);
 
     useEffect(() => {
         if (encodedData) {
@@ -74,18 +128,18 @@ import {
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal uuid is required'),
-            h_index : yup.string().required('H-indexis required'),
+            h_index: yup.string().required('H-indexis required'),
             city_score: yup.string().required('CITY SCORE is required'),
             impact_factor: yup.string().required('Impact factor is required'),
             publication_time: yup.string().required('Publication Time required'),
             processing_time: yup.string().required('Processing_time is required'),
-            editorial_board_uuid : yup.array().min(1, "Editorial Board is required").required("Editorial Board is required"),
-            submit_manuscript : yup.string().required('Submit manuscript is required'),
-            h_index_description : yup.string().required('H-index Description is required'),
-            about_journal : yup.string().required("About Journal is required")
+            editorial_board_uuid: yup.array().min(1, "Editorial Board is required").required("Editorial Board is required"),
+            submit_manuscript: yup.string().required('Submit manuscript is required'),
+            h_index_description: yup.string().required('H-index Description is required'),
+            about_journal: yup.string().required("About Journal is required")
         })
         .required();
-  
+
     const {
         register,
         handleSubmit,
@@ -95,132 +149,132 @@ import {
     } = useForm({
         mode: "onChange",
         resolver: yupResolver(schema),
-       
+
     });
 
-    useEffect(()=>{
-        setValue('editorial_board_uuid',editoral);
-    },[editoral])
+    useEffect(() => {
+        setValue('editorial_board_uuid', editoral);
+    }, [editoral])
 
-    useEffect(()=>{
+    useEffect(() => {
         const editorialBoard = async () => {
-            
-                try{
+
+            try {
                 const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/editorialBoardListDropdown`, {
                     method: 'GET',
                     headers: {
-                      'Content-Type': 'application/json',
-                      'authorization' : `Bearer ${accessToken}`
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
                     }
-                  });
-                  if (!response.ok) {
+                });
+                if (!response.ok) {
                     const errorMessage = await response.text();
                     throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                  setEditorialBoardList(data?.data);
-                } catch (error:any) {
-                  toastFailed(error.message)
                 }
+                const data = await response.json();
+                setEditorialBoardList(data?.data);
+            } catch (error: any) {
+                toastFailed(error.message)
+            }
         };
         editorialBoard()
-        const journalHomeDataGet = async()=>{
-            try{
+        const journalHomeDataGet = async () => {
+            try {
                 const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/journalHomeEdit/${journalData?.uuid}`, {
                     method: 'GET',
                     headers: {
-                      'Content-Type': 'application/json',
-                      'authorization' : `Bearer ${accessToken}`
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
                     }
-                  });
-                  if (!response.ok) {
+                });
+                if (!response.ok) {
                     const errorMessage = await response.text();
                     throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                  console.log("DATA:", data)
-                    setValue("journal_uuid",journalData.uuid);
-                    // setValue("h_index", data?.data.h_index);
-                    // setValue("city_score", data?.data.city_score);
-                    // setValue("impact_factor", data?.data.impact_factor);
-                    // setValue("publication_time", data?.data.publication_time);
-                    // setValue("processing_time", data?.data.processing_time);
-                    // setValue("editorial_board_uuid", data?.data.editorial_board_uuid);
-                    // setValue("submit_manuscript", data?.data.submit_manuscript);
-                    // setValue("h_index_description", data?.data.h_index_description);
-                    // setValue("about_journal", data?.data.about_journal);
-                    // setManuScriptData(data?.data.submit_manuscript)
-                    // setHindexDescriptionData(data?.data.h_index_description)
-                    // setAboutJournalData(data?.data.about_journal)
-                    // setEditorals(data?.data.editorial_board_uuid)
-                   
-                    if (data && Object.keys(data.data).length > 0 && data.data) {
-                      
-                        setValue("h_index", data.data.h_index);
-                        setValue("city_score", data.data.city_score);
-                        setValue("impact_factor", data.data.impact_factor);
-                        setValue("publication_time", data.data.publication_time);
-                        setValue("processing_time", data.data.processing_time);
-                        setValue("editorial_board_uuid", data.data.editorial_board_uuid);
-                        setValue("submit_manuscript", data.data.submit_manuscript);
-                        setValue("h_index_description", data.data.h_index_description);
-                        setValue("about_journal", data.data.about_journal);
-                        setManuScriptData(data.data.submit_manuscript);
-                        setHindexDescriptionData(data.data.h_index_description);
-                        setAboutJournalData(data.data.about_journal);
-                        setEditorals(data.data.editorial_board_uuid);
-                    }else{
-                        setValue("h_index", "");
-                        setValue("city_score", "");
-                        setValue("impact_factor", "");
-                        setValue("publication_time", "");
-                        setValue("processing_time", "");
-                        setValue("editorial_board_uuid", []);
-                        setValue("submit_manuscript", "");
-                        setValue("h_index_description", "");
-                        setValue("about_journal", "");
-                        setManuScriptData("");
-                        setHindexDescriptionData("");
-                        setAboutJournalData("");
-                        setEditorals([]);
-                    }
-                } catch (error:any) {
-                  toastFailed(error.message)
                 }
+                const data = await response.json();
+                console.log("DATA:", data)
+                setValue("journal_uuid", journalData.uuid);
+                // setValue("h_index", data?.data.h_index);
+                // setValue("city_score", data?.data.city_score);
+                // setValue("impact_factor", data?.data.impact_factor);
+                // setValue("publication_time", data?.data.publication_time);
+                // setValue("processing_time", data?.data.processing_time);
+                // setValue("editorial_board_uuid", data?.data.editorial_board_uuid);
+                // setValue("submit_manuscript", data?.data.submit_manuscript);
+                // setValue("h_index_description", data?.data.h_index_description);
+                // setValue("about_journal", data?.data.about_journal);
+                // setManuScriptData(data?.data.submit_manuscript)
+                // setHindexDescriptionData(data?.data.h_index_description)
+                // setAboutJournalData(data?.data.about_journal)
+                // setEditorals(data?.data.editorial_board_uuid)
+
+                if (data && Object.keys(data.data).length > 0 && data.data) {
+
+                    setValue("h_index", data.data.h_index);
+                    setValue("city_score", data.data.city_score);
+                    setValue("impact_factor", data.data.impact_factor);
+                    setValue("publication_time", data.data.publication_time);
+                    setValue("processing_time", data.data.processing_time);
+                    setValue("editorial_board_uuid", data.data.editorial_board_uuid);
+                    setValue("submit_manuscript", data.data.submit_manuscript);
+                    setValue("h_index_description", data.data.h_index_description);
+                    setValue("about_journal", data.data.about_journal);
+                    setManuScriptData(data.data.submit_manuscript);
+                    setHindexDescriptionData(data.data.h_index_description);
+                    setAboutJournalData(data.data.about_journal);
+                    setEditorals(data.data.editorial_board_uuid);
+                } else {
+                    setValue("h_index", "");
+                    setValue("city_score", "");
+                    setValue("impact_factor", "");
+                    setValue("publication_time", "");
+                    setValue("processing_time", "");
+                    setValue("editorial_board_uuid", []);
+                    setValue("submit_manuscript", "");
+                    setValue("h_index_description", "");
+                    setValue("about_journal", "");
+                    setManuScriptData("");
+                    setHindexDescriptionData("");
+                    setAboutJournalData("");
+                    setEditorals([]);
+                }
+            } catch (error: any) {
+                toastFailed(error.message)
+            }
         }
         journalHomeDataGet()
-    },[])
-  
+    }, [])
+
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
-            try{
-            const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/journalHomeUpdate`, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-                headers: {
-                  'Content-Type': 'application/json',
-                  'authorization' : `Bearer ${accessToken}`
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/journalHomeUpdate`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
                 }
-              });
-              if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(JSON.parse(errorMessage).message);
-              }
-              const data = await response.json();
-              toastSuccess(data?.message)
-              navigate("/journals")
-            } catch (error:any) {
-              toastFailed(error.message)
+                const data = await response.json();
+                toastSuccess(data?.message)
+                navigate("/journals")
+            } catch (error: any) {
+                toastFailed(error.message)
             }
         }
     };
 
-   
-  
+
+
     return (
         <>
             {/* BEGIN: Form Validation */}
@@ -228,7 +282,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                            <b style={{color:"green"}}>{journalData?.journal_name}</b>  Add/Edit Home Content
+                            <b style={{ color: "green" }}>{journalData?.journal_name}</b>  Add/Edit Home Content
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -236,7 +290,7 @@ import {
                             </Button>
                         </Link>
                     </div>
-                    <div className="p-5">
+                    <div className="p-5" ref={containerRef}>
                         <Preview>
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
@@ -251,16 +305,16 @@ import {
                                                 Select Editorial Board <span className="text-danger">*</span>
                                             </FormLabel>
                                             <TomSelect
-                                              {...register("editorial_board_uuid")}
+                                                {...register("editorial_board_uuid")}
                                                 id="post-form-3"
                                                 value={editoral}
                                                 onChange={setEditorals}
                                                 className="w-full"
                                                 multiple
                                             >
-                                                
+
                                                 {editorialBoardList.map((item) => (
-                                                <option key={item.uuid} value={item.uuid}>{item.name}</option>
+                                                    <option key={item.uuid} value={item.uuid}>{item.name}</option>
                                                 ))}
                                                 {/* <option value="1">Horror</option>
                                                 <option value="2">Sci-fi</option>
@@ -416,8 +470,8 @@ import {
                                         </div>
                                     </div>
 
-                                    
-                                   
+
+
                                 </div>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6">
@@ -425,23 +479,24 @@ import {
                                             Submit Manuscript<span className="text-danger">*</span>
                                         </FormLabel>
                                         <div className="editor-wrapper">
-                                        <CKEditor
-                                        
-                                            editor={ClassicEditor}
-                                            data={manuscriptData}
-                                            onChange={(event: any, editor: any) => {
-                                            const data = editor.getData();
-                                            setManuScriptData(data);
-                                            setValue("submit_manuscript", data)
-                                            }}
-
-                                        />
-                                        {errors.submit_manuscript && (
-                                            <div className="mt-2 text-danger">
-                                                {typeof errors.submit_manuscript.message === "string" &&
-                                                    errors.submit_manuscript.message}
-                                            </div>
-                                        )}
+                                            <CKEditor
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                }}
+                                                editor={ClassicEditor}
+                                                // data={manuscriptData}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setManuScriptData(data);
+                                                    setValue("submit_manuscript", data)
+                                                }}
+                                            />
+                                            {errors.submit_manuscript && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.submit_manuscript.message === "string" &&
+                                                        errors.submit_manuscript.message}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                     <div className="col-span-12 intro-y lg:col-span-6">
@@ -449,23 +504,25 @@ import {
                                             H-index Description<span className="text-danger">*</span>
                                         </FormLabel>
                                         <div className="editor-wrapper">
-                                        <CKEditor
-                                        
-                                            editor={ClassicEditor}
-                                            data={hindexDescriptionData}
-                                            onChange={(event: any, editor: any) => {
-                                            const data = editor.getData();
-                                            setHindexDescriptionData(data);
-                                            setValue("h_index_description", data)
-                                            }}
+                                            <CKEditor
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                }}
+                                                editor={ClassicEditor}
+                                                data={hindexDescriptionData}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setHindexDescriptionData(data);
+                                                    setValue("h_index_description", data)
+                                                }}
 
-                                        />
-                                        {errors.h_index_description && (
-                                            <div className="mt-2 text-danger">
-                                                {typeof errors.h_index_description.message === "string" &&
-                                                    errors.h_index_description.message}
-                                            </div>
-                                        )}
+                                            />
+                                            {errors.h_index_description && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.h_index_description.message === "string" &&
+                                                        errors.h_index_description.message}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -474,26 +531,28 @@ import {
                                         About Journal<span className="text-danger">*</span>
                                     </FormLabel>
                                     <div className="editor-wrapper">
-                                    <CKEditor
-                                    
-                                        editor={ClassicEditor}
-                                        data={aboutJournalData}
-                                        onChange={(event: any, editor: any) => {
-                                        const data = editor.getData();
-                                        setAboutJournalData(data);
-                                        setValue("about_journal", data)
-                                        }}
+                                        <CKEditor
+                                            config={{
+                                                extraPlugins: [MyCustomUploadAdapterPlugin],
+                                            }}
+                                            editor={ClassicEditor}
+                                            // data={aboutJournalData}
+                                            onChange={(event: any, editor: any) => {
+                                                const data = editor.getData();
+                                                setAboutJournalData(data);
+                                                setValue("about_journal", data)
+                                            }}
 
-                                    />
-                                    {errors.about_journal && (
-                                        <div className="mt-2 text-danger">
-                                            {typeof errors.about_journal.message === "string" &&
-                                                errors.about_journal.message}
-                                        </div>
-                                    )}
+                                        />
+                                        {errors.about_journal && (
+                                            <div className="mt-2 text-danger">
+                                                {typeof errors.about_journal.message === "string" &&
+                                                    errors.about_journal.message}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
-                                
+
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6"></div>
                                     <div className="col-span-12 intro-y lg:col-span-6">
@@ -511,6 +570,6 @@ import {
             {/* END: Form Validation */}
         </>
     );
-  }
-  
-  export default Main;
+}
+
+export default Main;

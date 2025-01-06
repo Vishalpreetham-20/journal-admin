@@ -35,8 +35,8 @@ import {
     institue_college : string,
     university_name_1 : string,
     university_name_2 : string,
-    other_information_regular_author : string,
-    other_information_corresponding_author : string,
+    other_information_regular_author? : string,
+    other_information_corresponding_author? : string,
     country : string,
     author_type : string,
     telephone : string,
@@ -95,6 +95,8 @@ import {
 
     const country = ["Afghanistan", "Albania", "Algeria", "American Samoa", "Andorra", "Angola", "Anguilla", "Antarctica", "Antigua and Barbuda", "Argentina", "Armenia", "Aruba", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bermuda", "Bhutan", "Bolivia", "Bosnia and Herzegowina", "Botswana", "Bouvet Island", "Brazil", "British Indian Ocean Territory", "Brunei Darussalam", "Bulgaria", "Burkina Faso", "Burundi", "Cambodia", "Cameroon", "Canada", "Cape Verde", "Cayman Islands", "Central African Republic", "Chad", "Chile", "China", "Christmas Island", "Cocos (Keeling) Islands", "Colombia", "Comoros", "Congo", "Congo, the Democratic Republic of the", "Cook Islands", "Costa Rica", "Cote d'Ivoire", "Croatia (Hrvatska)", "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "East Timor", "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Ethiopia", "Falkland Islands (Malvinas)", "Faroe Islands", "Fiji", "Finland", "France", "France Metropolitan", "French Guiana", "French Polynesia", "French Southern Territories", "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Gibraltar", "Greece", "Greenland", "Grenada", "Guadeloupe", "Guam", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti", "Heard and Mc Donald Islands", "Holy See (Vatican City State)", "Honduras", "Hong Kong", "Hungary", "Iceland", "India", "Indonesia", "Iran (Islamic Republic of)", "Iraq", "Ireland", "Israel", "Italy", "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Korea, Democratic People's Republic of", "Korea, Republic of", "Kuwait", "Kyrgyzstan", "Lao, People's Democratic Republic", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libyan Arab Jamahiriya", "Liechtenstein", "Lithuania", "Luxembourg", "Macau", "Macedonia, The Former Yugoslav Republic of", "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Martinique", "Mauritania", "Mauritius", "Mayotte", "Mexico", "Micronesia, Federated States of", "Moldova, Republic of", "Monaco", "Mongolia", "Montserrat", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "Netherlands Antilles", "New Caledonia", "New Zealand", "Nicaragua", "Niger", "Nigeria", "Niue", "Norfolk Island", "Northern Mariana Islands", "Norway", "Oman", "Pakistan", "Palau", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Pitcairn", "Poland", "Portugal", "Puerto Rico", "Qatar", "Reunion", "Romania", "Russian Federation", "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Seychelles", "Sierra Leone", "Singapore", "Slovakia (Slovak Republic)", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Georgia and the South Sandwich Islands", "Spain", "Sri Lanka", "St. Helena", "St. Pierre and Miquelon", "Sudan", "Suriname", "Svalbard and Jan Mayen Islands", "Swaziland", "Sweden", "Switzerland", "Syrian Arab Republic", "Taiwan, Province of China", "Tajikistan", "Tanzania, United Republic of", "Thailand", "Togo", "Tokelau", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Turks and Caicos Islands", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "United States Minor Outlying Islands", "Uruguay", "Uzbekistan", "Vanuatu", "Venezuela", "Vietnam", "Virgin Islands (British)", "Virgin Islands (U.S.)", "Wallis and Futuna Islands", "Western Sahara", "Yemen", "Yugoslavia", "Zambia", "Zimbabwe"];
     
+        const queryParams = new URLSearchParams(location.search);
+    const encodedData = queryParams.get('data');
 
     const selectedAuthorAffliation = (uuid : string) =>{
         const foundObject = authorList.find(item => item.uuid === uuid);
@@ -172,22 +174,22 @@ import {
             journal_uuid: yup.string().required('Journal  is required').default(journalUUIDS),
             article_uuid : yup.string().required('Article is required').default(articleUUID),
             author_name: yup.string().required('Author name  is required'),
-            author_affiliation_equal_to : yup.string().required('Author Affiliation Equal to').default("Still Not Added"),
-            qualification : yup.string().required("Qualification is required."),
-            department : yup.string().required("Department is required."),
-            designation : yup.string().required("Desognation is required."),
-            institue_college : yup.string().required("Institue college is required."),
-            university_name_1 : yup.string().required("University name-1 is required."),
-            university_name_2 : yup.string().required("University name-2 is required."),
+            author_affiliation_equal_to : yup.string().required('Author Affiliation Equal to'),
+            qualification : yup.string().notRequired(),
+            department : yup.string().notRequired(),
+            designation : yup.string().notRequired(),
+            institue_college : yup.string().notRequired(),
+            university_name_1 : yup.string().notRequired(),
+            university_name_2 : yup.string().notRequired(),
             other_information_regular_author : yup.string().notRequired(),
             other_information_corresponding_author : yup.string().notRequired(),
-            country : yup.string().required("Country is required."),
-            author_type : yup.string().required("Author type is required."),
-            telephone : yup.string().required("Telephone is required."),
-            fax : yup.string().required("Fax is required."),
-            email_1 : yup.string().email("Enter a valid Email-1").required("Email-1 is required."),
-            email_2 : yup.string().email("Enter a valid Email-2").required("Email-2 is required."),
-            is_equal_cotributor : yup.string().required("Is Equal Cotributor is required.").default("no")
+            country : yup.string().notRequired(),
+            author_type : yup.string().required('Author Type is required'),
+            telephone : yup.string().notRequired(),
+            fax : yup.string().notRequired(),
+            email_1 : yup.string().email("Enter a valid Email-1").notRequired(),
+            email_2 : yup.string().email("Enter a valid Email-2").notRequired(),
+            is_equal_cotributor : yup.string().notRequired().default("no")
         })
         .required();
   
@@ -202,21 +204,21 @@ import {
         resolver: yupResolver(schema),
     });
   
-    const onSubmit = async (payload: FormData) => {
+    const onSubmit = async (payload: any) => {
         const result = await trigger();
-        if(payload.author_type === 'regular'){
-            if(payload.other_information_regular_author === "" || payload.other_information_regular_author === undefined){
-                toastFailed("Other information of regular author is required.");
-                return false;
-            }
-        }
+        // if(payload.author_type === 'regular'){
+        //     if(payload.other_information_regular_author === "" || payload.other_information_regular_author === undefined){
+        //         toastFailed("Other information of regular author is required.");
+        //         return false;
+        //     }
+        // }
 
-        if(payload.author_type === 'corresponding'){
-            if(payload.other_information_corresponding_author === "" || payload.other_information_corresponding_author === undefined){
-                toastFailed("Other information of corresponding author is required.");
-                return false;
-            }
-        }
+        // if(payload.author_type === 'corresponding'){
+        //     if(payload.other_information_corresponding_author === "" || payload.other_information_corresponding_author === undefined){
+        //         toastFailed("Other information of corresponding author is required.");
+        //         return false;
+        //     }
+        // }
         if (result) {
             try{
             const accessToken = localStorage.getItem('accessToken');
@@ -234,7 +236,7 @@ import {
               }
               const data = await response.json();
               toastSuccess(data?.message)
-              navigate("/author-list")
+              navigate(`/author-list?data=${encodedData}`)
             } catch (error:any) {
               toastFailed(error.message)
             }
@@ -253,7 +255,7 @@ import {
                             Author Information Add<br />
                             <small><b>Journal Name</b><br /><span style={{color:"green"}}>{journal?.journal_name}</span></small>
                         </h2>
-                        <Link to="/author-list" state={{journal_uuid:journalUUIDS, article_uuid : articleUUID}}>
+                        <Link to={`/author-list?data=${encodedData}`} state={{journal_uuid:journalUUIDS, article_uuid : articleUUID}}>
                             <Button variant="primary">
                                 <Lucide icon="CornerUpLeft" />
                             </Button>
@@ -345,7 +347,7 @@ import {
                                                 htmlFor="qualification"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Qualification<span className="text-danger">*</span>
+                                                Qualification
                                             </FormLabel>
                                             <FormInput
                                                 {...register("qualification")}
@@ -373,7 +375,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Designation<span className="text-danger">*</span>
+                                                Designation
                                             </FormLabel>
                                             <FormInput
                                                 {...register("designation")}
@@ -401,7 +403,7 @@ import {
                                                 htmlFor="department"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Department<span className="text-danger">*</span>
+                                                Department
                                             </FormLabel>
                                             <FormInput
                                                 {...register("department")}
@@ -429,7 +431,7 @@ import {
                                                 htmlFor="institue_college"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Institue/College<span className="text-danger">*</span>
+                                                Institue/College
                                             </FormLabel>
                                             <FormInput
                                                 {...register("institue_college")}
@@ -457,7 +459,7 @@ import {
                                                 htmlFor="university_name_1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                University Name -1<span className="text-danger">*</span>
+                                                University Name -1
                                             </FormLabel>
                                             <FormInput
                                                 {...register("university_name_1")}
@@ -485,7 +487,7 @@ import {
                                                 htmlFor="university_name_2"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                University Name -2<span className="text-danger">*</span>
+                                                University Name -2
                                             </FormLabel>
                                             <FormInput
                                                 {...register("university_name_2")}
@@ -513,7 +515,7 @@ import {
                                                 htmlFor="other_information_regular_author"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Other Information Of Regular Author:<span className="text-danger">*</span>
+                                                Other Information Of Regular Author:
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("other_information_regular_author")}
@@ -541,7 +543,7 @@ import {
                                                 htmlFor="other_information_corresponding_author"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Other Information Of Corresponding Author:<span className="text-danger">*</span>
+                                                Other Information Of Corresponding Author:
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("other_information_corresponding_author")}
@@ -569,7 +571,7 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Country <span className="text-danger">*</span>
+                                                Country 
                                             
                                             </FormLabel>
                                             <FormSelect
@@ -652,7 +654,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Telephone<span className="text-danger">*</span>
+                                                Telephone
                                             </FormLabel>
                                             <FormInput
                                                 {...register("telephone")}
@@ -680,7 +682,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Fax<span className="text-danger">*</span>
+                                                Fax
                                             </FormLabel>
                                             <FormInput
                                                 {...register("fax")}
@@ -708,7 +710,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Email-1<span className="text-danger">*</span>
+                                                Email-1
                                             </FormLabel>
                                             <FormInput
                                                 {...register("email_1")}
@@ -736,7 +738,7 @@ import {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Email-2<span className="text-danger">*</span>
+                                                Email-2
                                             </FormLabel>
                                             <FormInput
                                                 {...register("email_2")}
@@ -764,7 +766,7 @@ import {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Is Equal Contributor <span className="text-danger">*</span>
+                                                Is Equal Contributor
                                             
                                             </FormLabel>
                                             <FormSelect

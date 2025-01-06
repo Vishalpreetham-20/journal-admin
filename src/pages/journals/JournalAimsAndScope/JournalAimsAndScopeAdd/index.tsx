@@ -1,47 +1,100 @@
 import {
     PreviewComponent,
     Preview,
-  } from "@/components/Base/PreviewComponent";
-  import {
+} from "@/components/Base/PreviewComponent";
+import {
     FormLabel,
     FormInput,
     FormSelect
-  } from "@/components/Base/Form";
-  import Button from "@/components/Base/Button";
-  import Lucide from "@/components/Base/Lucide";
-  import { useForm } from "react-hook-form";
-  import clsx from "clsx";
-  import { yupResolver } from "@hookform/resolvers/yup";
-  import * as yup from "yup";
-  import { Link, useNavigate, useLocation } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
-  import "react-image-upload/dist/index.css";
-  import API_BASE_URL from "@/stores/constant";
-  import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  import TomSelect from "@/components/Base/TomSelect";
-  import { useState, useEffect } from "react";
-  import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-  import "@/styles/custom.css";
-  import { Base64 } from "@/utils/base64";
+} from "@/components/Base/Form";
+import Button from "@/components/Base/Button";
+import Lucide from "@/components/Base/Lucide";
+import { useForm } from "react-hook-form";
+import clsx from "clsx";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+import "react-image-upload/dist/index.css";
+import API_BASE_URL from "@/stores/constant";
+import { toastSuccess, toastFailed } from "@/stores/services/toats";
+import TomSelect from "@/components/Base/TomSelect";
+import { useState, useEffect, useRef } from "react";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import "@/styles/custom.css";
+import { Base64 } from "@/utils/base64";
 
-  interface FormData {
+interface FormData {
     journal_uuid: string;
     aims_and_scope: string;
-  }
+}
 
-  interface JournalDataInterface {
+interface JournalDataInterface {
     journal_name: string;
     uuid: string;
+}
+
+// Custom Upload Adapter Plugin
+function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+      return new MyUploadAdapter(loader);
+    };
+  }
+  
+  // Implementation of Upload Adapter
+  class MyUploadAdapter {
+    loader: any;
+    constructor(loader: any) {
+      this.loader = loader;
+    }
+  
+    upload() {
+      return this.loader.file
+        .then((file: string | Blob) => {
+          return new Promise((resolve, reject) => {
+            const formData = new FormData();
+            formData.append('upload', file);
+  
+            fetch(`${API_BASE_URL}/upload/editorimage`, {
+              method: 'POST',
+              body: formData,
+            })
+              .then((response) => response.json())
+              .then((data) => {
+                console.log(data.url)
+                resolve({
+                  default: data.url, // Ensure your API responds with the uploaded file URL
+                });
+              })
+              .catch((error) => {
+                reject(error);
+              });
+          });
+        });
+    }
+  
+    abort() {
+      // Handle the abort logic if necessary
+    }
   }
 
-  
-  
-  function Main() {
+function Main() {
     const navigate = useNavigate();
     const location = useLocation();
     const [aimsAndScope, setAimsAndScope] = useState<string>('');
     // const journalData: JournalDataInterface = location.state;
+
+      const containerRef = useRef<HTMLDivElement>(null);
+    
+      useEffect(() => {
+        if (containerRef.current) {
+          const images = containerRef.current.querySelectorAll("img");
+          images.forEach((img) => {
+            img.setAttribute("crossorigin", "anonymous");
+          });
+        }
+      }, [aimsAndScope]);
 
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get('journalUUID');
@@ -52,7 +105,7 @@ import {
             aims_and_scope: yup.string().required('Address is required')
         })
         .required();
-  
+
     const {
         register,
         handleSubmit,
@@ -64,63 +117,63 @@ import {
         resolver: yupResolver(schema),
     });
 
-    useEffect(()=>{
-        const journalContactDataGet = async()=>{
-            try{
+    useEffect(() => {
+        const journalContactDataGet = async () => {
+            try {
                 const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/JournalAimsAndScopeEdit/${journalData?.uuid}`, {
                     method: 'GET',
                     headers: {
-                      'Content-Type': 'application/json',
-                      'authorization' : `Bearer ${accessToken}`
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
                     }
-                  });
-                  if (!response.ok) {
+                });
+                if (!response.ok) {
                     const errorMessage = await response.text();
                     throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                    setValue("journal_uuid", journalData.uuid);
-                    if (data?.data?.aims_and_scope) {
-                        setValue("aims_and_scope", data.data.aims_and_scope);
-                        setAimsAndScope(data.data.aims_and_scope);
-                    }
-                    
-                } catch (error:any) {
-                  toastFailed(error.message)
                 }
+                const data = await response.json();
+                setValue("journal_uuid", journalData.uuid);
+                if (data?.data?.aims_and_scope) {
+                    setValue("aims_and_scope", data.data.aims_and_scope);
+                    setAimsAndScope(data.data.aims_and_scope);
+                }
+
+            } catch (error: any) {
+                toastFailed(error.message)
+            }
         }
         journalContactDataGet()
-    },[])
-  
+    }, [])
+
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
-            try{
-            const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/JournalAimsAndScopeUpdate`, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-                headers: {
-                  'Content-Type': 'application/json',
-                  'authorization' : `Bearer ${accessToken}`
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/JournalAimsAndScopeUpdate`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
                 }
-              });
-              if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(JSON.parse(errorMessage).message);
-              }
-              const data = await response.json();
-              toastSuccess(data?.message)
-              navigate("/journals")
-            } catch (error:any) {
-              toastFailed(error.message)
+                const data = await response.json();
+                toastSuccess(data?.message)
+                navigate("/journals")
+            } catch (error: any) {
+                toastFailed(error.message)
             }
         }
     };
 
-   
-  
+
+
     return (
         <>
             {/* BEGIN: Form Validation */}
@@ -128,7 +181,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                        <b style={{color:"green"}}>{journalData?.journal_name}</b>  ADD/EDIT Aims and Scope 
+                            <b style={{ color: "green" }}>{journalData?.journal_name}</b>  ADD/EDIT Aims and Scope
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -136,11 +189,11 @@ import {
                             </Button>
                         </Link>
                     </div>
-                    <div className="p-5">
+                    <div className="p-5" ref={containerRef}>
                         <Preview>
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
-                                
+
 
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="input-form lg:col-span-12">
@@ -149,14 +202,16 @@ import {
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor
-                                            
-                                            editor={ClassicEditor}
-                                            data={aimsAndScope}
-                                            onChange={(event: any, editor: any) => {
-                                                const data = editor.getData();
-                                                setAimsAndScope(data);
-                                                setValue("aims_and_scope", data)
-                                            }}
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                }}
+                                                editor={ClassicEditor}
+                                                data={aimsAndScope}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setAimsAndScope(data);
+                                                    setValue("aims_and_scope", data)
+                                                }}
 
                                             />
                                             {errors.aims_and_scope && (
@@ -185,6 +240,6 @@ import {
             {/* END: Form Validation */}
         </>
     );
-  }
-  
-  export default Main;
+}
+
+export default Main;

@@ -202,7 +202,7 @@ function Main() {
             </FormSelect>
                
           <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
-                    <Link to="/full-text-add" state={{journal_uuid:journalUUID, article_uuid : articleUUID}}>
+                    <Link to={`/full-text-add?data=${encodedData}`} state={{journal_uuid:journalUUID, article_uuid : articleUUID}}>
                       <Button variant="primary">
                            Add Content &nbsp;<Lucide icon="Plus" />
                       </Button>
@@ -312,7 +312,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/full-text-edit" state={{...item,article_uuid:articleUUID,journal_uuid : journalUUID}}>
+                      <Link className="flex items-center mr-3" to={`/full-text-edit?data=${encodedData}`} state={{...item,article_uuid:articleUUID,journal_uuid : journalUUID}}>
                         {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
                         <FiEdit color="text-primary"/>
                       </Link>

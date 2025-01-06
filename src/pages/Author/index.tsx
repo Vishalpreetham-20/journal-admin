@@ -256,7 +256,7 @@ function Main() {
                       </small> 
                     </h2>
                     
-                    <Link to="/author-add" state={{journal_uuid:journalUUIDS, article_uuid : articleUUID}}>
+                    <Link to={`/author-add?data=${encodedData}`} state={{journal_uuid:journalUUIDS, article_uuid : articleUUID}}>
                       <Button variant="primary">
                           <Lucide icon="Plus" /> &nbsp; Add Author
                       </Button>
@@ -352,8 +352,8 @@ function Main() {
                         <small><b>Universities :</b>{item.university_name_1}</small><br/>
                         <small><b>Country :</b>{item.country}</small><br/>
                         <small><b>Pointing to Affiliation -&gt;</b></small>
-                        {item.anchor_ids.length === 0&& item.is_anchor_id_required_at_affiliation === false &&<><small><span style={{color:'red'}}>Anchor Ids are not assigned!</span></small></>}
-                        {item.anchor_ids.length > 0 && item.is_anchor_id_required_at_affiliation === true && (
+                        {item?.anchor_ids?.length === 0&& item.is_anchor_id_required_at_affiliation === false &&<><small><span style={{color:'red'}}>Anchor Ids are not assigned!</span></small></>}
+                        {item?.anchor_ids?.length > 0 && item.is_anchor_id_required_at_affiliation === true && (
                             <small>
                               <span>
                                 {item.anchor_ids.map((it: any, ind: number) => (
@@ -416,7 +416,7 @@ function Main() {
                   >
                     
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/author-edit" state={item}>
+                      <Link className="flex items-center mr-3" to={`/author-edit?data=${encodedData}`} state={item}>
                         <FiEdit color="text-primary"/>
                       </Link>
                       {/* <a

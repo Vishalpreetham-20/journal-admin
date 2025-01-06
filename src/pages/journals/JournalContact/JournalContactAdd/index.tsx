@@ -1,45 +1,89 @@
 import {
     PreviewComponent,
     Preview,
-  } from "@/components/Base/PreviewComponent";
-  import {
+} from "@/components/Base/PreviewComponent";
+import {
     FormLabel,
     FormInput,
     FormSelect
-  } from "@/components/Base/Form";
-  import Button from "@/components/Base/Button";
-  import Lucide from "@/components/Base/Lucide";
-  import { useForm } from "react-hook-form";
-  import clsx from "clsx";
-  import { yupResolver } from "@hookform/resolvers/yup";
-  import * as yup from "yup";
-  import { Link, useNavigate, useLocation } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
-  import "react-image-upload/dist/index.css";
-  import API_BASE_URL from "@/stores/constant";
-  import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  import TomSelect from "@/components/Base/TomSelect";
-  import { useState, useEffect } from "react";
-  import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-  import "@/styles/custom.css";
-  import { Base64 } from "@/utils/base64";
+} from "@/components/Base/Form";
+import Button from "@/components/Base/Button";
+import Lucide from "@/components/Base/Lucide";
+import { useForm } from "react-hook-form";
+import clsx from "clsx";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+import "react-image-upload/dist/index.css";
+import API_BASE_URL from "@/stores/constant";
+import { toastSuccess, toastFailed } from "@/stores/services/toats";
+import TomSelect from "@/components/Base/TomSelect";
+import { useState, useEffect, useRef } from "react";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import "@/styles/custom.css";
+import { Base64 } from "@/utils/base64";
 
-  interface FormData {
+interface FormData {
     address: string;
     email: string;
-    map_iframe : string;
+    map_iframe: string;
     phone_number: string;
     registered_address: string;
-    reprint_advertisement : string;
-  }
+    reprint_advertisement: string;
+}
 
-  interface JournalDataInterface {
+interface JournalDataInterface {
     journal_name: string;
     uuid: string;
-  }
-  
-  function Main() {
+}
+
+// Custom Upload Adapter Plugin
+function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+        return new MyUploadAdapter(loader);
+    };
+}
+
+// Implementation of Upload Adapter
+class MyUploadAdapter {
+    loader: any;
+    constructor(loader: any) {
+        this.loader = loader;
+    }
+
+    upload() {
+        return this.loader.file
+            .then((file: string | Blob) => {
+                return new Promise((resolve, reject) => {
+                    const formData = new FormData();
+                    formData.append('upload', file);
+
+                    fetch(`${API_BASE_URL}/upload/editorimage`, {
+                        method: 'POST',
+                        body: formData,
+                    })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            console.log(data.url)
+                            resolve({
+                                default: data.url, // Ensure your API responds with the uploaded file URL
+                            });
+                        })
+                        .catch((error) => {
+                            reject(error);
+                        });
+                });
+            });
+    }
+
+    abort() {
+        // Handle the abort logic if necessary
+    }
+}
+
+function Main() {
     const navigate = useNavigate();
     const location = useLocation();
     // const journalData: JournalDataInterface = location.state;
@@ -51,6 +95,18 @@ import {
     const [address, setAddress] = useState<string>('');
     const [mapiframe, setMapiframe] = useState<string>('');
     const [registerAddress, setRegisterAddress] = useState<string>('');
+
+      const containerRef = useRef<HTMLDivElement>(null);
+    
+      useEffect(() => {
+        if (containerRef.current) {
+          const images = containerRef.current.querySelectorAll("img");
+          images.forEach((img) => {
+            img.setAttribute("crossorigin", "anonymous");
+          });
+        }
+      }, [address, mapiframe, registerAddress]);
+
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal uuid is required'),
@@ -59,10 +115,10 @@ import {
             phone_number: yup.string().required('Phone Number is required'),
             registered_address: yup.string().required('Registered Address is required'),
             reprint_advertisement: yup.string().required('Reprint Advertisement is required'),
-            map_iframe : yup.string().required("Map ifrmae is required.")
+            map_iframe: yup.string().required("Map ifrmae is required.")
         })
         .required();
-  
+
     const {
         register,
         handleSubmit,
@@ -74,70 +130,70 @@ import {
         resolver: yupResolver(schema),
     });
 
-    useEffect(()=>{
-        const journalContactDataGet = async()=>{
-            try{
+    useEffect(() => {
+        const journalContactDataGet = async () => {
+            try {
                 const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/JournalContactEdit/${journalData?.uuid}`, {
                     method: 'GET',
                     headers: {
-                      'Content-Type': 'application/json',
-                      'authorization' : `Bearer ${accessToken}`
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
                     }
-                  });
-                  if (!response.ok) {
+                });
+                if (!response.ok) {
                     const errorMessage = await response.text();
                     throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                    setValue("journal_uuid", journalData.uuid);
-                    setValue("address", data?.data.address);
-                    setValue("email", data?.data.email);
-                    if(data?.data?.map_iframe){
-                     setMapiframe(data?.data?.map_iframe);
-                    }
-                    setValue("phone_number", data?.data.phone_number);
-                    setValue("registered_address", data?.data.registered_address);
-                    setValue("reprint_advertisement", data?.data.reprint_advertisement);
-                    if(Object.keys(data?.data).length>0){
-                        setAddress(data?.data.address)
-                        setRegisterAddress(data?.data.registered_address)
-                    }
-                } catch (error:any) {
-                  toastFailed(error.message)
                 }
+                const data = await response.json();
+                setValue("journal_uuid", journalData.uuid);
+                setValue("address", data?.data.address);
+                setValue("email", data?.data.email);
+                if (data?.data?.map_iframe) {
+                    setMapiframe(data?.data?.map_iframe);
+                }
+                setValue("phone_number", data?.data.phone_number);
+                setValue("registered_address", data?.data.registered_address);
+                setValue("reprint_advertisement", data?.data.reprint_advertisement);
+                if (Object.keys(data?.data).length > 0) {
+                    setAddress(data?.data.address)
+                    setRegisterAddress(data?.data.registered_address)
+                }
+            } catch (error: any) {
+                toastFailed(error.message)
+            }
         }
         journalContactDataGet()
-    },[])
-  
+    }, [])
+
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
-            try{
-            const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/JournalContactUpdate`, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-                headers: {
-                  'Content-Type': 'application/json',
-                  'authorization' : `Bearer ${accessToken}`
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/JournalContactUpdate`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
                 }
-              });
-              if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(JSON.parse(errorMessage).message);
-              }
-              const data = await response.json();
-              toastSuccess(data?.message)
-              navigate("/journals")
-            } catch (error:any) {
-              toastFailed(error.message)
+                const data = await response.json();
+                toastSuccess(data?.message)
+                navigate("/journals")
+            } catch (error: any) {
+                toastFailed(error.message)
             }
         }
     };
 
-   
-  
+
+
     return (
         <>
             {/* BEGIN: Form Validation */}
@@ -145,7 +201,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                        <b style={{color:"green"}}>{journalData?.journal_name}</b>  ADD/EDIT Contact 
+                            <b style={{ color: "green" }}>{journalData?.journal_name}</b>  ADD/EDIT Contact
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -153,63 +209,67 @@ import {
                             </Button>
                         </Link>
                     </div>
-                    <div className="p-5">
+                    <div className="p-5" ref={containerRef}>
                         <Preview>
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
-                            <div className="grid grid-cols-12 gap-6 mt-5">
+                                <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-6 intro-y lg:col-span-6">
-                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                        ADDRESS<span className="text-danger">*</span>
+                                        <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                            ADDRESS<span className="text-danger">*</span>
                                         </FormLabel>
                                         <div className="editor-wrapper">
-                                        <CKEditor
-                                        
-                                            editor={ClassicEditor}
-                                            data={address}
-                                            onChange={(event: any, editor: any) => {
-                                            const data = editor.getData();
-                                            setAddress(data);
-                                            setValue("address", data)
-                                            }}
+                                            <CKEditor
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                }}
+                                                editor={ClassicEditor}
+                                                data={address}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setAddress(data);
+                                                    setValue("address", data)
+                                                }}
 
-                                        />
-                                        {errors.address && (
-                                            <div className="mt-2 text-danger">
-                                                {typeof errors.address.message === "string" &&
-                                                    errors.address.message}
-                                            </div>
-                                        )}
+                                            />
+                                            {errors.address && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.address.message === "string" &&
+                                                        errors.address.message}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                     <div className="col-span-6 intro-y lg:col-span-6">
-                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                        REGISTERED ADDRESS<span className="text-danger">*</span>
+                                        <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                            REGISTERED ADDRESS<span className="text-danger">*</span>
                                         </FormLabel>
                                         <div className="editor-wrapper">
-                                        <CKEditor
-                                        
-                                            editor={ClassicEditor}
-                                            data={registerAddress}
-                                            onChange={(event: any, editor: any) => {
-                                            const data = editor.getData();
-                                            setRegisterAddress(data);
-                                            setValue("registered_address", data)
-                                            }}
+                                            <CKEditor
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                }}
+                                                editor={ClassicEditor}
+                                                data={registerAddress}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setRegisterAddress(data);
+                                                    setValue("registered_address", data)
+                                                }}
 
-                                        />
-                                        {errors.registered_address && (
-                                            <div className="mt-2 text-danger">
-                                                {typeof errors.registered_address.message === "string" &&
-                                                    errors.registered_address.message}
-                                            </div>
-                                        )}
+                                            />
+                                            {errors.registered_address && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.registered_address.message === "string" &&
+                                                        errors.registered_address.message}
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-6 intro-y lg:col-span-6">
-                                       <div className="input-form">
+                                        <div className="input-form">
                                             <FormLabel
                                                 htmlFor="phone_number"
                                                 className="flex flex-col w-full sm:flex-row"
@@ -234,9 +294,9 @@ import {
                                             )}
                                         </div>
                                     </div>
-                                
+
                                     <div className="col-span-6 intro-y lg:col-span-6">
-                                    <div className="input-form">
+                                        <div className="input-form">
                                             <FormLabel
                                                 htmlFor="email"
                                                 className="flex flex-col w-full sm:flex-row"
@@ -261,12 +321,12 @@ import {
                                             )}
                                         </div>
                                     </div>
-                                   
-                               
+
+
                                 </div>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
-                                     <div className="col-span-6 intro-y lg:col-span-6">
-                                     <div className="input-form">
+                                    <div className="col-span-6 intro-y lg:col-span-6">
+                                        <div className="input-form">
                                             <FormLabel
                                                 htmlFor="reprint_advertisement"
                                                 className="flex flex-col w-full sm:flex-row"
@@ -294,35 +354,37 @@ import {
                                 </div>
 
                                 <div className="grid grid-cols-12 gap-6 mt-5">
-                       
-                       <div className="input-form lg:col-span-12">
-                          <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                             Map Iframe<span className="text-danger">*</span>
-                          </FormLabel>
-                          <div className="editor-wrapper">
-                            <CKEditor
-                            
-                              editor={ClassicEditor}
-                              data={mapiframe}
-                              onChange={(event: any, editor: any) => {
-                                const data = editor.getData();
-                                setMapiframe(data);
-                                setValue("map_iframe", data)
-                              }}
 
-                            />
-                            {errors.map_iframe && (
-                                <div className="mt-2 text-danger">
-                                    {typeof errors.map_iframe.message === "string" &&
-                                        errors.map_iframe.message}
+                                    <div className="input-form lg:col-span-12">
+                                        <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                            Map Iframe<span className="text-danger">*</span>
+                                        </FormLabel>
+                                        <div className="editor-wrapper">
+                                            <CKEditor
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                }}
+                                                editor={ClassicEditor}
+                                                data={mapiframe}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setMapiframe(data);
+                                                    setValue("map_iframe", data)
+                                                }}
+
+                                            />
+                                            {errors.map_iframe && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.map_iframe.message === "string" &&
+                                                        errors.map_iframe.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+
+
                                 </div>
-                            )}
-                          </div>
-                        </div>
-                        
-
-
-                    </div>
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6"></div>
                                     <div className="col-span-12 intro-y lg:col-span-6">
@@ -340,6 +402,6 @@ import {
             {/* END: Form Validation */}
         </>
     );
-  }
-  
-  export default Main;
+}
+
+export default Main;

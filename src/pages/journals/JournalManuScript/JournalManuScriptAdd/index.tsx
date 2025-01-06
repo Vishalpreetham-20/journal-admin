@@ -1,188 +1,248 @@
 import {
-    PreviewComponent,
-    Preview,
-  } from "@/components/Base/PreviewComponent";
-  import {
-    FormLabel,
-    FormInput,
-    FormSelect
-  } from "@/components/Base/Form";
-  import Button from "@/components/Base/Button";
-  import Lucide from "@/components/Base/Lucide";
-  import { useForm } from "react-hook-form";
-  import clsx from "clsx";
-  import { yupResolver } from "@hookform/resolvers/yup";
-  import * as yup from "yup";
-  import { Link, useNavigate, useLocation } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
-  import "react-image-upload/dist/index.css";
-  import API_BASE_URL from "@/stores/constant";
-  import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  import TomSelect from "@/components/Base/TomSelect";
-  import { useState, useEffect } from "react";
-  import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-  import "@/styles/custom.css";
-  import { Base64 } from "@/utils/base64";
+  PreviewComponent,
+  Preview,
+} from "@/components/Base/PreviewComponent";
+import {
+  FormLabel,
+  FormInput,
+  FormSelect
+} from "@/components/Base/Form";
+import Button from "@/components/Base/Button";
+import Lucide from "@/components/Base/Lucide";
+import { useForm } from "react-hook-form";
+import clsx from "clsx";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+import "react-image-upload/dist/index.css";
+import API_BASE_URL from "@/stores/constant";
+import { toastSuccess, toastFailed } from "@/stores/services/toats";
+import TomSelect from "@/components/Base/TomSelect";
+import { useState, useEffect, useRef } from "react";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import "@/styles/custom.css";
+import { Base64 } from "@/utils/base64";
 
-  interface FormData {
-    journal_uuid: string;
-    manuscript: string;
+interface FormData {
+  journal_uuid: string;
+  manuscript: string;
+}
+
+interface JournalDataInterface {
+  journal_name: string;
+  uuid: string;
+}
+
+// Custom Upload Adapter Plugin
+function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
+  editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+    return new MyUploadAdapter(loader);
+  };
+}
+
+// Implementation of Upload Adapter
+class MyUploadAdapter {
+  loader: any;
+  constructor(loader: any) {
+    this.loader = loader;
   }
 
-  interface JournalDataInterface {
-    journal_name: string;
-    uuid: string;
-  }
-  
-  function Main() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    // const journalData: JournalDataInterface = location.state;
+  upload() {
+    return this.loader.file
+      .then((file: string | Blob) => {
+        return new Promise((resolve, reject) => {
+          const formData = new FormData();
+          formData.append('upload', file);
 
-    const queryParams = new URLSearchParams(location.search);
-    const encodedData = queryParams.get('journalUUID');
-    const [journalData, setJournalData] = useState(JSON.parse(Base64.decode(encodedData)));
-  
-    const [submitmanuscriptData, setSubmitmanuscriptData] = useState<string>('');
-    const schema = yup
-        .object({
-            journal_uuid: yup.string().required('Journal ID is required'),
-            manuscript : yup.string().required('Submit manuscript is required')
+          fetch(`${API_BASE_URL}/upload/editorimage`, {
+            method: 'POST',
+            body: formData,
           })
-        .required();
-  
-    const {
-        register,
-        handleSubmit,
-        trigger,
-        setValue,
-        formState: { errors },
-    } = useForm({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
-  
-    const onSubmit = async (payload: FormData) => {
-        const result = await trigger();
-        if (result) {
-            try{
-            const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/JournalmanuscriptUpdate`, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-                headers: {
-                  'Content-Type': 'application/json',
-                  'authorization' : `Bearer ${accessToken}`
-                }
+            .then((response) => response.json())
+            .then((data) => {
+              console.log(data.url)
+              resolve({
+                default: data.url, // Ensure your API responds with the uploaded file URL
               });
-              if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(JSON.parse(errorMessage).message);
-              }
-              const data = await response.json();
-              toastSuccess(data?.message)
-              navigate("/journals")
-            } catch (error:any) {
-              toastFailed(error.message)
-            }
-        }
-    };
-
-    useEffect(()=>{
-      
-      const journalmanuScript = async()=>{
-          try{
-              const accessToken = localStorage.getItem('accessToken');
-              const response = await fetch(`${API_BASE_URL}/admin/JournalmanuscriptEdit/${journalData?.uuid}`, {
-                  method: 'GET',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'authorization' : `Bearer ${accessToken}`
-                  }
-                });
-                if (!response.ok) {
-                  const errorMessage = await response.text();
-                  throw new Error(JSON.parse(errorMessage).message);
-                }
-                const data = await response.json();
-                  setValue("journal_uuid", journalData.uuid);
-                  if(Object.keys(data?.data).length>0){
-                    setValue("manuscript", data?.data.manuscript);
-                    setSubmitmanuscriptData(data?.data.manuscript);
-                  }
-              } catch (error:any) {
-                toastFailed(error.message)
-              }
-      }
-      journalmanuScript()
-  },[])
-
-   
-  
-    return (
-        <>
-            {/* BEGIN: Form Validation */}
-            <PreviewComponent className="intro-y box">
-                <>
-                    <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
-                        <h2 className="mr-auto text-base font-medium">
-                        <b style={{color:"green"}}>{journalData?.journal_name}</b>  ADD/EDIT Submit Manuscript 
-                        </h2>
-                        <Link to="/journals">
-                            <Button variant="primary">
-                                <Lucide icon="CornerUpLeft" />
-                            </Button>
-                        </Link>
-                    </div>
-                    <div className="p-5">
-                        <Preview>
-                            {/* BEGIN: Validation Form */}
-                            <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
-                            <div className="col-span-12 mt-5">
-                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                    Submit Manuscript<span className="text-danger">*</span>
-                                    </FormLabel>
-                                    <div className="editor-wrapper">
-                                    <CKEditor
-                                        editor={ClassicEditor}
-                                        data={submitmanuscriptData}
-                                        onChange={(event: any, editor: any) => {
-                                        const data = editor.getData();
-                                        setSubmitmanuscriptData(data);
-                                        setValue("manuscript", data)
-                                        }}
-
-                                    />
-                                    {errors.manuscript && (
-                                        <div className="mt-2 text-danger">
-                                            {typeof errors.manuscript.message === "string" &&
-                                                errors.manuscript.message}
-                                        </div>
-                                    )}
-                                    </div>
-                                </div>
-                                
-                               
-                              
-                                
-                                <div className="grid grid-cols-12 gap-6 mt-5">
-                                    <div className="col-span-12 intro-y lg:col-span-6"></div>
-                                    <div className="col-span-12 intro-y lg:col-span-6">
-                                        <Button variant="primary" type="submit" className="mt-5">
-                                            Submit
-                                        </Button>
-                                    </div>
-                                </div>
-                            </form>
-                            {/* END: Validation Form */}
-                        </Preview>
-                    </div>
-                </>
-            </PreviewComponent>
-            {/* END: Form Validation */}
-        </>
-    );
+            })
+            .catch((error) => {
+              reject(error);
+            });
+        });
+      });
   }
-  
-  export default Main;
+
+  abort() {
+    // Handle the abort logic if necessary
+  }
+}
+
+
+function Main() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  // const journalData: JournalDataInterface = location.state;
+
+  const queryParams = new URLSearchParams(location.search);
+  const encodedData = queryParams.get('journalUUID');
+  const [journalData, setJournalData] = useState(JSON.parse(Base64.decode(encodedData)));
+
+  const [submitmanuscriptData, setSubmitmanuscriptData] = useState<string>('');
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (containerRef.current) {
+      const images = containerRef.current.querySelectorAll("img");
+      images.forEach((img) => {
+        img.setAttribute("crossorigin", "anonymous");
+      });
+    }
+  }, [submitmanuscriptData]);
+
+  const schema = yup
+    .object({
+      journal_uuid: yup.string().required('Journal ID is required'),
+      manuscript: yup.string().required('Submit manuscript is required')
+    })
+    .required();
+
+  const {
+    register,
+    handleSubmit,
+    trigger,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    mode: "onChange",
+    resolver: yupResolver(schema),
+  });
+
+  const onSubmit = async (payload: FormData) => {
+    const result = await trigger();
+    if (result) {
+      try {
+        const accessToken = localStorage.getItem('accessToken');
+        const response = await fetch(`${API_BASE_URL}/admin/JournalmanuscriptUpdate`, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+          headers: {
+            'Content-Type': 'application/json',
+            'authorization': `Bearer ${accessToken}`
+          }
+        });
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(JSON.parse(errorMessage).message);
+        }
+        const data = await response.json();
+        toastSuccess(data?.message)
+        navigate("/journals")
+      } catch (error: any) {
+        toastFailed(error.message)
+      }
+    }
+  };
+
+  useEffect(() => {
+
+    const journalmanuScript = async () => {
+      try {
+        const accessToken = localStorage.getItem('accessToken');
+        const response = await fetch(`${API_BASE_URL}/admin/JournalmanuscriptEdit/${journalData?.uuid}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'authorization': `Bearer ${accessToken}`
+          }
+        });
+        if (!response.ok) {
+          const errorMessage = await response.text();
+          throw new Error(JSON.parse(errorMessage).message);
+        }
+        const data = await response.json();
+        setValue("journal_uuid", journalData.uuid);
+        if (Object.keys(data?.data).length > 0) {
+          setValue("manuscript", data?.data.manuscript);
+          setSubmitmanuscriptData(data?.data.manuscript);
+        }
+      } catch (error: any) {
+        toastFailed(error.message)
+      }
+    }
+    journalmanuScript()
+  }, [])
+
+
+
+  return (
+    <>
+      {/* BEGIN: Form Validation */}
+      <PreviewComponent className="intro-y box">
+        <>
+          <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+            <h2 className="mr-auto text-base font-medium">
+              <b style={{ color: "green" }}>{journalData?.journal_name}</b>  ADD/EDIT Submit Manuscript
+            </h2>
+            <Link to="/journals">
+              <Button variant="primary">
+                <Lucide icon="CornerUpLeft" />
+              </Button>
+            </Link>
+          </div>
+          <div className="p-5" ref={containerRef}>
+            <Preview>
+              {/* BEGIN: Validation Form */}
+              <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
+                <div className="col-span-12 mt-5">
+                  <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                    Submit Manuscript<span className="text-danger">*</span>
+                  </FormLabel>
+                  <div className="editor-wrapper">
+                    <CKEditor
+                      config={{
+                        extraPlugins: [MyCustomUploadAdapterPlugin],
+                      }}
+                      editor={ClassicEditor}
+                      data={submitmanuscriptData}
+                      onChange={(event: any, editor: any) => {
+                        const data = editor.getData();
+                        setSubmitmanuscriptData(data);
+                        setValue("manuscript", data)
+                      }}
+
+                    />
+                    {errors.manuscript && (
+                      <div className="mt-2 text-danger">
+                        {typeof errors.manuscript.message === "string" &&
+                          errors.manuscript.message}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+
+
+
+                <div className="grid grid-cols-12 gap-6 mt-5">
+                  <div className="col-span-12 intro-y lg:col-span-6"></div>
+                  <div className="col-span-12 intro-y lg:col-span-6">
+                    <Button variant="primary" type="submit" className="mt-5">
+                      Submit
+                    </Button>
+                  </div>
+                </div>
+              </form>
+              {/* END: Validation Form */}
+            </Preview>
+          </div>
+        </>
+      </PreviewComponent>
+      {/* END: Form Validation */}
+    </>
+  );
+}
+
+export default Main;

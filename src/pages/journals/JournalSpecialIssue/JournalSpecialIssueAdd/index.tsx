@@ -1,56 +1,100 @@
 import {
     PreviewComponent,
     Preview,
-  } from "@/components/Base/PreviewComponent";
-  import {
+} from "@/components/Base/PreviewComponent";
+import {
     FormLabel,
     FormInput,
     FormSelect
-  } from "@/components/Base/Form";
-  import Button from "@/components/Base/Button";
-  import Lucide from "@/components/Base/Lucide";
-  import { useForm } from "react-hook-form";
-  import clsx from "clsx";
-  import { yupResolver } from "@hookform/resolvers/yup";
-  import * as yup from "yup";
-  import { Link, useNavigate, useLocation } from "react-router-dom";
-  import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
-  import "react-image-upload/dist/index.css";
-  import API_BASE_URL from "@/stores/constant";
-  import { toastSuccess, toastFailed } from "@/stores/services/toats";
-  import TomSelect from "@/components/Base/TomSelect";
-  import { useState, useEffect } from "react";
-  import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-  import "@/styles/custom.css";
-  import { Base64 } from "@/utils/base64";
+} from "@/components/Base/Form";
+import Button from "@/components/Base/Button";
+import Lucide from "@/components/Base/Lucide";
+import { useForm } from "react-hook-form";
+import clsx from "clsx";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import ImageUploader, { FileObjectType as FileUploaderProps } from "react-image-upload";
+import "react-image-upload/dist/index.css";
+import API_BASE_URL from "@/stores/constant";
+import { toastSuccess, toastFailed } from "@/stores/services/toats";
+import TomSelect from "@/components/Base/TomSelect";
+import { useState, useEffect, useRef } from "react";
+import { CKEditor } from '@ckeditor/ckeditor5-react';
+import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import "@/styles/custom.css";
+import { Base64 } from "@/utils/base64";
 
-  interface FormData {
+interface FormData {
     journal_uuid: string;
     type: string;
     content: string;
-  }
-  interface JournalDataInterface {
+}
+interface JournalDataInterface {
     journal_name: string;
     uuid: string;
-  }
+}
 
-  interface journalSpecialIssuesData{
-    journal_uuid : string;
-    type : string;
-    content : string;
-  }
-  
-  function Main() {
+interface journalSpecialIssuesData {
+    journal_uuid: string;
+    type: string;
+    content: string;
+}
+
+// Custom Upload Adapter Plugin
+function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
+    editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
+        return new MyUploadAdapter(loader);
+    };
+}
+
+// Implementation of Upload Adapter
+class MyUploadAdapter {
+    loader: any;
+    constructor(loader: any) {
+        this.loader = loader;
+    }
+
+    upload() {
+        return this.loader.file
+            .then((file: string | Blob) => {
+                return new Promise((resolve, reject) => {
+                    const formData = new FormData();
+                    formData.append('upload', file);
+
+                    fetch(`${API_BASE_URL}/upload/editorimage`, {
+                        method: 'POST',
+                        body: formData,
+                    })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            console.log(data.url)
+                            resolve({
+                                default: data.url, // Ensure your API responds with the uploaded file URL
+                            });
+                        })
+                        .catch((error) => {
+                            reject(error);
+                        });
+                });
+            });
+    }
+
+    abort() {
+        // Handle the abort logic if necessary
+    }
+}
+
+function Main() {
 
     let typeList = [
         {
-            value : 'guidelines',
-            label : 'Guidelines'
+            value: 'guidelines',
+            label: 'Guidelines'
         },
         {
-            value : 'upcoming-special-issues',
-            label : "Upcoming Special Issues"
+            value: 'upcoming-special-issues',
+            label: "Upcoming Special Issues"
         }
     ]
     const navigate = useNavigate();
@@ -60,9 +104,21 @@ import {
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get('journalUUID');
     const [journalData, setJournalData] = useState(JSON.parse(Base64.decode(encodedData)));
-    
-    const [journalSpecialIssues,setAboutJournalSpecialIssues] = useState<journalSpecialIssuesData[]>([]);
+
+    const [journalSpecialIssues, setAboutJournalSpecialIssues] = useState<journalSpecialIssuesData[]>([]);
     const [content, setContent] = useState<string>('');
+
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (containerRef.current) {
+            const images = containerRef.current.querySelectorAll("img");
+            images.forEach((img) => {
+                img.setAttribute("crossorigin", "anonymous");
+            });
+        }
+    }, [content]);
+
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal uuid is required'),
@@ -70,7 +126,7 @@ import {
             content: yup.string().required('Content is required'),
         })
         .required();
-  
+
     const {
         register,
         handleSubmit,
@@ -81,63 +137,63 @@ import {
         mode: "onChange",
         resolver: yupResolver(schema),
     });
-  
+
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         if (result) {
-            try{
-            const accessToken = localStorage.getItem('accessToken');
-            const response = await fetch(`${API_BASE_URL}/admin/JournalSpecialIssuesUpdate`, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-                headers: {
-                  'Content-Type': 'application/json',
-                  'authorization' : `Bearer ${accessToken}`
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/admin/JournalSpecialIssuesUpdate`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
                 }
-              });
-              if (!response.ok) {
-                const errorMessage = await response.text();
-                throw new Error(JSON.parse(errorMessage).message);
-              }
-              const data = await response.json();
-              toastSuccess(data?.message)
-              navigate("/journals")
-            } catch (error:any) {
-              toastFailed(error.message)
+                const data = await response.json();
+                toastSuccess(data?.message)
+                navigate("/journals")
+            } catch (error: any) {
+                toastFailed(error.message)
             }
         }
     };
 
-    useEffect(()=>{
-        const journalAuthorInstructionDataGet = async()=>{
-            try{
+    useEffect(() => {
+        const journalAuthorInstructionDataGet = async () => {
+            try {
                 const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/JournalSpecialIssuesEdit/${journalData?.uuid}`, {
                     method: 'GET',
                     headers: {
-                      'Content-Type': 'application/json',
-                      'authorization' : `Bearer ${accessToken}`
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${accessToken}`
                     }
-                  });
-                  if (!response.ok) {
+                });
+                if (!response.ok) {
                     const errorMessage = await response.text();
                     throw new Error(JSON.parse(errorMessage).message);
-                  }
-                  const data = await response.json();
-                  setAboutJournalSpecialIssues(data?.data)
-                    setValue("journal_uuid",journalData.uuid);
-                    if(Object.keys(data?.data).length > 0){
-                        setValue("type", data?.data[0].type);
-                        setValue("content", data?.data[0].content);
-                        setContent(data?.data[0].content)
-                    }
-                    
-                } catch (error:any) {
-                  toastFailed(error.message)
                 }
+                const data = await response.json();
+                setAboutJournalSpecialIssues(data?.data)
+                setValue("journal_uuid", journalData.uuid);
+                if (Object.keys(data?.data).length > 0) {
+                    setValue("type", data?.data[0].type);
+                    setValue("content", data?.data[0].content);
+                    setContent(data?.data[0].content)
+                }
+
+            } catch (error: any) {
+                toastFailed(error.message)
+            }
         }
         journalAuthorInstructionDataGet()
-    },[])
+    }, [])
 
     return (
         <>
@@ -146,7 +202,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                        <b style={{color:"green"}}>{journalData?.journal_name}</b>  ADD/EDIT Special Issues 
+                            <b style={{ color: "green" }}>{journalData?.journal_name}</b>  ADD/EDIT Special Issues
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
@@ -154,91 +210,93 @@ import {
                             </Button>
                         </Link>
                     </div>
-                    <div className="p-5">
+                    <div className="p-5" ref={containerRef}>
                         <Preview>
                             {/* BEGIN: Validation Form */}
                             <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                                 {/** Journal classification */}
                                 <div className="col-span-12 intro-y lg:col-span-6">
-                                        <div className="input-form lg:col-span-6">
-                                            <FormLabel
-                                                htmlFor="validation-form-1"
-                                                className="flex flex-col w-full sm:flex-row"
-                                            >
-                                                Select Type<span className="text-danger">*</span>
-                                            
-                                            </FormLabel>
-                                            <FormSelect
-                                                {...register("type")}
-                                                formSelectSize="sm"
-                                                className={clsx({
-                                                    "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.type,
-                                                    })}
-                                                aria-label=".form-select-lg example"
-                                                id="validation-form-1"
-                                                onChange={(event)=>{
+                                    <div className="input-form lg:col-span-6">
+                                        <FormLabel
+                                            htmlFor="validation-form-1"
+                                            className="flex flex-col w-full sm:flex-row"
+                                        >
+                                            Select Type<span className="text-danger">*</span>
+
+                                        </FormLabel>
+                                        <FormSelect
+                                            {...register("type")}
+                                            formSelectSize="sm"
+                                            className={clsx({
+                                                "sm": "mt-2 mr-2",
+                                                "border-danger": errors.type,
+                                            })}
+                                            aria-label=".form-select-lg example"
+                                            id="validation-form-1"
+                                            onChange={(event) => {
                                                 setValue("type", event.target.value);
-                                                if(journalSpecialIssues.length>0){
+                                                if (journalSpecialIssues.length > 0) {
                                                     let found = false;
-                                                    for(let i= 0;i<journalSpecialIssues.length;i++){
-                                                        if(journalSpecialIssues[i].type ===event.target.value){
+                                                    for (let i = 0; i < journalSpecialIssues.length; i++) {
+                                                        if (journalSpecialIssues[i].type === event.target.value) {
                                                             found = true
-                                                           setValue("content",journalSpecialIssues[i].content);
-                                                           setContent(journalSpecialIssues[i].content) 
+                                                            setValue("content", journalSpecialIssues[i].content);
+                                                            setContent(journalSpecialIssues[i].content)
                                                         }
                                                     }
-                                                    if(found === false){
-                                                        setValue("content","");
-                                                        setContent("")  
+                                                    if (found === false) {
+                                                        setValue("content", "");
+                                                        setContent("")
                                                     }
                                                 }
-                                                
-                                                }}
-                                            >
-                                                <option value="" >Select Type</option>
-                                                {typeList.map((item) => (
-                                                <option   
-                                                key={item.value} 
-                                                value={item.value}
-                                                selected={journalSpecialIssues.length > 0 && journalSpecialIssues[0].type === item.value}
+
+                                            }}
+                                        >
+                                            <option value="" >Select Type</option>
+                                            {typeList.map((item) => (
+                                                <option
+                                                    key={item.value}
+                                                    value={item.value}
+                                                    selected={journalSpecialIssues.length > 0 && journalSpecialIssues[0].type === item.value}
                                                 >{item.label}</option>
-                                                ))}
-                                            </FormSelect>
-                                            
-                                            {errors.type && (
-                                                <div className="mt-2 text-danger">
+                                            ))}
+                                        </FormSelect>
+
+                                        {errors.type && (
+                                            <div className="mt-2 text-danger">
                                                 {typeof errors.type.message === "string" &&
                                                     errors.type.message}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                <div className="col-span-12 mt-5">
-                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                    Instructions for Authors<span className="text-danger">*</span>
-                                    </FormLabel>
-                                    <div className="editor-wrapper">
-                                    <CKEditor
-                                    
-                                        editor={ClassicEditor}
-                                        data={content}
-                                        onChange={(event: any, editor: any) => {
-                                        const data = editor.getData();
-                                        setContent(data);
-                                        setValue("content", data)
-                                        }}
-
-                                    />
-                                    {errors.content && (
-                                        <div className="mt-2 text-danger">
-                                            {typeof errors.content.message === "string" &&
-                                                errors.content.message}
-                                        </div>
-                                    )}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
-                            
+                                <div className="col-span-12 mt-5">
+                                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                        Instructions for Authors<span className="text-danger">*</span>
+                                    </FormLabel>
+                                    <div className="editor-wrapper">
+                                        <CKEditor
+                                            config={{
+                                                extraPlugins: [MyCustomUploadAdapterPlugin],
+                                            }}
+                                            editor={ClassicEditor}
+                                            data={content}
+                                            onChange={(event: any, editor: any) => {
+                                                const data = editor.getData();
+                                                setContent(data);
+                                                setValue("content", data)
+                                            }}
+
+                                        />
+                                        {errors.content && (
+                                            <div className="mt-2 text-danger">
+                                                {typeof errors.content.message === "string" &&
+                                                    errors.content.message}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6"></div>
                                     <div className="col-span-12 intro-y lg:col-span-6">
@@ -256,6 +314,6 @@ import {
             {/* END: Form Validation */}
         </>
     );
-  }
-  
-  export default Main;
+}
+
+export default Main;
