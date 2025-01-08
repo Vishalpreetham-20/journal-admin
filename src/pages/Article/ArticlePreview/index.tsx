@@ -531,10 +531,16 @@ const submitData = async(fieldname : string)=>{
            
         </Table>
         <div className="bg-gray-100 text-gray-800 rounded-md p-4 shadow-lg sticky bottom-0 left-0 right-0 flex items-center">
-          {articleMovetoMonths.filter(article => article.is_move_to_months).length >=2 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
+          {/* {articleMovetoMonths.filter(article => article.is_move_to_months).length >=2 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
             MOVE ALL TO MONTHS
           </button>}
           {articleInpress.filter(article => article.is_move_to_articleinpress).length>=2&&<button onClick={()=>submitData("updateArticleinpress")} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+            MOVE TO ARTICLES IN PRESS
+          </button>} */}
+           {articleMovetoMonths.filter(article => article.is_move_to_months).length >=1 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
+            MOVE ALL TO MONTHS
+          </button>}
+          {articleInpress.filter(article => article.is_move_to_articleinpress).length>=1 &&<button onClick={()=>submitData("updateArticleinpress")} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
             MOVE TO ARTICLES IN PRESS
           </button>}
         </div>
