@@ -13,7 +13,7 @@ import API_BASE_URL from "@/stores/constant";
 import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import { useState, useEffect, useRef } from "react";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import ClassicExtended from "ckeditor5-build-classic-extended";
 import "@/styles/custom.css";
 import { Base64 } from "@/utils/base64";
 // Custom Upload Adapter Plugin

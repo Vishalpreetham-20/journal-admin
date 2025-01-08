@@ -9,9 +9,6 @@ export default defineConfig({
     commonjsOptions: {
       include: ["tailwind.config.js", "node_modules/**"],
     },
-    rollupOptions: {
-      external: ['@ckeditor/ckeditor5-watchdog']
-    }
   },
   optimizeDeps: {
     include: ["tailwind-config"],

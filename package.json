@@ -9,8 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@ckeditor/ckeditor5-basic-styles": "^44.1.0",
-    "@ckeditor/ckeditor5-build-classic": "^41.4.2",
+    "@ckeditor/ckeditor5-build-balloon": "^44.1.0",
+    "@ckeditor/ckeditor5-build-balloon-block": "^44.1.0",
+    "@ckeditor/ckeditor5-build-decoupled-document": "^44.1.0",
+    "@ckeditor/ckeditor5-build-inline": "^44.1.0",
     "@ckeditor/ckeditor5-core": "^44.1.0",
     "@ckeditor/ckeditor5-react": "^7.0.0",
     "@fullcalendar/core": "^6.1.10",
@@ -26,6 +28,7 @@
     "@types/react-phone-number-input": "^3.1.37",
     "axios": "^1.7.9",
     "chart.js": "^4.4.1",
+    "ckeditor5-build-classic-extended": "^20.0.1",
     "dayjs": "^1.11.10",
     "dotenv": "^16.4.5",
     "dropzone": "^6.0.0-beta.2",

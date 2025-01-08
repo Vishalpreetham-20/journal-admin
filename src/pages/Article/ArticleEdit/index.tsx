@@ -23,7 +23,7 @@ import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import TomSelect from "@/components/Base/TomSelect";
 import { useState, useEffect, useRef } from "react";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import ClassicExtended from "ckeditor5-build-classic-extended";
 import "@/styles/custom.css";
 
 interface JournalDataInterface {
@@ -170,6 +170,22 @@ class MyUploadAdapter {
     }
 }
 
+// Custom Headings Plugin
+function MyCustomHeadingsPlugin(editor: { config: { set: (arg0: string, arg1: any) => void; }; }) {
+    // Define custom heading options
+    const headingOptions = [
+        { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+        { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+        { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+        { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
+        // { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
+
+    ];
+
+    // Set the heading options in the editor configuration
+    editor.config.set('heading.options', headingOptions);
+}
+
 function Main() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -181,17 +197,17 @@ function Main() {
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
 
-        const containerRef = useRef<HTMLDivElement>(null);
-    
-        useEffect(() => {
-            if (containerRef.current) {
-                const images = containerRef.current.querySelectorAll("img");
-                images.forEach((img) => {
-                    img.setAttribute("crossorigin", "anonymous");
-                });
-            }
-        }, [abstractData]);
-    
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (containerRef.current) {
+            const images = containerRef.current.querySelectorAll("img");
+            images.forEach((img) => {
+                img.setAttribute("crossorigin", "anonymous");
+            });
+        }
+    }, [abstractData]);
+
 
     const articlesEditData: FormEditData = location.state;
 
@@ -519,29 +535,6 @@ function Main() {
         }
     });
 
-    ClassicEditor
-        .create(document.querySelector('#editor'), {
-            // ... Other configuration options ...
-            toolbar: {
-                items: [
-                    'undo', 'redo',
-                    '|',
-                    'heading',
-                    '|',
-                    'fontfamily', 'fontsize', 'fontColor', 'fontBackgroundColor',
-                    '|',
-                    'bold', 'italic', 'strikethrough', 'subscript', 'superscript', 'code',
-                    '|',
-                    'link', 'uploadImage', 'blockQuote', 'codeBlock',
-                    '|',
-                    'bulletedList', 'numberedList', 'todoList', 'outdent', 'indent'
-                ],
-                shouldNotGroupWhenFull: false
-            }
-        })
-        .catch((error: any) => {
-            console.log(error);
-        });
 
     return (
         <>
@@ -989,9 +982,37 @@ function Main() {
                                         <div className="editor-wrapper">
                                             <CKEditor
                                                 config={{
-                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                                                    toolbar: {
+                                                        items: [
+                                                            'undo', 'redo',
+                                                            '|',
+                                                            'heading',
+                                                            '|',
+                                                            'bold',
+                                                            'italic',
+                                                            'strikethrough',
+                                                            'underline',
+                                                            // 'code',
+                                                            'subscript', // Add Subscript
+                                                            'superscript', // Optional
+                                                            '|',
+                                                            'link',
+                                                            'bulletedList',
+                                                            'numberedList',
+                                                            'blockQuote',
+                                                            '|',
+                                                            'insertTable',
+                                                            // 'tableColumn',
+                                                            // 'tableRow',
+                                                            // 'mergeTableCells',
+                                                            '|',
+                                                            'mediaEmbed',
+                                                            'imageUpload',
+                                                        ],
+                                                    },
                                                 }}
-                                                editor={ClassicEditor}
+                                                editor={ClassicExtended}
                                                 data={abstractData}
                                                 onChange={(event: any, editor: any) => {
                                                     const data = editor.getData();

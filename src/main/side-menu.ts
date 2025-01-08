@@ -114,10 +114,12 @@ const menu: Array<Menu | "divider"> =(userData?.user?.role === "admin")? [
     icon : "Newspaper",
     title : "Online Submit Article",
     pathname : "/online-submit-article"
+  },
+  {
+    icon : "Newspaper",
+    title : "Transactions",
+    pathname : "/transaction-list"
   }
- 
- 
- 
 ]:[
   {
     icon: "Home",

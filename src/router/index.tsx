@@ -9,7 +9,7 @@ import JournalInstructionAuthorAdd from '../pages/journals/JournalInstructionAut
 import JournalManuScriptAdd from '../pages/journals/JournalManuScript/JournalManuScriptAdd';
 import JournalSpecialIssueAdd from '../pages/journals/JournalSpecialIssue/JournalSpecialIssueAdd';
 import JournalContactAdd from '../pages/journals/JournalContact/JournalContactAdd';
-import JournalAimsAndScopeAdd  from '../pages/journals/JournalAimsAndScope/JournalAimsAndScopeAdd';
+import JournalAimsAndScopeAdd from '../pages/journals/JournalAimsAndScope/JournalAimsAndScopeAdd';
 import JournalClassification from "../pages/JournalClassification";
 import JournalClassificationAdd from "../pages/JournalClassificationAdd";
 import JournalClassificationEdit from "../pages/JournalClassificationEdit";
@@ -40,7 +40,7 @@ import JournalHighlightAdd from "../pages/JournalHighlight/JournalHighlightAdd";
 import JournalHighlightEdit from "../pages/JournalHighlight/JournalHighlightEdit";
 import SpecialIssueAndAdvertisementBanner from "../pages/SpecialIssueAdvertisementBanner";
 import SpecialIssueAndAdevertisementBannerAdd from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerAdd";
-import  SpecialIssueAndAdevertisementBannerEdit from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerEdit";
+import SpecialIssueAndAdevertisementBannerEdit from "../pages/SpecialIssueAdvertisementBanner/SpecialIssueAdvertisementBannerEdit";
 import FullText from "../pages/FullText";
 import FullTextAdd from "../pages/FullText/FulltextAdd";
 import FullTextEdit from "../pages/FullText/FulltextEdit";
@@ -74,6 +74,8 @@ import Pagemenu from "../pages/Pagemenu/PageMenuList";
 import PagemenuAdd from "../pages/Pagemenu/PageMenuAdd";
 import PagemenuUpdate from "../pages/Pagemenu/PageMenuUpdate";
 
+import Transactions from '../pages/Transactions/index'
+
 import Profile from "../pages/ProfileOverview2";
 import ChangePassword from "../pages/ChangePassword";
 import Login from "../pages/Login";
@@ -101,7 +103,7 @@ function Router() {
           <Navigate to="/login" />
         )}
       >
-        
+
         {isAdmin && (
           <>
             <Route index element={<DashboardOverview1 />} />
@@ -126,14 +128,14 @@ function Router() {
             <Route path="all-page-edit" element={<AllPageEdit />} />
             <Route path="home-page" element={<HomePage />} />
             <Route path="site-setting" element={<SiteSetting />} />
-            <Route path="article-list"  element={<Article />} />
+            <Route path="article-list" element={<Article />} />
             <Route path="article-in-press-and-archive" element={<ArticleInPressAndArchive />} />
             <Route path="article-preview" element={<ArticlePreview />} />
-            <Route path="article-add" element={<ArticaleAdd />}  />
-            <Route path="article-edit" element={<ArticleEdit/>} />
-            <Route path="article-types-list" element={<ArticleTypes />}  />
-            <Route path="article-types-add" element={<ArticleTypesAdd />}  />
-            <Route path="article-types-edit" element={<ArticleTypesEdit />}  />
+            <Route path="article-add" element={<ArticaleAdd />} />
+            <Route path="article-edit" element={<ArticleEdit />} />
+            <Route path="article-types-list" element={<ArticleTypes />} />
+            <Route path="article-types-add" element={<ArticleTypesAdd />} />
+            <Route path="article-types-edit" element={<ArticleTypesEdit />} />
             <Route path="articles-volume-and-issue" element={<ArticleVolumeAndIssue />} />
             <Route path="articles-volume-and-issue-add" element={<ArticleVolumeAndIssueAdd />} />
             <Route path="articles-volume-and-issue-edit" element={<ArticleVolumeAndIssueEdit />} />
@@ -143,9 +145,9 @@ function Router() {
             <Route path="year-wise-published-article-edit" element={<YearwisePublishedArticleEdit />} />
             <Route path="journal-highlight" element={<JournalHighlight />} />
             <Route path="journal-highlight-add" element={<JournalHighlightAdd />} />
-            <Route path="journal-highlight-edit" element={<JournalHighlightEdit/>} />
+            <Route path="journal-highlight-edit" element={<JournalHighlightEdit />} />
             <Route path="special-issue-and-advertisement-banners" element={<SpecialIssueAndAdvertisementBanner />} />
-            <Route path="special-issue-and-advertisement-banner-add" element={<SpecialIssueAndAdevertisementBannerAdd/>} />
+            <Route path="special-issue-and-advertisement-banner-add" element={<SpecialIssueAndAdevertisementBannerAdd />} />
             <Route path="special-issue-and-advertisement-banner-edit" element={<SpecialIssueAndAdevertisementBannerEdit />} />
             <Route path="full-text" element={<FullText />} />
             <Route path="full-text-add" element={<FullTextAdd />} />
@@ -165,13 +167,15 @@ function Router() {
             <Route path="user-list" element={<User />} />
             <Route path="online-submit-article" element={<OnlineSubmitArtcle />} />
             <Route path="page-menu" element={<Pagemenu />} />
-            <Route path="page-menu-add" element={<PagemenuAdd />}  />
+            <Route path="page-menu-add" element={<PagemenuAdd />} />
             <Route path="page-menu-update" element={<PagemenuUpdate />} />
             <Route path="news-content" element={<NewsContent />} />
             <Route path="news-content-add" element={<NewsContentAdd />} />
             <Route path="news-content-edit" element={<NewsContentEdit />} />
             <Route path="profile" element={<Profile />} />
             <Route path="change-password" element={<ChangePassword />} />
+
+            <Route path="transaction-list" element={<Transactions />} />
           </>
         )}
         {isReporter && (

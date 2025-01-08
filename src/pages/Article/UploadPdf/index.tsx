@@ -205,7 +205,7 @@ import {
                         <div className="editor-wrapper">
                           <CKEditor
                           
-                            editor={ClassicEditor}
+                            editor={ClassicExtended}
                             data={editorData}
                             onChange={(event: any, editor: any) => {
                               const data = editor.getData();

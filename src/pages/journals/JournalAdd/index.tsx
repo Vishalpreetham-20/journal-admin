@@ -21,7 +21,7 @@ import {
   import TomSelect from "@/components/Base/TomSelect";
   import { useState, useEffect } from "react";
   import { CKEditor } from '@ckeditor/ckeditor5-react';
-  import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+  import ClassicExtended from "ckeditor5-build-classic-extended";
   import "@/styles/custom.css";
   import 'react-phone-number-input/style.css'
   import PhoneInput from 'react-phone-number-input';

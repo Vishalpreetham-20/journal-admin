@@ -20,7 +20,7 @@ import "react-image-upload/dist/index.css";
 import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import API_BASE_URL from "@/stores/constant";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import ClassicExtended from "ckeditor5-build-classic-extended";
 
 
 interface FormData {
@@ -89,6 +89,21 @@ class MyUploadAdapter {
   }
 }
 
+// Custom Headings Plugin
+function MyCustomHeadingsPlugin(editor: { config: { set: (arg0: string, arg1: any) => void; }; }) {
+  // Define custom heading options
+  const headingOptions = [
+    { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+    { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+    { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+    { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
+    // { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
+
+  ];
+
+  // Set the heading options in the editor configuration
+  editor.config.set('heading.options', headingOptions);
+}
 
 function Main() {
   const navigate = useNavigate();
@@ -304,9 +319,37 @@ function Main() {
                     <div className="editor-wrapper">
                       <CKEditor
                         config={{
-                          extraPlugins: [MyCustomUploadAdapterPlugin],
+                          extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                          toolbar: {
+                            items: [
+                              'undo', 'redo',
+                              '|',
+                              'heading',
+                              '|',
+                              'bold',
+                              'italic',
+                              'strikethrough',
+                              'underline',
+                              // 'code',
+                              'subscript', // Add Subscript
+                              'superscript', // Optional
+                              '|',
+                              'link',
+                              'bulletedList',
+                              'numberedList',
+                              'blockQuote',
+                              '|',
+                              'insertTable',
+                              // 'tableColumn',
+                              // 'tableRow',
+                              // 'mergeTableCells',
+                              '|',
+                              'mediaEmbed',
+                              'imageUpload',
+                            ],
+                          },
                         }}
-                        editor={ClassicEditor}
+                        editor={ClassicExtended}
                         data={aboutData}
                         onChange={(event: any, editor: any) => {
                           const data = editor.getData();
@@ -330,9 +373,37 @@ function Main() {
                     <div className="editor-wrapper">
                       <CKEditor
                         config={{
-                          extraPlugins: [MyCustomUploadAdapterPlugin],
+                          extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                          toolbar: {
+                            items: [
+                              'undo', 'redo',
+                              '|',
+                              'heading',
+                              '|',
+                              'bold',
+                              'italic',
+                              'strikethrough',
+                              'underline',
+                              // 'code',
+                              'subscript', // Add Subscript
+                              'superscript', // Optional
+                              '|',
+                              'link',
+                              'bulletedList',
+                              'numberedList',
+                              'blockQuote',
+                              '|',
+                              'insertTable',
+                              // 'tableColumn',
+                              // 'tableRow',
+                              // 'mergeTableCells',
+                              '|',
+                              'mediaEmbed',
+                              'imageUpload',
+                            ],
+                          },
                         }}
-                        editor={ClassicEditor}
+                        editor={ClassicExtended}
                         data={biographyData}
                         onChange={(event: any, editor: any) => {
                           const data = editor.getData();
@@ -356,9 +427,37 @@ function Main() {
                     <div className="editor-wrapper">
                       <CKEditor
                         config={{
-                          extraPlugins: [MyCustomUploadAdapterPlugin],
+                          extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                          toolbar: {
+                            items: [
+                              'undo', 'redo',
+                              '|',
+                              'heading',
+                              '|',
+                              'bold',
+                              'italic',
+                              'strikethrough',
+                              'underline',
+                              // 'code',
+                              'subscript', // Add Subscript
+                              'superscript', // Optional
+                              '|',
+                              'link',
+                              'bulletedList',
+                              'numberedList',
+                              'blockQuote',
+                              '|',
+                              'insertTable',
+                              // 'tableColumn',
+                              // 'tableRow',
+                              // 'mergeTableCells',
+                              '|',
+                              'mediaEmbed',
+                              'imageUpload',
+                            ],
+                          },
                         }}
-                        editor={ClassicEditor}
+                        editor={ClassicExtended}
                         data={researchInterestData}
                         onChange={(event: any, editor: any) => {
                           const data = editor.getData();

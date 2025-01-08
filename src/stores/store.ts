@@ -25,6 +25,8 @@ import PagemenuReducer from "./Pagemenu/PagemenuReducer";
 import onlineSubmitArticlesReducer from "./onlineSubmitArticles/onlineSubmitArticlesReducer";
 import articleInPressAndArchiveReducer from "./articleInPressAndArchive/articleInPressAndArchiveReducer";
 
+import transactionReducer from "./transactions/transactionsReducer";
+
 export const store = configureStore({
   reducer: {
     darkMode: darkModeReducer,
@@ -34,6 +36,7 @@ export const store = configureStore({
     auth: authReducer,
     journals : journalReducer,
     journalclassification : journalClassificationReducer,
+    transaction : transactionReducer,
     editorialBoard : editorialBoardReducer,
     allpage : allpagereducer,
     articleType : articleTypeReducer,

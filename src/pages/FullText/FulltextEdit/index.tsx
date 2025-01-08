@@ -21,7 +21,7 @@ import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import { useState, useEffect, useRef } from "react";
 import "@/styles/custom.css";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import ClassicExtended from "ckeditor5-build-classic-extended";
 
 interface ArticleHeadingInterface {
     _id: string,
@@ -86,6 +86,22 @@ class MyUploadAdapter {
     abort() {
         // Handle the abort logic if necessary
     }
+}
+
+// Custom Headings Plugin
+function MyCustomHeadingsPlugin(editor: { config: { set: (arg0: string, arg1: any) => void; }; }) {
+    // Define custom heading options
+    const headingOptions = [
+        { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+        { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+        { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+        { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
+        // { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
+
+    ];
+
+    // Set the heading options in the editor configuration
+    editor.config.set('heading.options', headingOptions);
 }
 
 
@@ -188,8 +204,8 @@ function Main() {
                 }
                 const data = await response.json();
                 toastSuccess(data?.message)
-                reset();
-                setEditorData('')
+                // reset();
+                // setEditorData('')
                 // navigate(`/full-text?data=${encodedData}`, { state: { article_uuid: article_uuid, journal_uuid: journal_uuid } })
             } catch (error: any) {
                 toastFailed(error.message)
@@ -298,9 +314,37 @@ function Main() {
                                         <div className="editor-wrapper">
                                             <CKEditor
                                                 config={{
-                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                                                    toolbar: {
+                                                        items: [
+                                                            'undo', 'redo',
+                                                            '|',
+                                                            'heading',
+                                                            '|',
+                                                            'bold',
+                                                            'italic',
+                                                            'strikethrough',
+                                                            'underline',
+                                                            // 'code',
+                                                            'subscript', // Add Subscript
+                                                            'superscript', // Optional
+                                                            '|',
+                                                            'link',
+                                                            'bulletedList',
+                                                            'numberedList',
+                                                            'blockQuote',
+                                                            '|',
+                                                            'insertTable',
+                                                            // 'tableColumn',
+                                                            // 'tableRow',
+                                                            // 'mergeTableCells',
+                                                            '|',
+                                                            'mediaEmbed',
+                                                            'imageUpload',
+                                                        ],
+                                                    },
                                                 }}
-                                                editor={ClassicEditor}
+                                                editor={ClassicExtended}
                                                 data={editorData}
                                                 onChange={(event: any, editor: any) => {
                                                     const data = editor.getData();

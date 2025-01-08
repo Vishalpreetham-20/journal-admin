@@ -21,7 +21,7 @@ import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import { useState, useEffect, useRef } from "react";
 import "@/styles/custom.css";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import ClassicExtended from "ckeditor5-build-classic-extended";
 
 interface ArticleHeadingInterface {
     _id: string,
@@ -38,46 +38,62 @@ interface FormData {
 // Custom Upload Adapter Plugin
 function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
     editor.plugins.get('FileRepository').createUploadAdapter = (loader: any) => {
-      return new MyUploadAdapter(loader);
+        return new MyUploadAdapter(loader);
     };
-  }
-  
-  // Implementation of Upload Adapter
-  class MyUploadAdapter {
+}
+
+// Implementation of Upload Adapter
+class MyUploadAdapter {
     loader: any;
     constructor(loader: any) {
-      this.loader = loader;
+        this.loader = loader;
     }
-  
+
     upload() {
-      return this.loader.file
-        .then((file: string | Blob) => {
-          return new Promise((resolve, reject) => {
-            const formData = new FormData();
-            formData.append('upload', file);
-  
-            fetch(`${API_BASE_URL}/upload/editorimage`, {
-              method: 'POST',
-              body: formData,
-            })
-              .then((response) => response.json())
-              .then((data) => {
-                console.log(data.url)
-                resolve({
-                  default: data.url, // Ensure your API responds with the uploaded file URL
+        return this.loader.file
+            .then((file: string | Blob) => {
+                return new Promise((resolve, reject) => {
+                    const formData = new FormData();
+                    formData.append('upload', file);
+
+                    fetch(`${API_BASE_URL}/upload/editorimage`, {
+                        method: 'POST',
+                        body: formData,
+                    })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            console.log(data.url)
+                            resolve({
+                                default: data.url, // Ensure your API responds with the uploaded file URL
+                            });
+                        })
+                        .catch((error) => {
+                            reject(error);
+                        });
                 });
-              })
-              .catch((error) => {
-                reject(error);
-              });
-          });
-        });
+            });
     }
-  
+
     abort() {
-      // Handle the abort logic if necessary
+        // Handle the abort logic if necessary
     }
-  }
+}
+
+// Custom Headings Plugin
+function MyCustomHeadingsPlugin(editor: { config: { set: (arg0: string, arg1: any) => void; }; }) {
+    // Define custom heading options
+    const headingOptions = [
+        { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+        { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+        { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+        { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' },
+        // { model: 'heading4', view: 'h4', title: 'Heading 4', class: 'ck-heading_heading4' },
+
+    ];
+
+    // Set the heading options in the editor configuration
+    editor.config.set('heading.options', headingOptions);
+}
 
 function Main() {
     const navigate = useNavigate();
@@ -87,16 +103,16 @@ function Main() {
     const journal_uuid: string = location.state.journal_uuid;
     const article_uuid: string = location.state.article_uuid;
 
-      const containerRef = useRef<HTMLDivElement>(null);
-    
-      useEffect(() => {
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
         if (containerRef.current) {
-          const images = containerRef.current.querySelectorAll("img");
-          images.forEach((img) => {
-            img.setAttribute("crossorigin", "anonymous");
-          });
+            const images = containerRef.current.querySelectorAll("img");
+            images.forEach((img) => {
+                img.setAttribute("crossorigin", "anonymous");
+            });
         }
-      }, [editorData]);
+    }, [editorData]);
 
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get('data');
@@ -279,9 +295,37 @@ function Main() {
                                         <div className="editor-wrapper">
                                             <CKEditor
                                                 config={{
-                                                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                                                    toolbar: {
+                                                        items: [
+                                                            'undo', 'redo',
+                                                            '|',
+                                                            'heading',
+                                                            '|',
+                                                            'bold',
+                                                            'italic',
+                                                            'strikethrough',
+                                                            'underline',
+                                                            // 'code',
+                                                            'subscript', // Add Subscript
+                                                            'superscript', // Optional
+                                                            '|',
+                                                            'link',
+                                                            'bulletedList',
+                                                            'numberedList',
+                                                            'blockQuote',
+                                                            '|',
+                                                            'insertTable',
+                                                            // 'tableColumn',
+                                                            // 'tableRow',
+                                                            // 'mergeTableCells',
+                                                            '|',
+                                                            'mediaEmbed',
+                                                            'imageUpload',
+                                                        ],
+                                                    },
                                                 }}
-                                                editor={ClassicEditor}
+                                                editor={ClassicExtended}
                                                 data={editorData}
                                                 onChange={(event: any, editor: any) => {
                                                     const data = editor.getData();

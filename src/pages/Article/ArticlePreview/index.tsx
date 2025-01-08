@@ -231,6 +231,8 @@ function Main() {
         }
     });
 };
+console.log(articleInpress, 'ssss')
+
 
 // Update or insert article in the months array
 const updateOrInsertArticleMonth = (newArticle: ArticleMovetoMonths) => {
@@ -493,7 +495,8 @@ const submitData = async(fieldname : string)=>{
                                  <input
                                      key= {item._id}
                                      id={`move-to-articleinpress-${item.uuid}`}
-                                     checked={item.is_move_to_articleinpress === true}
+                                    //  checked={item.is_move_to_articleinpress === true}
+                                    defaultChecked={item.is_move_to_articleinpress === true}
                                     onChange={(e) => handleCheckboxChange(e, item.uuid,'updateArticleinpress')}
                                     type="checkbox"
                                     value=""
@@ -518,7 +521,7 @@ const submitData = async(fieldname : string)=>{
                                   />
                                   <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small  style={{color:"#0e6655"}}>current issue highlight</small></label>
                                 </div>
-                                <small style={{ color: "#c0392b" }}> [Full text Should be completed/ <br/>Article count should be &gt;=5]</small>
+                                {/* <small style={{ color: "#c0392b" }}> [Full text Should be completed/ <br/>Article count should be &gt;=5]</small> */}
                             </td>
                         </tr>
                     </tbody>
