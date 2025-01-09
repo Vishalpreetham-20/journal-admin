@@ -75,6 +75,7 @@ import PagemenuAdd from "../pages/Pagemenu/PageMenuAdd";
 import PagemenuUpdate from "../pages/Pagemenu/PageMenuUpdate";
 
 import Transactions from '../pages/Transactions/index'
+import TransactionView from '../pages/Transactions/transactionView'
 
 import Profile from "../pages/ProfileOverview2";
 import ChangePassword from "../pages/ChangePassword";
@@ -176,6 +177,7 @@ function Router() {
             <Route path="change-password" element={<ChangePassword />} />
 
             <Route path="transaction-list" element={<Transactions />} />
+            <Route path="transaction-view" element={<TransactionView />} />
           </>
         )}
         {isReporter && (

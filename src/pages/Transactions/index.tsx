@@ -7,6 +7,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
 import { transactionList } from "@/stores/transactions/actions";
 import { RootState } from "@/stores/store";
+import { Link } from "react-router-dom";
+import clsx from "clsx";
+import { FiEye  } from "react-icons/fi";
+
 
 interface TransactionInterface {
   name: string,
@@ -117,6 +121,9 @@ function Main() {
               <Table.Th className="border-b-0 whitespace-nowrap">
                 Invoice Number
               </Table.Th>
+              <Table.Th className="text-center border-b-0 whitespace-nowrap">
+                ACTIONS
+              </Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -139,6 +146,19 @@ function Main() {
                 </Table.Td>
                 <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                   {item.invoice_number}
+                </Table.Td>
+                <Table.Td
+                  className={clsx([
+                    "box w-56 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600",
+                    "before:absolute before:inset-y-0 before:left-0 before:my-auto before:block before:h-8 before:w-px before:bg-slate-200 before:dark:bg-darkmode-400",
+                  ])}
+                >
+                  <div className="flex items-center justify-center">
+                    <Link className="flex items-center mr-3" to="/transaction-view" state={item}>
+                      {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" /> */}
+                      <FiEye  color="text-primary" />
+                    </Link>
+                  </div>
                 </Table.Td>
               </Table.Tr>
             ))}
