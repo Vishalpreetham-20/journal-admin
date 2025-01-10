@@ -200,21 +200,21 @@ function Main() {
             article_uuid: yup.string().required('Article is required').default(authorEditData.article_uuid),
             author_name: yup.string().required('Author name  is required'),
             author_affiliation_equal_to: yup.string().required('Author Affiliation Equal to'),
-            qualification: yup.string().required("Qualification is required."),
-            department: yup.string().required("Department is required."),
-            designation: yup.string().required("Desognation is required."),
-            institue_college: yup.string().required("Institue college is required."),
-            university_name_1: yup.string().required("University name-1 is required."),
-            university_name_2: yup.string().required("University name-2 is required."),
+            qualification: yup.string().notRequired(),
+            department: yup.string().notRequired(),
+            designation: yup.string().notRequired(),
+            institue_college: yup.string().notRequired(),
+            university_name_1: yup.string().notRequired(),
+            university_name_2: yup.string().notRequired(),
             other_information_regular_author: yup.string().notRequired(),
             other_information_corresponding_author: yup.string().notRequired(),
-            country: yup.string().required("Country is required."),
+            country: yup.string().notRequired(),
             author_type: yup.string().required("Author type is required."),
-            telephone: yup.string().required("Telephone is required."),
-            fax: yup.string().required("Fax is required."),
-            email_1: yup.string().email("Enter a valid Email-1").required("Email-1 is required."),
-            email_2: yup.string().email("Enter a valid Email-2").required("Email-2 is required."),
-            is_equal_cotributor: yup.string().required("Is Equal Cotributor is required.")
+            telephone: yup.string().notRequired(),
+            fax: yup.string().notRequired(),
+            email_1: yup.string().email("Enter a valid Email-1").notRequired(),
+            email_2: yup.string().email("Enter a valid Email-2").notRequired(),
+            is_equal_cotributor: yup.string().notRequired()
         })
         .required();
 
@@ -248,21 +248,21 @@ function Main() {
         }
     });
 
-    const onSubmit = async (payload: FormData) => {
+    const onSubmit = async (payload: any) => {
         const result = await trigger();
-        if (payload.author_type === 'regular') {
-            if (payload.other_information_regular_author === "" || payload.other_information_regular_author === undefined) {
-                toastFailed("Other information of regular author is required.");
-                return false;
-            }
-        }
+        // if (payload.author_type === 'regular') {
+        //     if (payload.other_information_regular_author === "" || payload.other_information_regular_author === undefined) {
+        //         toastFailed("Other information of regular author is required.");
+        //         return false;
+        //     }
+        // }
 
-        if (payload.author_type === 'corresponding') {
-            if (payload.other_information_corresponding_author === "" || payload.other_information_corresponding_author === undefined) {
-                toastFailed("Other information of corresponding author is required.");
-                return false;
-            }
-        }
+        // if (payload.author_type === 'corresponding') {
+        //     if (payload.other_information_corresponding_author === "" || payload.other_information_corresponding_author === undefined) {
+        //         toastFailed("Other information of corresponding author is required.");
+        //         return false;
+        //     }
+        // }
 
         if (result) {
             try {
@@ -394,7 +394,7 @@ function Main() {
                                                 htmlFor="qualification"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Qualification<span className="text-danger">*</span>
+                                                Qualification
                                             </FormLabel>
                                             <FormInput
                                                 {...register("qualification")}
@@ -422,7 +422,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Designation<span className="text-danger">*</span>
+                                                Designation
                                             </FormLabel>
                                             <FormInput
                                                 {...register("designation")}
@@ -450,7 +450,7 @@ function Main() {
                                                 htmlFor="department"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Department<span className="text-danger">*</span>
+                                                Department
                                             </FormLabel>
                                             <FormInput
                                                 {...register("department")}
@@ -478,7 +478,7 @@ function Main() {
                                                 htmlFor="institue_college"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Institue/College<span className="text-danger">*</span>
+                                                Institue/College
                                             </FormLabel>
                                             <FormInput
                                                 {...register("institue_college")}
@@ -506,7 +506,7 @@ function Main() {
                                                 htmlFor="university_name_1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                University Name -1<span className="text-danger">*</span>
+                                                University Name -1
                                             </FormLabel>
                                             <FormInput
                                                 {...register("university_name_1")}
@@ -534,7 +534,7 @@ function Main() {
                                                 htmlFor="university_name_2"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                University Name -2<span className="text-danger">*</span>
+                                                University Name -2
                                             </FormLabel>
                                             <FormInput
                                                 {...register("university_name_2")}
@@ -562,7 +562,7 @@ function Main() {
                                                 htmlFor="other_information_regular_author"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Other Information Of Regular Author:<span className="text-danger">*</span>
+                                                Other Information Of Regular Author:
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("other_information_regular_author")}
@@ -590,7 +590,7 @@ function Main() {
                                                 htmlFor="other_information_corresponding_author"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Other Information Of Corresponding Author:<span className="text-danger">*</span>
+                                                Other Information Of Corresponding Author:
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("other_information_corresponding_author")}
@@ -618,7 +618,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Country <span className="text-danger">*</span>
+                                                Country
 
                                             </FormLabel>
                                             <FormSelect
@@ -697,7 +697,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Telephone<span className="text-danger">*</span>
+                                                Telephone
                                             </FormLabel>
                                             <FormInput
                                                 {...register("telephone")}
@@ -725,7 +725,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Fax<span className="text-danger">*</span>
+                                                Fax
                                             </FormLabel>
                                             <FormInput
                                                 {...register("fax")}
@@ -753,7 +753,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Email-1<span className="text-danger">*</span>
+                                                Email-1
                                             </FormLabel>
                                             <FormInput
                                                 {...register("email_1")}
@@ -781,7 +781,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Email-2<span className="text-danger">*</span>
+                                                Email-2
                                             </FormLabel>
                                             <FormInput
                                                 {...register("email_2")}
@@ -809,7 +809,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Is Equal Contributor <span className="text-danger">*</span>
+                                                Is Equal Contributor
 
                                             </FormLabel>
                                             <FormSelect
