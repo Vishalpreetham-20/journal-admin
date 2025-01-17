@@ -112,10 +112,10 @@ import {
       .object({
         journal_classification_uuid: yup.string().required('Journal Classification is required'),
         journal_name: yup.string().required('Journal name is required'),
-        issn: yup.string().required('ISSN is required'),
+        issn: yup.string().notRequired(),
         // whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
-        whatsapp_number: yup.string().required('WhatsApp number is required'),
-        logo: yup.string().required(),
+        whatsapp_number: yup.string().notRequired(),
+        logo: yup.string().notRequired(),
         journal_slug : yup.string().required("Journal slug is required."),
         is_open_access : yup.string().required('IS open Access is required'),
         is_active: yup.string().required('Status is required')
@@ -137,7 +137,12 @@ import {
       },
     });
   
-    const onSubmit = async (payload: FormData) => {
+    const onSubmit = async (payload: any) => {
+
+      if (payload.whatsapp_number) {
+        payload.whatsapp_number = payload.whatsapp_number.replace(/\+/g, '');
+      }
+
       const result = await trigger();
       if (result) {
         try {
@@ -323,7 +328,7 @@ import {
                                     {/* Journal Logo */}
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                     <div className="input-form lg:col-span-3">
-                                    <h1>Upload Journal Logo here<span className="text-danger">*</span></h1>
+                                    <h1>Upload Journal Logo here</h1>
                                         <ImageUploader
                                             onFileAdded={(img) => getImageFileObject(img)} 
                                             onFileRemoved={(img) => runAfterImageDelete(img)} 
@@ -349,7 +354,7 @@ import {
                                                 htmlFor="last_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                ISSN <span className="text-danger">*</span>
+                                                ISSN
                                             </FormLabel>
                                             <FormInput
                                                 {...register("issn")}
@@ -376,7 +381,7 @@ import {
                                                 htmlFor="mobile"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Wahtsapp Number<span className="text-danger">*</span>
+                                                Wahtsapp Number
                                             </FormLabel>
                                             {/* <FormInput
                                                 {...register("whatsapp_number")}
@@ -391,7 +396,7 @@ import {
                                              <PhoneInput
                                              {...register("whatsapp_number")}
                                              international
-                                             defaultCountry="US"
+                                            //  defaultCountry="US"
                                             value={phone}
                                             className={clsx(
                                                 "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",

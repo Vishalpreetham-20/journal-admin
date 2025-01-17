@@ -162,7 +162,12 @@ function Main() {
     }
   }
 
-  const onSubmit = async (payload: FormData) => {
+  const onSubmit = async (payload: any) => {
+
+    if (payload.whatsapp_number) {
+      payload.whatsapp_number = payload.whatsapp_number.replace(/\+/g, '');
+    }
+
     const result = await trigger();
     if (result) {
       try {

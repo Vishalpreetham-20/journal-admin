@@ -113,8 +113,10 @@ function Main() {
   const navigate = useNavigate();
   const location = useLocation();
   const allPageEditData: FormEditData = location.state;
-  const [pageContent, setPageContent] = useState<string>('');
-  const [pageHeadingSlug, setpageHeadingSlug] = useState("");
+
+  console.log(allPageEditData, "aaaaaaa")
+  const [pageContent, setPageContent] = useState<string>(allPageEditData?.page_content);
+  const [pageHeadingSlug, setpageHeadingSlug] = useState(allPageEditData?.page_heading_slug);
   const [pagenameData, setPageNameData] = useState<PageData[]>([]);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -264,11 +266,11 @@ function Main() {
                           "sm": "mt-2 mr-2",
                           "border-danger": errors.page_menu_uuid,
                         })}
+                        defaultValue={allPageEditData?.page_menu_uuid}
                         aria-label=".form-select-lg example"
                         id="validation-form-1"
                         onChange={(event) => {
                           setValue("page_menu_uuid", event.target.value);
-
                         }}
                       >
                         <option>Select Page</option>
