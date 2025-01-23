@@ -26,6 +26,7 @@ interface onlineSubmitArticleInterface {
     title : string,
     special_issue_title : string,
     classification_uuid : string,
+    journal_name : string,
     suggest_classification : string,
     journal_classification_name : string,
     abstract : string,
