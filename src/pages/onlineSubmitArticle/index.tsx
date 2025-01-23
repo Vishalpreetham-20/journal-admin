@@ -194,6 +194,9 @@ function Main() {
                    Special Issue Title
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
+                   Journal Name
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
                   Classifications
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
@@ -248,6 +251,9 @@ function Main() {
                   </Table.Td>
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                      {item.special_issue_title}
+                  </Table.Td>
+                  <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                     {item.journal_name}
                   </Table.Td>
                   <Table.Td className="box rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                      {item.journal_classification_name}

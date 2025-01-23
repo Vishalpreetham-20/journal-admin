@@ -34,38 +34,38 @@ interface JournalDataInterface {
 }
 interface FormData {
     journal_uuid?: string;
-    volume_issue_uuid?: string;
-    article_type_uuid?: string;
-    article_access_types?: string;
-    month: string;
-    year: string;
-    journal_short_name: string;
+    // volume_issue_uuid?: string;
+    // article_type_uuid?: string;
+    // article_access_types?: string;
+    // month: string;
+    // year: string;
+    // journal_short_name: string;
     article_title: string;
-    slug: string;
-    keyword: string;
-    related_journal_highlights?: any;
-    author_name: string;
-    abstract: string;
-    start_page_number: string;
-    end_page_number: string;
-    received_date: string;
-    manuscript_number: string;
-    editor_assigned: string;
-    pre_qc_number: string;
-    reviewed_date: string;
-    qc_number: string;
-    revised_date: string;
-    revised_manuscript_number: string;
-    accepted_date?: any;
-    published_date: string;
-    article_citation: string;
-    article_copyright: string;
-    sources_of_funding?: any;
-    competing_interests?: string;
-    supplimentory_file?: any;
-    article_old_id?: any;
-    old_pdf_name?: any;
-    image?: any;
+    // slug: string;
+    // keyword: string;
+    // related_journal_highlights?: any;
+    // author_name: string;
+    // abstract: string;
+    // start_page_number: string;
+    // end_page_number: string;
+    // received_date: string;
+    // manuscript_number: string;
+    // editor_assigned: string;
+    // pre_qc_number: string;
+    // reviewed_date: string;
+    // qc_number: string;
+    // revised_date: string;
+    // revised_manuscript_number: string;
+    // accepted_date?: any;
+    // published_date: string;
+    // article_citation: string;
+    // article_copyright: string;
+    // sources_of_funding?: any;
+    // competing_interests?: string;
+    // supplimentory_file?: any;
+    // article_old_id?: any;
+    // old_pdf_name?: any;
+    // image?: any;
 }
 
 interface volumeIssueInterface {
@@ -309,39 +309,37 @@ function Main() {
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
-            volume_issue_uuid: yup.string().required('Volume issue is required'),
-            article_type_uuid: yup.string().required('Article type is required'),
-            article_access_types: yup.string().required('Article access type is required'),
-            month: yup.string().required('Month is required'),
-            year: yup.string().required('Year is required'),
-            journal_short_name: yup.string().required("Journal Short name is required"),
+            volume_issue_uuid: yup.string(),
+            article_type_uuid: yup.string(),
+            article_access_types: yup.string(),
+            month: yup.string(),
+            year: yup.string(),
+            journal_short_name: yup.string(),
             article_title: yup.string().required("Article title is required"),
-            keyword: yup.string().required("Keyword is required"),
-            slug: yup.string().required('Slug is required'),
+            keyword: yup.string(),
+            slug: yup.string(),
             related_journal_highlights: yup
                 .array()
                 .nullable()
                 .transform((value) => {
                     return Array.isArray(value) ? value : [];
-                })
-                .min(1, "At least one Journal Highlight is required")
-                .required("Journal Highlights is required"),
-            author_name: yup.string().required("Author name is required."),
-            abstract: yup.string().required("Abstract is required"),
-            start_page_number: yup.string().required("Start Page number is required"),
-            end_page_number: yup.string().required("End Page number is required."),
-            received_date: yup.string().required("Received Date is required."),
-            manuscript_number: yup.string().required("Manuscript Number is required"),
-            editor_assigned: yup.string().required("Editor Assigned is required"),
-            pre_qc_number: yup.string().required("Pre QC number is required."),
-            reviewed_date: yup.string().required("Reviewed Date is required."),
-            qc_number: yup.string().required("QC number is required"),
-            revised_date: yup.string().required("Revised Date is required"),
-            revised_manuscript_number: yup.string().required("Revised Manuscript number is required."),
+                }),
+            author_name: yup.string(),
+            abstract: yup.string(),
+            start_page_number: yup.string(),
+            end_page_number: yup.string(),
+            received_date: yup.string(),
+            manuscript_number: yup.string(),
+            editor_assigned: yup.string(),
+            pre_qc_number: yup.string(),
+            reviewed_date: yup.string(),
+            qc_number: yup.string(),
+            revised_date: yup.string(),
+            revised_manuscript_number: yup.string(),
             accepted_date: yup.string().notRequired(),
-            published_date: yup.string().required("Published Date is required"),
-            article_citation: yup.string().required("Article citation is required"),
-            article_copyright: yup.string().required("Article copyright is required."),
+            published_date: yup.string(),
+            article_citation: yup.string(),
+            article_copyright: yup.string(),
             sources_of_funding: yup.string().notRequired(),
             // competing_interests : yup.string().required("competing interests is required."),
             competing_interests: yup.string(),
@@ -368,9 +366,11 @@ function Main() {
     const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const { value, checked } = event.target;
         if (checked) {
-            setValue("related_journal_highlights", [...selectedJournals, value]);
+            setValue("related_journal_highlights", [...selectedJournals || [], value]);
         } else {
-            setValue("related_journal_highlights", selectedJournals.filter(uuid => uuid !== value));
+            setValue("related_journal_highlights", Array.isArray(selectedJournals)
+                ? selectedJournals.filter(uuid => uuid !== value)
+                : []);
         }
     };
 
@@ -503,7 +503,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Select Volume & Issue <span className="text-danger">*</span>&nbsp;&nbsp;
+                                                Select Volume & Issue &nbsp;&nbsp;
                                                 {/* <Link to="/articles-volume-and-issue-add">
                                                  <span style={{color:"#0d65ff", fontSize:10,cursor: "pointer"}}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
                                                 </Link> */}
@@ -559,7 +559,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Type <span className="text-danger">*</span>&nbsp;&nbsp;
+                                                Article Type &nbsp;&nbsp;
                                                 {/* <Link to="/article-types-add">
                                                 <span style={{color:"#0d65ff", fontSize:10, cursor: "pointer"}}> + Article Type &gt;&gt;</span>
                                                 </Link> */}
@@ -610,7 +610,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Access Type <span className="text-danger">*</span>
+                                                Article Access Type
 
                                             </FormLabel>
                                             <FormSelect
@@ -647,7 +647,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Month <span className="text-danger">*</span>
+                                                Month
 
                                             </FormLabel>
                                             <FormSelect
@@ -685,7 +685,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Years <span className="text-danger">*</span>
+                                                Years
 
                                             </FormLabel>
                                             <FormSelect
@@ -723,7 +723,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Journal Short Name<span className="text-danger">*</span>
+                                                Enter Journal Short Name
                                             </FormLabel>
                                             <FormInput
                                                 {...register("journal_short_name")}
@@ -781,7 +781,7 @@ function Main() {
                                                     htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Slug<span className="text-danger">*</span>
+                                                    Slug
 
                                                 </FormLabel>
                                                 <FormInput
@@ -812,7 +812,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Keywords<span className="text-danger">*</span>&nbsp;&nbsp;
+                                                Enter Keywords&nbsp;&nbsp;
                                                 <span>(Note : keyword should be separated with commas)</span>
                                             </FormLabel>
                                             <FormTextarea
@@ -839,7 +839,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Related Journal Highlight<span className="text-danger">*</span>
+                                                Related Journal Highlight
                                             </FormLabel>
                                             <div>
                                                 {journalHightLightData.map((journal) => (
@@ -871,7 +871,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Author Names<span className="text-danger">*</span>
+                                                Author Names
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("author_name")}
@@ -893,7 +893,7 @@ function Main() {
                                     {/* Abastract Data */}
                                     <div className="col-span-12 mt-5">
                                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                            Absctract Data<span className="text-danger">*</span>
+                                            Absctract Data
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor
@@ -953,7 +953,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Start Page Number <span className="text-danger">*</span>
+                                                Start Page Number
 
                                             </FormLabel>
                                             <FormInput
@@ -982,7 +982,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                End Page Number <span className="text-danger">*</span>
+                                                End Page Number
 
                                             </FormLabel>
                                             <FormInput
@@ -1012,7 +1012,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Received Date <span className="text-danger">*</span>
+                                                Received Date
 
                                             </FormLabel>
                                             <FormInput
@@ -1041,7 +1041,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Manuscript Number <span className="text-danger">*</span>
+                                                Manuscript Number
 
                                             </FormLabel>
                                             <FormInput
@@ -1071,8 +1071,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Editor Assigned <span className="text-danger">*</span>
-
+                                                Editor Assigned
                                             </FormLabel>
                                             <FormInput
                                                 {...register("editor_assigned")}
@@ -1084,7 +1083,6 @@ function Main() {
                                                 })}
 
                                             />
-
                                             {errors.editor_assigned && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.editor_assigned.message === "string" &&
@@ -1100,7 +1098,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                PreQC No <span className="text-danger">*</span>
+                                                PreQC No
 
                                             </FormLabel>
                                             <FormInput
@@ -1130,7 +1128,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Reviewed Date <span className="text-danger">*</span>
+                                                Reviewed Date
 
                                             </FormLabel>
                                             <FormInput
@@ -1159,7 +1157,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                QC No <span className="text-danger">*</span>
+                                                QC No
 
                                             </FormLabel>
                                             <FormInput
@@ -1189,7 +1187,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Revised Date <span className="text-danger">*</span>
+                                                Revised Date
 
                                             </FormLabel>
                                             <FormInput
@@ -1218,7 +1216,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Revised Manuscript No <span className="text-danger">*</span>
+                                                Revised Manuscript No
 
                                             </FormLabel>
                                             <FormInput
@@ -1249,7 +1247,6 @@ function Main() {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Accepted Date
-
                                             </FormLabel>
                                             <FormInput
                                                 {...register("accepted_date")}
@@ -1259,9 +1256,7 @@ function Main() {
                                                 className={clsx({
                                                     "border-danger": errors.accepted_date,
                                                 })}
-
                                             />
-
                                             {errors.accepted_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.accepted_date.message === "string" &&
@@ -1277,7 +1272,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Published Date <span className="text-danger">*</span>
+                                                Published Date
 
                                             </FormLabel>
                                             <FormInput
@@ -1306,7 +1301,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Article Citation<span className="text-danger">*</span>
+                                                Enter Article Citation
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("article_citation")}
@@ -1332,7 +1327,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Article Copyright<span className="text-danger">*</span>
+                                                Enter Article Copyright
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("article_copyright")}
@@ -1358,7 +1353,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Sources of Funding<span className="text-danger">*</span>
+                                                Enter Sources of Funding
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("sources_of_funding")}
@@ -1415,7 +1410,6 @@ function Main() {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Supplimentory file
-
                                             </FormLabel>
                                             <FormInput
                                                 {...register("supplimentory_file")}
@@ -1444,7 +1438,6 @@ function Main() {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Article Old Id
-
                                             </FormLabel>
                                             <FormInput
                                                 {...register("article_old_id")}
@@ -1473,7 +1466,6 @@ function Main() {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Old PDF Name
-
                                             </FormLabel>
                                             <FormInput
                                                 {...register("old_pdf_name")}
@@ -1502,9 +1494,7 @@ function Main() {
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Browse Image
-
                                             </FormLabel>
-
                                             <ImageUploader
                                                 onFileAdded={(img) => getImageFileObject(img)}
                                                 onFileRemoved={(img) => runAfterImageDelete(img)}

@@ -600,7 +600,8 @@ function Main() {
                     </table>
                   </td>
                   <td style={{ padding: '8px' }}>
-                    {item.fulltexts.length > 0 && <div className="flex items-center">
+                    {/* {item.fulltexts.length > 0 &&  */}
+                    <div className="flex items-center">
                       <input
                         key={item.uuid}
                         id={`move-to-months-${item.uuid}`}
@@ -611,8 +612,10 @@ function Main() {
                         className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                       />
                       <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small style={{ color: "#d68910" }}>({month[Number(item.month)]}-{item.year}) Move to Months</small></label>
-                    </div>}
-                    {item.fulltexts.length > 0 && <div className="flex items-center">
+                    </div>
+                    {/* } */}
+                    {/* {item.fulltexts.length > 0 &&  */}
+                    <div className="flex items-center">
                       <input
                         key={item._id}
                         id={`move-to-articleinpress-${item.uuid}`}
@@ -623,7 +626,8 @@ function Main() {
                         className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                       />
                       <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small style={{ color: "#196f3d" }}>Move to Articleinpress</small></label>
-                    </div>}
+                    </div>
+                    {/* } */}
                     <Link className="flex items-center mr-3" to="/article-edit" state={item}>
                       <FiEdit color="#0000FF" className="mr-2" />&nbsp;
                       <small style={{ color: "#0000FF" }}>Edit article</small>

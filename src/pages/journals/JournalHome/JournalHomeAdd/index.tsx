@@ -37,14 +37,14 @@ interface EditorialBoardData {
 
 interface FormData {
     journal_uuid: string,
-    h_index: string,
-    city_score: string,
-    impact_factor: string,
+    // h_index: string,
+    // city_score: string,
+    // impact_factor: string,
     publication_time: string,
-    processing_time: string,
-    editorial_board_uuid: any,
-    submit_manuscript: string,
-    h_index_description: string,
+    // processing_time: string,
+    // editorial_board_uuid: any,
+    // submit_manuscript: string,
+    // h_index_description: string,
     about_journal: string
 }
 
@@ -144,14 +144,14 @@ function Main() {
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal uuid is required'),
-            h_index: yup.string().required('H-indexis required'),
-            city_score: yup.string().required('CITY SCORE is required'),
-            impact_factor: yup.string().required('Impact factor is required'),
+            h_index: yup.string(),
+            city_score: yup.string(),
+            impact_factor: yup.string(),
             publication_time: yup.string().required('Publication Time required'),
-            processing_time: yup.string().required('Processing_time is required'),
-            editorial_board_uuid: yup.array().min(1, "Editorial Board is required").required("Editorial Board is required"),
-            submit_manuscript: yup.string().required('Submit manuscript is required'),
-            h_index_description: yup.string().required('H-index Description is required'),
+            processing_time: yup.string(),
+            editorial_board_uuid: yup.array(),
+            submit_manuscript: yup.string(),
+            h_index_description: yup.string(),
             about_journal: yup.string().required("About Journal is required")
         })
         .required();
@@ -318,7 +318,7 @@ function Main() {
                                                 htmlFor="last_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Select Editorial Board <span className="text-danger">*</span>
+                                                Select Editorial Board
                                             </FormLabel>
                                             <TomSelect
                                                 {...register("editorial_board_uuid")}
@@ -353,7 +353,7 @@ function Main() {
                                                 htmlFor="h_index"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                H-index <span className="text-danger">*</span>
+                                                H-index
                                             </FormLabel>
                                             <FormInput
                                                 {...register("h_index")}
@@ -381,7 +381,7 @@ function Main() {
                                                 htmlFor="city_score"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Cite Score <span className="text-danger">*</span>
+                                                Cite Score
                                             </FormLabel>
                                             <FormInput
                                                 {...register("city_score")}
@@ -409,7 +409,7 @@ function Main() {
                                                 htmlFor="impact_factor"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Impact Factor <span className="text-danger">*</span>
+                                                Impact Factor
                                             </FormLabel>
                                             <FormInput
                                                 {...register("impact_factor")}
@@ -465,7 +465,7 @@ function Main() {
                                                 htmlFor="processing_time"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Processing Time <span className="text-danger">*</span>
+                                                Processing Time
                                             </FormLabel>
                                             <FormInput
                                                 {...register("processing_time")}
@@ -492,7 +492,7 @@ function Main() {
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                            Submit Manuscript<span className="text-danger">*</span>
+                                            Submit Manuscript
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor
@@ -545,7 +545,7 @@ function Main() {
                                     </div>
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                            H-index Description<span className="text-danger">*</span>
+                                            H-index Description
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor
