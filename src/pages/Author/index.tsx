@@ -17,6 +17,11 @@ import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
 import moment from "moment";
 import React from "react";
 
+type AuthorListProps = {
+  id: any;
+  children?: React.ReactNode; // Optional children prop
+};
+
 interface JournalDataInterface{
   _id : string,
   journal_name : string,
@@ -127,6 +132,70 @@ function Main() {
     }
     journalList();
   },[])
+
+  const AuthorListDataCheck: React.FC<AuthorListProps> = ({ id, children }) => {
+    const [authorData, setAuthorData] = React.useState<string>("");
+  
+    React.useEffect(() => {
+      const fetchData = async () => {
+        try {
+          const accessToken = localStorage.getItem("accessToken");
+          const response = await fetch(`${API_BASE_URL}/admin/authorListByArticle/${articleUUID}`, {
+            method: "GET",
+            headers: {
+              authorization: `Bearer ${accessToken}`,
+            },
+          });
+  
+          if (!response.ok) {
+            const errorMessage = await response.text();
+            throw new Error(JSON.parse(errorMessage).message);
+          }
+  
+          const data = await response.json();
+          data.data.map((ii: any, indd: any) => {
+            if(ii.uuid === id){
+              setAuthorData(indd + 1)
+            }
+          })
+          // setAuthorData(`Author: ${id}`);
+        } catch (error: any) {
+          // setAuthorData("Error fetching author");
+          toastFailed(error.message);
+        }
+      };
+  
+      fetchData();
+    }, [id]);
+  
+    return (
+      <span>
+        {authorData}
+        {/* {children && <div>{children}</div>} */}
+      </span>
+    );
+  };
+  // const authorListDataCheck = async(id: any)=>{
+  //   try {
+  //     const accessToken = localStorage.getItem('accessToken');    
+  //     const response = await fetch(`${API_BASE_URL}/admin/authorListByArticle/${id}`, {
+  //       method: 'GET',
+  //       headers: {
+  //         'authorization': `Bearer ${accessToken}`
+  //       }
+  //     });
+
+  //     if (!response.ok) {
+  //       const errorMessage = await response.text();
+  //       throw new Error(JSON.parse(errorMessage).message);
+  //     }
+  //     const data = await response.json();
+  //     return `Author: ${id}`
+  //     // setAuthorList(data?.data);
+  //   } catch (error:any) {
+  //     toastFailed(error.message);
+  //   }
+  // }
   // Handle page change
   const handlePageChange = (page:number) => {
     setCurrentPage(page);
@@ -356,9 +425,13 @@ function Main() {
                         {item?.anchor_ids?.length > 0 && item.is_anchor_id_required_at_affiliation === true && (
                             <small>
                               <span>
+                                
                                 {item.anchor_ids.map((it: any, ind: number) => (
-                                  <React.Fragment key={index}>
-                                    {ind + 1}
+                                  <React.Fragment key={ind}>
+                                    {/* {ind + 1}
+                                    {ind < item.anchor_ids.length - 1 && ', '} */}
+                                    {/* {authorListDataCheck(it)} */}
+                                    <AuthorListDataCheck id={it} />
                                     {ind < item.anchor_ids.length - 1 && ', '}
                                   </React.Fragment>
                                 ))}
