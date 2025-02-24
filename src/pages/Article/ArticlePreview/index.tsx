@@ -156,12 +156,16 @@ function Main() {
   const [articleMovetoMonths, setArticleMovetoMonths] = useState<ArticleMovetoMonths[]>([]);
 
 
+  
+
   useEffect(() => {
     if (encodedData) {
       const decodedData = Base64.decode(encodedData);
       setJournalId(decodedData);
     }
   }, [encodedData]);
+
+  
 
   const [currentPage, setCurrentPage] = useState<number>(1);
 
@@ -181,6 +185,9 @@ function Main() {
     "July", "August", "September", "October", "November", "December"
   ];
 
+
+  console.log(articlePreviewListData,"dddd");
+  
   useEffect(() => {
     const journalList = async () => {
       try {
