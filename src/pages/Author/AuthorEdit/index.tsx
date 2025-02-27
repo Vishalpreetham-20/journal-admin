@@ -222,6 +222,7 @@ function Main() {
         register,
         handleSubmit,
         trigger,
+        watch,
         setValue,
         formState: { errors },
     } = useForm({
@@ -349,7 +350,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Auhtor Affiliation Equals to: <span className="text-danger">*</span>
+                                                Author Affiliation Equals to: <span className="text-danger">*</span>
 
                                             </FormLabel>
                                             <FormSelect
@@ -361,7 +362,7 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
-                                                defaultValue={authorEditData.author_affiliation_equal_to}
+                                                value={watch("author_affiliation_equal_to") || ""}
                                                 onChange={(event) => {
                                                     if (event.target.value != "") {
                                                         selectedAuthorAffliation(event.target.value)
