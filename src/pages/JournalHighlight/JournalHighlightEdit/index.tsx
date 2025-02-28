@@ -138,7 +138,7 @@ function Main() {
                     method: 'GET',
                     headers: {
                         'authorization': `Bearer ${accessToken}`
-                    }
+                        }
                 });
 
                 if (!response.ok) {
