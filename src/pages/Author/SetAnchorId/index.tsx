@@ -84,58 +84,60 @@ function Main() {
 
   const dataId: dataID = location.state;
   console.log(dataId, 'dataIddataId');
-  // const [selectedOptions, setSelectedOptions] = useState<string[]>(dataId.anchor_ids);
+  const [selectedOptions, setSelectedOptions] = useState<string[]>(dataId.anchor_ids);
   const [articleUUID, setArticleUUID] = useState(dataId?.article_uuid);
   const [journalUUIDS, setJournalUUIDS] = useState(dataId?.journal_uuid);
   const journal: any = journalData.find(j => j.uuid === journalUUIDS);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
 
 
-  // const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   const value = event.target.value;
-  //   console.log(value, "jhdsjkfhkjdshj");
-
-  //   const updatedOptions = selectedOptions.includes(value)
-  //     ? selectedOptions.filter((item) => item !== value)
-  //     : [...selectedOptions, value];
-  //   setSelectedOptions(updatedOptions);
-  //   setValue('anchor_ids', updatedOptions);
-  // };
-
-  const [selectedOptions, setSelectedOptions] = useState<Record<number, string>>(
-    Object.fromEntries(dataId.anchor_ids.map((uuid, idx) => [idx + 1, uuid]))
-  );
-
-  // Handle checkbox selection
-  const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>, index: number) => {
+  const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
+    console.log(value, "jhdsjkfhkjdshj");
 
-    setSelectedOptions((prevState) => {
-      const updatedOptions = { ...prevState };
-
-      if (Object.values(updatedOptions).includes(value)) {
-        // Remove selection
-        const keyToRemove = Object.keys(updatedOptions).find(
-          (key) => updatedOptions[Number(key)] === value
-        );
-        if (keyToRemove) {
-          delete updatedOptions[Number(keyToRemove)];
-        }
-      } else {
-        // Add new selection
-        updatedOptions[index] = value;
-      }
-
-      console.log(updatedOptions, "Updated Selection");
-
-      // Ensure form values are updated correctly
-      setTimeout(() => {
-        setValue("anchor_ids", Object.values(updatedOptions));
-      }, 0);
-
-      return updatedOptions;
-    });
+    const updatedOptions = selectedOptions.includes(value)
+      ? selectedOptions.filter((item) => item !== value)
+      : [...selectedOptions, value];
+    setSelectedOptions(updatedOptions);
+    setValue('anchor_ids', updatedOptions);
+    console.log(updatedOptions,"updateOptions");
+    
   };
+
+  // const [selectedOptions, setSelectedOptions] = useState<Record<number, string>>(
+  //   Object.fromEntries(dataId.anchor_ids.map((uuid, idx) => [idx + 1, uuid]))
+  // );
+
+  // // Handle checkbox selection
+  // const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>, index: number) => {
+  //   const value = event.target.value;
+
+  //   setSelectedOptions((prevState) => {
+  //     const updatedOptions = { ...prevState };
+
+  //     if (Object.values(updatedOptions).includes(value)) {
+  //       // Remove selection
+  //       const keyToRemove = Object.keys(updatedOptions).find(
+  //         (key) => updatedOptions[Number(key)] === value
+  //       );
+  //       if (keyToRemove) {
+  //         delete updatedOptions[Number(keyToRemove)];
+  //       }
+  //     } else {
+  //       // Add new selection
+  //       updatedOptions[index] = value;
+  //     }
+
+  //     console.log(updatedOptions, "UpdatedSelection");
+
+  //     // Ensure form values are updated correctly
+  //     setTimeout(() => {
+  //       setValue("anchor_ids", Object.values(updatedOptions));
+  //     }, 0);
+
+  //     return updatedOptions;
+  //   });
+  // };
 
 
 
@@ -242,34 +244,34 @@ function Main() {
               {/* BEGIN: Validation Form */}
               <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                 {authorLists.map((option, index) => (
-                  // <>
-                  //   <div key={option.uuid}>
-                  //     <label>
-                  //       <input
-                  //         type="checkbox"
-                  //         value={option.uuid}
-                  //         checked={selectedOptions.includes(option.uuid)}
-                  //         onChange={handleCheckboxChange}
-                  //       />&nbsp;&nbsp;&nbsp;
-                  //       {index + 1}{option.author_name}, <b>Department:</b>{option.department}
-                  //     </label>
-                  //   </div><br />
-                  // </>
                   <>
                     <div key={option.uuid}>
                       <label>
                         <input
                           type="checkbox"
                           value={option.uuid}
-                          checked={Object.values(selectedOptions).includes(option.uuid)}
-                          onChange={(e) => handleCheckboxChange(e, index + 1)}
-                        />
-                        &nbsp;&nbsp;&nbsp;
-                        {index + 1} {option.author_name}, <b>Department:</b> {option.department}
+                          checked={selectedOptions.includes(option.uuid)}
+                          onChange={handleCheckboxChange}
+                        />&nbsp;&nbsp;&nbsp;
+                        {index + 1}{option.author_name}, <b>Department:</b>{option.department}
                       </label>
-                    </div>
-                    <br />
+                    </div><br />
                   </>
+                  // <>
+                  //   <div key={option.uuid}>
+                  //     <label>
+                  //       <input
+                  //         type="checkbox"
+                  //         value={option.uuid}
+                  //         checked={Object.values(selectedOptions).includes(option.uuid)}
+                  //         onChange={(e) => handleCheckboxChange(e, index + 1)}
+                  //       />
+                  //       &nbsp;&nbsp;&nbsp;
+                  //       {index + 1} {option.author_name}, <b>Department:</b> {option.department}
+                  //     </label>
+                  //   </div>
+                  //   <br />
+                  // </>
                 ))}
 
 
