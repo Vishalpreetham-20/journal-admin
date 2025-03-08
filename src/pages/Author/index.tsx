@@ -92,6 +92,9 @@ function Main() {
   //   dispatch(authorList(currentPage,itemsPerPage,search,articleUUID,journalUUID))
   // },[currentPage,itemsPerPage,search])
 
+ 
+ 
+
   useEffect(() => {
     if (encodedData) {
       try {
@@ -408,6 +411,8 @@ function Main() {
           </Table.Thead>
           <Table.Tbody>
             {map(authorListData, (item, index) => {
+              console.log(item,"hhh");
+              
 
               return (
                 <Table.Tr key={index} className="intro-x">
