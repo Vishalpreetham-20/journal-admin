@@ -177,6 +177,9 @@ function Main() {
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
   const articlePreviewListData: ArticlePreviewInterface[] = useSelector((state: RootState) => (state.articlePreview?.articlePreviewData != undefined) ? state.articlePreview?.articlePreviewData : []);
 
+
+  console.log(articlePreviewListData,"articlePreview")
+
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [classificationUUID, setClassificationUUID] = useState("");
 
@@ -187,6 +190,9 @@ function Main() {
 
 
   console.log(articlePreviewListData,"dddd");
+  
+  
+
   
   useEffect(() => {
     const journalList = async () => {

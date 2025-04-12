@@ -34,7 +34,9 @@ import {
     const [journalId, setJournalId] = useState(location.state.uuid);
     const [journalUUID, setJournalUUID] = useState(location.state.journal_uuid);
     const [uploadFileName,setUploadFileName] = useState("No File Choosen");
-    console.log("journalId : ",journalId)
+   
+    
+    
    const schema = yup
       .object({
         pdf: yup.string().required()
@@ -157,7 +159,7 @@ import {
                                         // className="flex flex-col w-full sm:flex-row"
                                     >
                                         &gt;&gt;Upload Pdf For:<span className="text-danger">*</span><br/>
-                                        <span style={{color:"#6495ED"}}>Awareness and Knowledge of patients about dental implants as choice to Replace Missing Teeth in king Abdullah Medical City Makkah, Saudi Arbia</span>
+                                        <span style={{color:"#6495ED"}}>{location?.state?.article_title}</span>
                                     
                                     </FormLabel>
                                     <FormInput

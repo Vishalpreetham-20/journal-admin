@@ -528,7 +528,7 @@ function Main() {
                                                     },
                                                 }}
                                                 editor={ClassicExtended}
-                                                // data={manuscriptData}
+                                                data={manuscriptData}
                                                 onChange={(event: any, editor: any) => {
                                                     const data = editor.getData();
                                                     setManuScriptData(data);
@@ -636,7 +636,7 @@ function Main() {
                                                 },
                                             }}
                                             editor={ClassicExtended}
-                                            // data={aboutJournalData}
+                                            data={aboutJournalData}
                                             onChange={(event: any, editor: any) => {
                                                 const data = editor.getData();
                                                 setAboutJournalData(data);

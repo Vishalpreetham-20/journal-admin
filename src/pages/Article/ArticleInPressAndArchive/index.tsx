@@ -483,8 +483,8 @@ function Main() {
                       {item.article_title}
                     </small>
                     <br />
-                    Article Type: {item.article_types[0].name} <br />
-                    Author(s): {item.author_name} <br />
+                    Article Type: {item?.article_types?.[0]?.name} <br />
+                    Author(s): {item?.author_name} <br />
                     {/* <Link to="/articles-add-doi" state={item}> */}
                     <a href={`/articles-add-doi?article=${Base64.encode(JSON.stringify({ _id: item._id, journal_uuid: item.journal_uuid, article_title: item.article_title, doi: item.doi, uuid: item.uuid }))}`} target="_blank" rel="noopener noreferrer">
                       <Button variant="danger">
