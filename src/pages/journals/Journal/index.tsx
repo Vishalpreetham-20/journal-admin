@@ -233,7 +233,7 @@ function Main() {
                 is open Access
               </Table.Th>
               <Table.Th className="text-center border-b-0 whitespace-nowrap">
-                Wahtsapp No.
+                Whatsapp No.
               </Table.Th>
               <Table.Th className="text-center border-b-0 whitespace-nowrap">
                 Status
@@ -403,7 +403,8 @@ function Main() {
                         </div>
                         <hr className="mt-2 mb-2" />
                         <div className="flex items-center justify-between w-full">
-                          <small>Aims And Scope</small>
+                          {/* <small>Aims And Scope</small> */}
+                          <small>Indexing</small>
                           <a href={`/journal-aims-and-scope?journalUUID=${Base64.encode(JSON.stringify({ uuid: item.uuid, journal_name: item.journal_name }))}`} target="_blank" rel="noopener noreferrer">
                             {/* <Link className="flex items-center" to="/journal-aims-and-scope" state={item}> */}
                             <FiEdit style={{ color: 'blue' }} />

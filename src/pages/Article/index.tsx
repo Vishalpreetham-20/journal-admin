@@ -272,6 +272,12 @@ function Main() {
                   Title
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
+                  Article Title
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
+                  Author name
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
                   Volume
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
@@ -295,12 +301,23 @@ function Main() {
                         <small>{index + 1}</small>
                     </div>
                   </Table.Td>
-                  <Table.Td className="box w-100 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     {/* <div className="flex"> */}
                         <small style={{color:'#0000FF'}}>{item.journal_short_name}</small><br />
                         <small>Page Num : {item.start_page_number}-{item.end_page_number}</small>
                     {/* </div> */}
                   </Table.Td>
+                  <Table.Td  className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div className="flex">
+                        <small>{item.article_title}</small>
+                    </div>
+                  </Table.Td>
+                  <Table.Td  className="box  w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    <div className="flex">
+                        <small>{item.author_name}</small>
+                    </div>
+                  </Table.Td>
+                  
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                      Volume {(item.volume_issue.length>0)?item.volume_issue[0].volume:""} & Issue {(item.volume_issue.length>0)?item.volume_issue[0].issue:""}
                   </Table.Td>

@@ -350,7 +350,7 @@ import {
                                                 htmlFor="mobile"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Wahtsapp Number<span className="text-danger">*</span>
+                                                Whatsapp Number<span className="text-danger">*</span>
                                             </FormLabel>
                                             {/* <FormInput
                                                 {...register("whatsapp_number")}

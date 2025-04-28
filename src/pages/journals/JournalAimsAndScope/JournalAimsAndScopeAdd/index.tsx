@@ -197,7 +197,7 @@ function Main() {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                            <b style={{ color: "green" }}>{journalData?.journal_name}</b>  ADD/EDIT Aims and Scope
+                            <b style={{ color: "green" }}>{journalData?.journal_name}</b>  ADD/EDIT Indexing
                         </h2>
                         <Link to="/journals">
                             <Button variant="primary">
