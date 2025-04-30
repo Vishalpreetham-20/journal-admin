@@ -145,6 +145,12 @@ interface ArticleMovetoMonths {
   is_move_to_months: boolean
 }
 
+// Define interface for grouped articles
+interface GroupedArticles {
+  volume: string;
+  issue: string;
+  articles: ArticlePreviewInterface[];
+}
 
 function Main() {
   const navigate = useNavigate();
@@ -156,7 +162,7 @@ function Main() {
   const [articleMovetoMonths, setArticleMovetoMonths] = useState<ArticleMovetoMonths[]>([]);
 
 
-  
+
 
   useEffect(() => {
     if (encodedData) {
@@ -165,7 +171,7 @@ function Main() {
     }
   }, [encodedData]);
 
-  
+
 
   const [currentPage, setCurrentPage] = useState<number>(1);
 
@@ -178,7 +184,7 @@ function Main() {
   const articlePreviewListData: ArticlePreviewInterface[] = useSelector((state: RootState) => (state.articlePreview?.articlePreviewData != undefined) ? state.articlePreview?.articlePreviewData : []);
 
 
-  console.log(articlePreviewListData,"articlePreview")
+  console.log(articlePreviewListData, "articlePreview")
 
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [classificationUUID, setClassificationUUID] = useState("");
@@ -189,11 +195,34 @@ function Main() {
   ];
 
 
-  console.log(articlePreviewListData,"dddd");
-  
-  
+  console.log(articlePreviewListData, "dddd");
 
-  
+
+
+
+  // Group articles by volume and issue
+  const groupedArticlesArray: GroupedArticles[] = React.useMemo(() => {
+    const grouped = articlePreviewListData.reduce(
+      (acc: Record<string, GroupedArticles>, item: ArticlePreviewInterface) => {
+        const volume = item.volume_issue.length > 0 ? item.volume_issue[0].volume : "";
+        const issue = item.volume_issue.length > 0 ? item.volume_issue[0].issue : "";
+        const key = `${volume}-${issue}`;
+        if (!acc[key]) {
+          acc[key] = { volume, issue, articles: [] };
+        }
+        acc[key].articles.push(item);
+        return acc;
+      },
+      {} as Record<string, GroupedArticles>
+    );
+    return Object.values(grouped).sort((a, b) => {
+      const volumeComparison = parseInt(a.volume || "0") - parseInt(b.volume || "0");
+      if (volumeComparison !== 0) return volumeComparison;
+      return parseInt(a.issue || "0") - parseInt(b.issue || "0");
+    });
+  }, [articlePreviewListData]);
+
+
   useEffect(() => {
     const journalList = async () => {
       try {
@@ -359,194 +388,279 @@ function Main() {
 
       {/* BEGIN: Data List */}
       <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{ width: '100%', overflowX: 'auto' }}>
-        <Table className="border-separate overflow-auto border-spacing-y-[10px] -mt-2" style={{ backgroundColor: 'white', padding: 10 }}>
-          {articlePreviewListData !== undefined && map(articlePreviewListData, (item, index) => (
-            <React.Fragment key={index}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid #ddd' }}>
-                  <td colSpan={3}>Volume {(item.volume_issue.length > 0) ? item.volume_issue[0].volume : ""} , Issue {(item.volume_issue.length > 0) ? item.volume_issue[0].issue : ""}</td>
-                </tr>
-              </thead>
-              <tbody>
-                <tr style={{ borderBottom: '1px solid #ddd', backgroundColor: "#DCDCDC" }}>
-                  <td style={{ borderRight: '1px solid #ddd', padding: '8px' }}>{index + 1}</td>
-                  <td style={{ borderRight: '1px solid #ddd', padding: '8px' }}>
-                    <small style={{ color: '#0000FF' }}>
-                      {item.article_title}
-                    </small>
-                    <br />
-                    Article Type: {item.article_types[0].name} <br />
-                    Author(s): {item.author_name} <br />
-                    {/* <Link to="/articles-add-doi" state={item}> */}
-                    <a href={`/articles-add-doi?article=${Base64.encode(JSON.stringify({ _id: item._id, journal_uuid: item.journal_uuid, article_title: item.article_title, doi: item.doi, uuid: item.uuid }))}`} target="_blank" rel="noopener noreferrer">
-                      <Button variant="danger">
-                        ADD DOI &gt;&gt;
-                      </Button>
-                    </a>
-                    DOI : {item.doi}
-                    {/* </Link>  */}
-                    <br />
-                    <small>Article Published date: {moment(item.published_date).format("DD/MM/YYYY")}</small> &#8739;
-                    <small>Page Num {item.start_page_number} - {item.end_page_number}</small> &#8739;
-                    <small>Old Article id: {item.article_old_id || '0'}</small>
-                    <table style={{ borderCollapse: 'collapse', border: '1px solid black' }}>
-                      <tbody>
-                        <tr>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="">
-                              Abstract &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                            </Link>
-                          </th>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="/html-preview" state={item}>
-                              HTML &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                            </Link>
-                          </th>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            {item.pdf && <a
-                              href={item.pdf_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{ textDecoration: 'none', color: 'inherit' }}
-                            >
-                              PDF &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                            </a>}
-                            {!item.pdf && <Link to="">
-                              PDF &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                            </Link>}
-                          </th>
-
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="/upload-pdf" state={item}>
-                              <span style={{ display: 'flex' }}>Upload PDF <FiUpload color="" /></span>
-                            </Link>
-                          </th>
-                          {item.authors.length > 0 && <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            {/* <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
-                            <a href={`/author-list?data=${encodeURIComponent(btoa(JSON.stringify({ article_uuid: item.uuid, journal_uuid: item.journal_uuid })))}`} target="_blank" rel="noopener noreferrer">
-                              Authors &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                            </a>
-                            {/* </Link> */}
-                          </th>}
-                          {item.authors.length <= 0 && <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            {/* <Link to="/author-list" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
-                            <a href={`/author-list?data=${encodeURIComponent(btoa(JSON.stringify({ article_uuid: item.uuid, journal_uuid: item.journal_uuid })))}`} target="_blank" rel="noopener noreferrer">
-                              Authors &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                            </a>
-                            {/* </Link> */}
-                          </th>}
-                          {item.fulltexts.length > 0 && <th style={{ padding: '5px' }}>
-                            <a href={`/full-text?data=${encodeURIComponent(btoa(JSON.stringify({ article_uuid: item.uuid, journal_uuid: item.journal_uuid })))}`} target="_blank" rel="noopener noreferrer">
-                              {/* <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
-                              Fulltext Content &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                              {/* </Link> */}
-                            </a>
-                          </th>}
-                          {item.fulltexts.length <= 0 && <th style={{ padding: '5px' }}>
-                            <a href={`/full-text?data=${encodeURIComponent(btoa(JSON.stringify({ article_uuid: item.uuid, journal_uuid: item.journal_uuid })))}`} target="_blank" rel="noopener noreferrer">
-                              {/* <Link to="/full-text" state={{article_uuid : item.uuid,journal_uuid: item.journal_uuid}}> */}
-                              Fulltext Content &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                              {/* </Link> */}
-                            </a>
-                          </th>}
-                        </tr>
-
-                      </tbody>
-                    </table>
-                    <table style={{ borderCollapse: 'collapse', border: '1px solid black' }}>
-                      <tbody>
-                        <tr>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="/new-format" state={{ article_uuid: item.uuid, journal_uuid: item.journal_uuid }}>
-                              Is Converted into new format
-                            </Link>
-                          </th>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            {item.is_converted_into_new_format && <>
-                              Yes &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                            </>}
-                            {!item.is_converted_into_new_format && <>
-                              No &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                            </>}
-                          </th>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="/qc-approval" state={{ article_uuid: item.uuid, journal_uuid: item.journal_uuid }}>
-                              QC Approval
-                            </Link>
-                          </th>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            {item.is_qc_approval && <>
-                              Yes &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                            </>}
-                            {!item.is_qc_approval && <>
-                              No &nbsp;<span style={{ color: 'red' }}>&#10006;</span>
-                            </>}
-                          </th>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="/remarks" state={{ article_uuid: item.uuid, journal_uuid: item.journal_uuid }}>
-                              Remarks
-                            </Link>
-                          </th>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </td>
-                  <td style={{ padding: '8px' }}>
-                    {/* {item.fulltexts.length > 0 &&  */}
-                    <div className="flex items-center">
-                      <input
-                        key={item.uuid}
-                        id={`move-to-months-${item.uuid}`}
-                        type="checkbox"
-                        // checked={item.is_move_to_months === true}
-                        defaultChecked={item.is_move_to_months === true}
-                        onChange={(e) => handleCheckboxChange(e, item.uuid, 'updateArticleMovetoMonths')}
-                        value=""
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                      />
-                      <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small style={{ color: "#d68910" }}>({month[Number(item.month)]}-{item.year}) Move to Months</small></label>
-                    </div>
-                    {/* } */}
-                    {/* {item.fulltexts.length > 0 &&  */}
-                    <div className="flex items-center">
-                      <input
-                        key={item._id}
-                        id={`move-to-articleinpress-${item.uuid}`}
-                        //  checked={item.is_move_to_articleinpress === true}
-                        defaultChecked={item.is_move_to_articleinpress === true}
-                        onChange={(e) => handleCheckboxChange(e, item.uuid, 'updateArticleinpress')}
-                        type="checkbox"
-                        value=""
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                      />
-                      <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small style={{ color: "#196f3d" }}>Move to Articleinpress</small></label>
-                    </div>
-                     {/* } */}
-                    <Link className="flex items-center mr-3" to="/article-edit" state={item}>
-                      <FiEdit color="#0000FF" className="mr-2" />&nbsp;
-                      <small style={{ color: "#0000FF" }}>Edit article</small>
-                    </Link>
-                    <br />
-                    <div className="flex items-center">
-                      <input
-                        key={item.uuid}
-                        id={`current-issue-highlight-${item.uuid}`}
-                        type="checkbox"
-                        checked={item.is_current_issue_highlight === true}
-                        onChange={(e) => handleCheckboxCurrentIssue(e, item.uuid)}
-                        value=""
-                        className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                      />
-                      <label htmlFor="checked-checkbox" className="ms-2 text-sm "><small style={{ color: "#0e6655" }}>current issue highlight</small></label>
-                    </div>
-                    {/* <small style={{ color: "#c0392b" }}> [Full text Should be completed/ <br/>Article count should be &gt;=5]</small> */}
-                  </td>
-                </tr>
-              </tbody>
-            </React.Fragment>
-          ))}
-          {articlePreviewListData == undefined || articlePreviewListData.length == 0 && <center>No Record Found</center>}
-
+        <Table
+          className="border-separate overflow-auto border-spacing-y-[10px] -mt-2"
+          style={{ backgroundColor: "white", padding: 10 }}
+        >
+          {groupedArticlesArray.length > 0 ? (
+            map(groupedArticlesArray, (group: GroupedArticles, groupIndex: number) => (
+              <React.Fragment key={groupIndex}>
+                <thead>
+                  <tr style={{ borderBottom: "1px solid #ddd" }}>
+                    <td colSpan={3}>Volume {group.volume} , Issue {group.issue}</td>
+                  </tr>
+                </thead>
+                <tbody>
+                  {map(group.articles, (item: ArticlePreviewInterface, index: number) => (
+                    <tr
+                      key={index}
+                      style={{ borderBottom: "1px solid #ddd", backgroundColor: "#DCDCDC" }}
+                    >
+                      <td style={{ borderRight: "1px solid #ddd", padding: "8px" }}>{index + 1}</td>
+                      <td style={{ borderRight: "1px solid #ddd", padding: "8px" }}>
+                        <small style={{ color: "#0000FF" }}>{item.article_title}</small>
+                        <br />
+                        Article Type: {item.article_types?.length > 0 ? item.article_types[0].name : "Unknown"} <br />
+                        Author(s): {item.author_name || "Unknown"} <br />
+                        <a
+                          href={`/articles-add-doi?article=${Base64.encode(
+                            JSON.stringify({
+                              _id: item._id,
+                              journal_uuid: item.journal_uuid,
+                              article_title: item.article_title,
+                              doi: item.doi,
+                              uuid: item.uuid,
+                            })
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Button variant="danger">ADD DOI &gt;&gt;</Button>
+                        </a>
+                        DOI : {item.doi || "N/A"}
+                        <br />
+                        <small>
+                          Article Published date: {moment(item.published_date).format("DD/MM/YYYY") || "N/A"}
+                        </small>{" "}
+                        ∣
+                        <small>
+                          Page Num {item.start_page_number || "N/A"} - {item.end_page_number || "N/A"}
+                        </small>{" "}
+                        ∣
+                        <small>Old Article id: {item.article_old_id || "0"}</small>
+                        <table style={{ borderCollapse: "collapse", border: "1px solid black" }}>
+                          <tbody>
+                            <tr>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <Link to="">Abstract <span style={{ color: "green" }}>✔</span></Link>
+                              </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <Link to="/html-preview" state={item}>
+                                  HTML <span style={{ color: "green" }}>✔</span>
+                                </Link>
+                              </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                {item.pdf ? (
+                                  <a
+                                    href={item.pdf_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{ textDecoration: "none", color: "inherit" }}
+                                  >
+                                    PDF <span style={{ color: "green" }}>✔</span>
+                                  </a>
+                                ) : (
+                                  <Link to="">
+                                    PDF <span style={{ color: "red" }}>✖</span>
+                                  </Link>
+                                )}
+                              </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <Link to="/upload-pdf" state={item}>
+                                  <span style={{ display: "flex" }}>
+                                    Upload PDF <FiUpload color="" />
+                                  </span>
+                                </Link>
+                              </th>
+                              {item.authors.length > 0 ? (
+                                <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                  <a
+                                    href={`/author-list?data=${encodeURIComponent(
+                                      btoa(
+                                        JSON.stringify({
+                                          article_uuid: item.uuid,
+                                          journal_uuid: item.journal_uuid,
+                                        })
+                                      )
+                                    )}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Authors <span style={{ color: "green" }}>✔</span>
+                                  </a>
+                                </th>
+                              ) : (
+                                <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                  <a
+                                    href={`/author-list?data=${encodeURIComponent(
+                                      btoa(
+                                        JSON.stringify({
+                                          article_uuid: item.uuid,
+                                          journal_uuid: item.journal_uuid,
+                                        })
+                                      )
+                                    )}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Authors <span style={{ color: "red" }}>✖</span>
+                                  </a>
+                                </th>
+                              )}
+                              {item.fulltexts.length > 0 ? (
+                                <th style={{ padding: "5px" }}>
+                                  <a
+                                    href={`/full-text?data=${encodeURIComponent(
+                                      btoa(
+                                        JSON.stringify({
+                                          article_uuid: item.uuid,
+                                          journal_uuid: item.journal_uuid,
+                                        })
+                                      )
+                                    )}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Fulltext Content <span style={{ color: "green" }}>✔</span>
+                                  </a>
+                                </th>
+                              ) : (
+                                <th style={{ padding: "5px" }}>
+                                  <a
+                                    href={`/full-text?data=${encodeURIComponent(
+                                      btoa(
+                                        JSON.stringify({
+                                          article_uuid: item.uuid,
+                                          journal_uuid: item.journal_uuid,
+                                        })
+                                      )
+                                    )}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Fulltext Content <span style={{ color: "red" }}>✖</span>
+                                  </a>
+                                </th>
+                              )}
+                            </tr>
+                          </tbody>
+                        </table>
+                        <table style={{ borderCollapse: "collapse", border: "1px solid black" }}>
+                          <tbody>
+                            <tr>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <Link
+                                  to="/new-format"
+                                  state={{ article_uuid: item.uuid, journal_uuid: item.journal_uuid }}
+                                >
+                                  Is Converted into new format
+                                </Link>
+                              </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                {item.is_converted_into_new_format ? (
+                                  <>
+                                    Yes <span style={{ color: "green" }}>✔</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    No <span style={{ color: "red" }}>✖</span>
+                                  </>
+                                )}
+                              </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <Link
+                                  to="/qc-approval"
+                                  state={{ article_uuid: item.uuid, journal_uuid: item.journal_uuid }}
+                                >
+                                  QC Approval
+                                </Link>
+                              </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                {item.is_qc_approval ? (
+                                  <>
+                                    Yes <span style={{ color: "green" }}>✔</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    No <span style={{ color: "red" }}>✖</span>
+                                  </>
+                                )}
+                              </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <Link
+                                  to="/remarks"
+                                  state={{ article_uuid: item.uuid, journal_uuid: item.journal_uuid }}
+                                >
+                                  Remarks
+                                </Link>
+                              </th>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </td>
+                      <td style={{ padding: "8px" }}>
+                        <div className="flex items-center">
+                          <input
+                            key={item.uuid}
+                            id={`move-to-months-${item.uuid}`}
+                            type="checkbox"
+                            defaultChecked={item.is_move_to_months === true}
+                            onChange={(e) => handleCheckboxChange(e, item.uuid, "updateArticleMovetoMonths")}
+                            value=""
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                          />
+                          <label htmlFor={`move-to-months-${item.uuid}`} className="ms-2 text-sm">
+                            <small style={{ color: "#d68910" }}>
+                              ({month[Number(item.month)]}-{item.year}) Move to Months
+                            </small>
+                          </label>
+                        </div>
+                        <div className="flex items-center">
+                          <input
+                            key={item._id}
+                            id={`move-to-articleinpress-${item.uuid}`}
+                            defaultChecked={item.is_move_to_articleinpress === true}
+                            onChange={(e) => handleCheckboxChange(e, item.uuid, "updateArticleinpress")}
+                            type="checkbox"
+                            value=""
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                          />
+                          <label htmlFor={`move-to-articleinpress-${item.uuid}`} className="ms-2 text-sm">
+                            <small style={{ color: "#196f3d" }}>Move to Articleinpress</small>
+                          </label>
+                        </div>
+                        <Link className="flex items-center mr-3" to="/article-edit" state={item}>
+                          <FiEdit color="#0000FF" className="mr-2" />
+                          <small style={{ color: "#0000FF" }}>Edit article</small>
+                        </Link>
+                        <br />
+                        <div className="flex items-center">
+                          <input
+                            key={item.uuid}
+                            id={`current-issue-highlight-${item.uuid}`}
+                            type="checkbox"
+                            checked={item.is_current_issue_highlight === true}
+                            onChange={(e) => handleCheckboxCurrentIssue(e, item.uuid)}
+                            value=""
+                            className="w-4 h-4 text-blue-600 bg-gray-100 border-2 border-grey rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                          />
+                          <label htmlFor={`current-issue-highlight-${item.uuid}`} className="ms-2 text-sm">
+                            <small style={{ color: "#0e6655" }}>current issue highlight</small>
+                          </label>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </React.Fragment>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={3}>
+                <center>No Record Found</center>
+              </td>
+            </tr>
+          )}
         </Table>
         <div className="bg-gray-100 text-gray-800 rounded-md p-4 shadow-lg sticky bottom-0 left-0 right-0 flex items-center">
           {/* {articleMovetoMonths.filter(article => article.is_move_to_months).length >=2 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
