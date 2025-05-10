@@ -25,6 +25,7 @@ import { useState, useEffect, useRef } from "react";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicExtended from "ckeditor5-build-classic-extended";
 import "@/styles/custom.css";
+import { log } from "console";
 
 interface JournalDataInterface {
     _id: string,
@@ -33,39 +34,39 @@ interface JournalDataInterface {
 }
 interface FormData {
     journal_uuid?: string;
-    volume_issue_uuid?: string;
-    article_type_uuid?: string;
-    article_access_types?: string;
-    month: string;
-    year: string;
-    journal_short_name: string;
+    // volume_issue_uuid?: string;
+    // article_type_uuid?: string;
+    // article_access_types?: string;
+    // month: string;
+    // year: string;
+    // journal_short_name: string;
     article_title: string;
-    slug: string;
-    keyword: string;
-    related_journal_highlights?: any;
-    author_name: string;
-    abstract: string;
-    start_page_number: string;
-    end_page_number: string;
-    received_date: string;
-    manuscript_number: string;
-    editor_assigned: string;
-    pre_qc_number: string;
-    reviewed_date: string;
-    qc_number: string;
-    revised_date: string;
-    revised_manuscript_number: string;
-    accepted_date?: any;
-    published_date: string;
-    article_citation: string;
-    article_copyright: string;
-    sources_of_funding?: any;
-    competing_interests?: string;
-    supplimentory_file?: any;
-    article_old_id?: any;
-    old_pdf_name?: any;
-    image?: any;
-    is_active: string
+    // slug: string;
+    // keyword: string;
+    // related_journal_highlights?: any;
+    // author_name: string;
+    // abstract: string;
+    // start_page_number: string;
+    // end_page_number: string;
+    // received_date: string;
+    // manuscript_number: string;
+    // editor_assigned: string;
+    // pre_qc_number: string;
+    // reviewed_date: string;
+    // qc_number: string;
+    // revised_date: string;
+    // revised_manuscript_number: string;
+    // accepted_date?: any;
+    // published_date: string;
+    // article_citation: string;
+    // article_copyright: string;
+    // sources_of_funding?: any;
+    // competing_interests?: string;
+    // supplimentory_file?: any;
+    // article_old_id?: any;
+    // old_pdf_name?: any;
+    // image?: any;
+    // is_active: string
 }
 
 interface FormEditData {
@@ -344,37 +345,74 @@ function Main() {
     }, [journalId])
 
     const schema = yup
+        // .object({
+        //     journal_uuid: yup.string().required('Journal  is required'),
+        //     volume_issue_uuid: yup.string().required('Volume issue is required'),
+        //     article_type_uuid: yup.string().required('Article type is required'),
+        //     article_access_types: yup.string().required('Article access type is required'),
+        //     month: yup.string().required('Month is required'),
+        //     year: yup.string().required('Year is required'),
+        //     journal_short_name: yup.string().required("Journal Short name is required"),
+        //     article_title: yup.string().required("Article title is required"),
+        //     slug: yup.string().required('Slug is required'),
+        //     keyword: yup.string().required("Keyword is required"),
+        //     related_journal_highlights: yup.array().required("Journal Highlights is required"),
+        //     author_name: yup.string().required("Author name is required."),
+        //     abstract: yup.string().required("Abstract is required"),
+        //     start_page_number: yup.string().required("Start Page number is required"),
+        //     end_page_number: yup.string().required("End Page number is required."),
+        //     received_date: yup.string().required("Received Date is required."),
+        //     manuscript_number: yup.string().required("Manuscript Number is required"),
+        //     editor_assigned: yup.string().required("Editor Assigned is required"),
+        //     pre_qc_number: yup.string().required("Pre QC number is required."),
+        //     reviewed_date: yup.string().required("Reviewed Date is required."),
+        //     qc_number: yup.string().required("QC number is required"),
+        //     revised_date: yup.string().required("Revised Date is required"),
+        //     revised_manuscript_number: yup.string().required("Revised Manuscript number is required."),
+        //     accepted_date: yup.string().notRequired(),
+        //     published_date: yup.string().required("Published Date is required"),
+        //     article_citation: yup.string().required("Article citation is required"),
+        //     article_copyright: yup.string().required("Article copyright is required."),
+        //     sources_of_funding: yup.string().notRequired(),
+        //     // competing_interests: yup.string().required("competing interests is required."),
+        //     competing_interests: yup.string(),
+        //     supplimentory_file: yup.string().notRequired(),
+        //     article_old_id: yup.string().notRequired(),
+        //     old_pdf_name: yup.string().notRequired(),
+        //     image: yup.string().notRequired(),
+        //     is_active: yup.string().required("Is Active is required")
+        // })
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
-            volume_issue_uuid: yup.string().required('Volume issue is required'),
-            article_type_uuid: yup.string().required('Article type is required'),
+            volume_issue_uuid: yup.string(),
+            article_type_uuid: yup.string(),
             article_access_types: yup.string().required('Article access type is required'),
-            month: yup.string().required('Month is required'),
-            year: yup.string().required('Year is required'),
+            month: yup.string(),
+            year: yup.string(),
             journal_short_name: yup.string().required("Journal Short name is required"),
             article_title: yup.string().required("Article title is required"),
             slug: yup.string().required('Slug is required'),
-            keyword: yup.string().required("Keyword is required"),
-            related_journal_highlights: yup.array().required("Journal Highlights is required"),
-            author_name: yup.string().required("Author name is required."),
-            abstract: yup.string().required("Abstract is required"),
-            start_page_number: yup.string().required("Start Page number is required"),
-            end_page_number: yup.string().required("End Page number is required."),
-            received_date: yup.string().required("Received Date is required."),
-            manuscript_number: yup.string().required("Manuscript Number is required"),
-            editor_assigned: yup.string().required("Editor Assigned is required"),
-            pre_qc_number: yup.string().required("Pre QC number is required."),
-            reviewed_date: yup.string().required("Reviewed Date is required."),
-            qc_number: yup.string().required("QC number is required"),
-            revised_date: yup.string().required("Revised Date is required"),
-            revised_manuscript_number: yup.string().required("Revised Manuscript number is required."),
+            keyword: yup.string(),
+            related_journal_highlights: yup.array().required(),
+            author_name: yup.string().notRequired(),
+            abstract: yup.string().notRequired(),
+            start_page_number: yup.string().notRequired(),
+            end_page_number: yup.string().notRequired(),
+            received_date: yup.string().notRequired(),
+            manuscript_number: yup.string().notRequired(),
+            editor_assigned: yup.string().notRequired(),
+            pre_qc_number: yup.string().notRequired(),
+            reviewed_date: yup.string().notRequired(),
+            qc_number: yup.string().notRequired(),
+            revised_date: yup.string().notRequired(),
+            revised_manuscript_number: yup.string().notRequired(),
             accepted_date: yup.string().notRequired(),
-            published_date: yup.string().required("Published Date is required"),
-            article_citation: yup.string().required("Article citation is required"),
-            article_copyright: yup.string().required("Article copyright is required."),
+            published_date: yup.string().notRequired(),
+            article_citation: yup.string().notRequired(),
+            article_copyright: yup.string().notRequired(),
             sources_of_funding: yup.string().notRequired(),
             // competing_interests: yup.string().required("competing interests is required."),
-            competing_interests: yup.string(),
+            competing_interests: yup.string().notRequired(),
             supplimentory_file: yup.string().notRequired(),
             article_old_id: yup.string().notRequired(),
             old_pdf_name: yup.string().notRequired(),
@@ -406,8 +444,8 @@ function Main() {
             author_name: articlesEditData.author_name,
             abstract: articlesEditData.abstract,
             slug: articlesEditData.slug,
-            start_page_number: articlesEditData.start_page_number,
-            end_page_number: articlesEditData.end_page_number,
+            start_page_number: articlesEditData.start_page_number === null ? "" : articlesEditData.start_page_number,
+            end_page_number: articlesEditData.end_page_number === null ? "" : articlesEditData.end_page_number,
             received_date: articlesEditData.received_date
                 ? new Date(articlesEditData.received_date).toISOString().split('T')[0]
                 : "",
@@ -452,14 +490,16 @@ function Main() {
         }
     };
 
-    const onSubmit = async (payload: FormData) => {
+    const onSubmit = async (data1: FormData) => {
+    
         const result = await trigger();
         if (result) {
+
             try {
                 const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/ArticleUpdate/${articlesEditData.uuid}`, {
                     method: 'PUT',
-                    body: JSON.stringify(payload),
+                    body: JSON.stringify(data1),
                     headers: {
                         'Content-Type': 'application/json',
                         'authorization': `Bearer ${accessToken}`
@@ -474,6 +514,7 @@ function Main() {
                 navigate("/article-list")
             } catch (error: any) {
                 toastFailed(error.message)
+                console.log(error,"roror")
             }
         }
     };
@@ -726,7 +767,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Month <span className="text-danger">*</span>
@@ -737,10 +778,10 @@ function Main() {
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.month,
+                                                    // "border-danger": errors.month,
                                                 })}
                                                 aria-label=".form-select-lg example"
-                                                id="validation-form-1"
+                                                // id="validation-form-1"
                                                 value={articlesEditData.month}
                                                 onChange={(event) => {
                                                     setValue("month", event.target.value);
@@ -765,7 +806,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Years <span className="text-danger">*</span>
@@ -776,10 +817,10 @@ function Main() {
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
-                                                    "border-danger": errors.year,
+                                                    // "border-danger": errors.year,
                                                 })}
                                                 aria-label=".form-select-lg example"
-                                                id="validation-form-1"
+                                                // id="validation-form-1"
                                                 value={articlesEditData.year}
                                                 onChange={(event) => {
                                                     setValue("year", event.target.value);
@@ -904,7 +945,7 @@ function Main() {
                                                 id="first_name"
                                                 name="keyword"
                                                 className={clsx({
-                                                    "border-danger": errors.keyword,
+                                                    // "border-danger": errors.keyword,
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
@@ -962,7 +1003,7 @@ function Main() {
                                                 id="first_name"
                                                 name="author_name"
                                                 className={clsx({
-                                                    "border-danger": errors.author_name,
+                                                    // "border-danger": errors.author_name,
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
@@ -976,7 +1017,9 @@ function Main() {
                                     </div>
                                     {/* Abastract Data */}
                                     <div className="col-span-12 mt-5">
-                                        <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
+                                        <FormLabel
+                                            //  htmlFor="validation-form-1"
+                                            className="flex flex-col w-full sm:flex-row">
                                             Absctract Data<span className="text-danger">*</span>
                                         </FormLabel>
                                         <div className="editor-wrapper">
@@ -1051,6 +1094,7 @@ function Main() {
 
                                             />
 
+
                                             {errors.start_page_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.start_page_number.message === "string" &&
@@ -1093,7 +1137,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Received Date <span className="text-danger">*</span>
@@ -1104,9 +1148,9 @@ function Main() {
                                                 id="first_name"
                                                 type="date"
                                                 name="received_date"
-                                                className={clsx({
-                                                    "border-danger": errors.received_date,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.received_date,
+                                            // })}
 
                                             />
 
@@ -1122,7 +1166,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Manuscript Number <span className="text-danger">*</span>
@@ -1133,9 +1177,9 @@ function Main() {
                                                 id="first_name"
                                                 type="text"
                                                 name="manuscript_number"
-                                                className={clsx({
-                                                    "border-danger": errors.manuscript_number,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.manuscript_number,
+                                            // })}
 
                                             />
 
@@ -1152,7 +1196,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Editor Assigned <span className="text-danger">*</span>
@@ -1163,9 +1207,9 @@ function Main() {
                                                 id="first_name"
                                                 type="date"
                                                 name="editor_assigned"
-                                                className={clsx({
-                                                    "border-danger": errors.editor_assigned,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.editor_assigned,
+                                            // })}
 
                                             />
 
@@ -1181,7 +1225,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 PreQC No <span className="text-danger">*</span>
@@ -1192,9 +1236,9 @@ function Main() {
                                                 id="first_name"
                                                 type="text"
                                                 name="pre_qc_number"
-                                                className={clsx({
-                                                    "border-danger": errors.pre_qc_number,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.pre_qc_number,
+                                            // })}
 
                                             />
 
@@ -1211,7 +1255,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Reviewed Date <span className="text-danger">*</span>
@@ -1222,9 +1266,9 @@ function Main() {
                                                 id="first_name"
                                                 type="date"
                                                 name="reviewed_date"
-                                                className={clsx({
-                                                    "border-danger": errors.reviewed_date,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.reviewed_date,
+                                            // })}
 
                                             />
 
@@ -1240,7 +1284,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 QC No <span className="text-danger">*</span>
@@ -1251,9 +1295,9 @@ function Main() {
                                                 id="first_name"
                                                 type="text"
                                                 name="qc_number"
-                                                className={clsx({
-                                                    "border-danger": errors.qc_number,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.qc_number,
+                                            // })}
 
                                             />
 
@@ -1270,7 +1314,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Revised Date <span className="text-danger">*</span>
@@ -1281,9 +1325,9 @@ function Main() {
                                                 id="first_name"
                                                 type="date"
                                                 name="revised_date"
-                                                className={clsx({
-                                                    "border-danger": errors.revised_date,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.revised_date,
+                                            // })}
 
                                             />
 
@@ -1299,7 +1343,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Revised Manuscript No <span className="text-danger">*</span>
@@ -1310,9 +1354,9 @@ function Main() {
                                                 id="first_name"
                                                 type="text"
                                                 name="revised_manuscript_number"
-                                                className={clsx({
-                                                    "border-danger": errors.revised_manuscript_number,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.revised_manuscript_number,
+                                            // })}
 
                                             />
 
@@ -1329,7 +1373,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Accepted Date
@@ -1340,9 +1384,9 @@ function Main() {
                                                 id="first_name"
                                                 type="date"
                                                 name="accepted_date"
-                                                className={clsx({
-                                                    "border-danger": errors.accepted_date,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.accepted_date,
+                                            // })}
 
                                             />
 
@@ -1358,7 +1402,7 @@ function Main() {
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
-                                                htmlFor="validation-form-1"
+                                                // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
                                                 Published Date <span className="text-danger">*</span>
@@ -1369,9 +1413,9 @@ function Main() {
                                                 id="first_name"
                                                 type="date"
                                                 name="published_date"
-                                                className={clsx({
-                                                    "border-danger": errors.published_date,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.published_date,
+                                            // })}
 
                                             />
 
@@ -1396,9 +1440,9 @@ function Main() {
                                                 {...register("article_citation")}
                                                 id="first_name"
                                                 name="article_citation"
-                                                className={clsx({
-                                                    "border-danger": errors.article_citation,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.article_citation,
+                                            // })}
 
                                             />
                                             {errors.article_citation && (
@@ -1422,9 +1466,9 @@ function Main() {
                                                 {...register("article_copyright")}
                                                 id="first_name"
                                                 name="article_copyright"
-                                                className={clsx({
-                                                    "border-danger": errors.article_copyright,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.article_copyright,
+                                            // })}
 
                                             />
                                             {errors.article_copyright && (
@@ -1448,9 +1492,9 @@ function Main() {
                                                 {...register("sources_of_funding")}
                                                 id="first_name"
                                                 name="sources_of_funding"
-                                                className={clsx({
-                                                    "border-danger": errors.sources_of_funding,
-                                                })}
+                                            // className={clsx({
+                                            //     "border-danger": errors.sources_of_funding,
+                                            // })}
 
                                             />
                                             {errors.sources_of_funding && (
@@ -1482,12 +1526,12 @@ function Main() {
                                                 <option value="yes">yes</option>
                                                 <option value="no">No</option>
                                             </FormSelect>
-                                            {/* {errors.competing_interests && (
+                                            {errors.competing_interests && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.competing_interests.message === "string" &&
                                                         errors.competing_interests.message}
                                                 </div>
-                                            )} */}
+                                            )}
 
 
                                         </div>
