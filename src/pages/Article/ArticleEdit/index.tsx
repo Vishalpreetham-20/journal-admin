@@ -212,6 +212,9 @@ function Main() {
 
     const articlesEditData: FormEditData = location.state;
 
+    console.log(articlesEditData.article_access_types, "jdgfcjhdsgfjckdshjh");
+
+
     const [slug, setSlug] = useState<string>("");
 
     const slugify = (text: string) => {
@@ -243,6 +246,12 @@ function Main() {
         { key: 10, value: "November" },
         { key: 11, value: "December" }
     ];
+
+    // const accessType = [
+    //     { key: "selectArticleAccessType", value: "Select Article Access Type" },
+    //     { key: "open access", value: "Open Access" },
+    //     { key: "subscription", value: "Subscription" }
+    // ]
     const years = Array.from({ length: 51 }, (v, i) => ({
         key: 2000 + i,
         value: 2000 + i
@@ -491,7 +500,7 @@ function Main() {
     };
 
     const onSubmit = async (data1: FormData) => {
-    
+
         const result = await trigger();
         if (result) {
 
@@ -514,7 +523,7 @@ function Main() {
                 navigate("/article-list")
             } catch (error: any) {
                 toastFailed(error.message)
-                console.log(error,"roror")
+                console.log(error, "roror")
             }
         }
     };
@@ -743,7 +752,7 @@ function Main() {
                                                     "border-danger": errors.article_access_types,
                                                 })}
                                                 aria-label=".form-select-lg example"
-                                                value={articlesEditData.article_access_types}
+                                                defaultValue={articlesEditData.article_access_types}
                                                 id="validation-form-1"
                                                 onChange={(event) => {
                                                     setValue("article_access_types", event.target.value);
@@ -753,6 +762,9 @@ function Main() {
                                                 <option>Select Article Access Type</option>
                                                 <option key="open access" value="open access">Open Access</option>
                                                 <option key="subscription" value="subscription">Subscription</option>
+                                                {/* {months.map((item) => (
+                                                    <option key={item.key} value={item.key}>{item.value}</option>
+                                                ))} */}
                                             </FormSelect>
 
                                             {errors.article_access_types && (
@@ -782,7 +794,7 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 // id="validation-form-1"
-                                                value={articlesEditData.month}
+                                                defaultValue={articlesEditData.month}
                                                 onChange={(event) => {
                                                     setValue("month", event.target.value);
 
@@ -821,7 +833,7 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 // id="validation-form-1"
-                                                value={articlesEditData.year}
+                                                defaultValue={articlesEditData.year}
                                                 onChange={(event) => {
                                                     setValue("year", event.target.value);
 
