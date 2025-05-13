@@ -652,7 +652,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Select Volume & Issue <span className="text-danger">*</span>&nbsp;&nbsp;
+                                                Select Volume & Issue &nbsp;&nbsp;
                                                 <Link to="/articles-volume-and-issue-add">
                                                     <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
                                                 </Link>
@@ -682,12 +682,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {errors.volume_issue_uuid && (
+                                            {/* {errors.volume_issue_uuid && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.volume_issue_uuid.message === "string" &&
                                                         errors.volume_issue_uuid.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Article Type */}
@@ -697,7 +697,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Type <span className="text-danger">*</span>&nbsp;&nbsp;
+                                                Article Type &nbsp;&nbsp;
                                                 <Link to="/article-types-add">
                                                     <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}> + Article Type &gt;&gt;</span>
                                                 </Link>
@@ -726,12 +726,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {errors.article_type_uuid && (
+                                            {/* {errors.article_type_uuid && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.article_type_uuid.message === "string" &&
                                                         errors.article_type_uuid.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Article Access Type */}
@@ -741,7 +741,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Access Type <span className="text-danger">*</span>
+                                                Article Access Type 
 
                                             </FormLabel>
                                             <FormSelect
@@ -767,12 +767,12 @@ function Main() {
                                                 ))} */}
                                             </FormSelect>
 
-                                            {errors.article_access_types && (
+                                            {/* {errors.article_access_types && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.article_access_types.message === "string" &&
                                                         errors.article_access_types.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Month */}
@@ -782,7 +782,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Month <span className="text-danger">*</span>
+                                                Month 
 
                                             </FormLabel>
                                             <FormSelect
@@ -806,12 +806,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {errors.month && (
+                                            {/* {errors.month && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.month.message === "string" &&
                                                         errors.month.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** years */}
@@ -821,7 +821,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Years <span className="text-danger">*</span>
+                                                Years 
 
                                             </FormLabel>
                                             <FormSelect
@@ -845,12 +845,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {errors.year && (
+                                            {/* {errors.year && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.year.message === "string" &&
                                                         errors.year.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/* Journal Short Name */}
@@ -860,24 +860,24 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Journal Short Name<span className="text-danger">*</span>
+                                                Enter Journal Short Name
                                             </FormLabel>
                                             <FormInput
                                                 {...register("journal_short_name")}
                                                 id="first_name"
                                                 type="text"
                                                 name="journal_short_name"
-                                                className={clsx({
-                                                    "border-danger": errors.journal_short_name,
-                                                })}
+                                                // className={clsx({
+                                                //     "border-danger": errors.journal_short_name,
+                                                // })}
                                                 placeholder="Enter Journal Short Name"
                                             />
-                                            {errors.journal_short_name && (
+                                            {/* {errors.journal_short_name && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.journal_short_name.message === "string" &&
                                                         errors.journal_short_name.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Article Title  */}
@@ -918,7 +918,7 @@ function Main() {
                                                     htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Slug<span className="text-danger">*</span>
+                                                    Slug
 
                                                 </FormLabel>
                                                 <FormInput
@@ -933,12 +933,12 @@ function Main() {
                                                 />
 
 
-                                                {errors.slug && (
+                                                {/* {errors.slug && (
                                                     <div className="mt-2 text-danger">
                                                         {typeof errors.slug.message === "string" &&
                                                             errors.slug.message}
                                                     </div>
-                                                )}
+                                                )} */}
                                             </div>
                                         </div>
                                     </div>
@@ -949,7 +949,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Keywords<span className="text-danger">*</span>&nbsp;&nbsp;
+                                                Enter Keywords&nbsp;&nbsp;
                                                 <span>(Note : keyword should be separated with commas)</span>
                                             </FormLabel>
                                             <FormTextarea
@@ -961,12 +961,12 @@ function Main() {
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
-                                            {errors.keyword && (
+                                            {/* {errors.keyword && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.keyword.message === "string" &&
                                                         errors.keyword.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/* Realted Journal */}
@@ -976,7 +976,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Related Journal Highlight<span className="text-danger">*</span>
+                                                Related Journal Highlight
                                             </FormLabel>
                                             <div>
                                                 {journalHightLightData.map((journal) => (
@@ -993,12 +993,12 @@ function Main() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            {errors.related_journal_highlights && (
+                                            {/* {errors.related_journal_highlights && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.related_journal_highlights.message === "string" &&
                                                         errors.related_journal_highlights.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/* Author Names */}
@@ -1008,7 +1008,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Author Names<span className="text-danger">*</span>
+                                                Author Names
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("author_name")}
@@ -1019,12 +1019,12 @@ function Main() {
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
-                                            {errors.author_name && (
+                                            {/* {errors.author_name && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.author_name.message === "string" &&
                                                         errors.author_name.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/* Abastract Data */}
@@ -1032,7 +1032,7 @@ function Main() {
                                         <FormLabel
                                             //  htmlFor="validation-form-1"
                                             className="flex flex-col w-full sm:flex-row">
-                                            Absctract Data<span className="text-danger">*</span>
+                                            Absctract Data
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor
@@ -1077,12 +1077,12 @@ function Main() {
 
                                             />
                                             {/* <div id="editor" /> */}
-                                            {errors.abstract && (
+                                            {/* {errors.abstract && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.abstract.message === "string" &&
                                                         errors.abstract.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** start page number */}
@@ -1092,7 +1092,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Start Page Number <span className="text-danger">*</span>
+                                                Start Page Number 
 
                                             </FormLabel>
                                             <FormInput
@@ -1107,12 +1107,12 @@ function Main() {
                                             />
 
 
-                                            {errors.start_page_number && (
+                                            {/* {errors.start_page_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.start_page_number.message === "string" &&
                                                         errors.start_page_number.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** End page number */}
@@ -1122,7 +1122,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                End Page Number <span className="text-danger">*</span>
+                                                End Page Number 
 
                                             </FormLabel>
                                             <FormInput
@@ -1136,12 +1136,12 @@ function Main() {
 
                                             />
 
-                                            {errors.end_page_number && (
+                                            {/* {errors.end_page_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.end_page_number.message === "string" &&
                                                         errors.end_page_number.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 
@@ -1152,7 +1152,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Received Date <span className="text-danger">*</span>
+                                                Received Date 
 
                                             </FormLabel>
                                             <FormInput
@@ -1166,12 +1166,12 @@ function Main() {
 
                                             />
 
-                                            {errors.received_date && (
+                                            {/* {errors.received_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.received_date.message === "string" &&
                                                         errors.received_date.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Manuscript number */}
@@ -1181,7 +1181,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Manuscript Number <span className="text-danger">*</span>
+                                                Manuscript Number 
 
                                             </FormLabel>
                                             <FormInput
@@ -1195,12 +1195,12 @@ function Main() {
 
                                             />
 
-                                            {errors.manuscript_number && (
+                                            {/* {errors.manuscript_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.manuscript_number.message === "string" &&
                                                         errors.manuscript_number.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 
@@ -1211,7 +1211,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Editor Assigned <span className="text-danger">*</span>
+                                                Editor Assigned 
 
                                             </FormLabel>
                                             <FormInput
@@ -1225,12 +1225,12 @@ function Main() {
 
                                             />
 
-                                            {errors.editor_assigned && (
+                                            {/* {errors.editor_assigned && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.editor_assigned.message === "string" &&
                                                         errors.editor_assigned.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** PreQC No */}
@@ -1240,7 +1240,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                PreQC No <span className="text-danger">*</span>
+                                                PreQC No 
 
                                             </FormLabel>
                                             <FormInput
@@ -1254,12 +1254,12 @@ function Main() {
 
                                             />
 
-                                            {errors.pre_qc_number && (
+                                            {/* {errors.pre_qc_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.pre_qc_number.message === "string" &&
                                                         errors.pre_qc_number.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 
@@ -1270,7 +1270,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Reviewed Date <span className="text-danger">*</span>
+                                                Reviewed Date 
 
                                             </FormLabel>
                                             <FormInput
@@ -1284,12 +1284,12 @@ function Main() {
 
                                             />
 
-                                            {errors.reviewed_date && (
+                                            {/* {errors.reviewed_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.reviewed_date.message === "string" &&
                                                         errors.reviewed_date.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** QC No. */}
@@ -1299,7 +1299,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                QC No <span className="text-danger">*</span>
+                                                QC No 
 
                                             </FormLabel>
                                             <FormInput
@@ -1313,12 +1313,12 @@ function Main() {
 
                                             />
 
-                                            {errors.qc_number && (
+                                            {/* {errors.qc_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.qc_number.message === "string" &&
                                                         errors.qc_number.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 
@@ -1329,7 +1329,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Revised Date <span className="text-danger">*</span>
+                                                Revised Date 
 
                                             </FormLabel>
                                             <FormInput
@@ -1343,12 +1343,12 @@ function Main() {
 
                                             />
 
-                                            {errors.revised_date && (
+                                            {/* {errors.revised_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.revised_date.message === "string" &&
                                                         errors.revised_date.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Revised Manuscript No */}
@@ -1358,7 +1358,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Revised Manuscript No <span className="text-danger">*</span>
+                                                Revised Manuscript No 
 
                                             </FormLabel>
                                             <FormInput
@@ -1372,12 +1372,12 @@ function Main() {
 
                                             />
 
-                                            {errors.revised_manuscript_number && (
+                                            {/* {errors.revised_manuscript_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.revised_manuscript_number.message === "string" &&
                                                         errors.revised_manuscript_number.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 
@@ -1402,12 +1402,12 @@ function Main() {
 
                                             />
 
-                                            {errors.accepted_date && (
+                                            {/* {errors.accepted_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.accepted_date.message === "string" &&
                                                         errors.accepted_date.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Published Date */}
@@ -1417,7 +1417,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Published Date <span className="text-danger">*</span>
+                                                Published Date 
 
                                             </FormLabel>
                                             <FormInput
@@ -1431,12 +1431,12 @@ function Main() {
 
                                             />
 
-                                            {errors.published_date && (
+                                            {/* {errors.published_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.published_date.message === "string" &&
                                                         errors.published_date.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/* Article Citation*/}
@@ -1446,7 +1446,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Article Citation<span className="text-danger">*</span>
+                                                Enter Article Citation
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("article_citation")}
@@ -1457,12 +1457,12 @@ function Main() {
                                             // })}
 
                                             />
-                                            {errors.article_citation && (
+                                            {/* {errors.article_citation && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.article_citation.message === "string" &&
                                                         errors.article_citation.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/* Article Copyright*/}
@@ -1472,7 +1472,7 @@ function Main() {
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Enter Article Copyright<span className="text-danger">*</span>
+                                                Enter Article Copyright
                                             </FormLabel>
                                             <FormTextarea
                                                 {...register("article_copyright")}
@@ -1483,12 +1483,12 @@ function Main() {
                                             // })}
 
                                             />
-                                            {errors.article_copyright && (
+                                            {/* {errors.article_copyright && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.article_copyright.message === "string" &&
                                                         errors.article_copyright.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/* Sources of Funding*/}
@@ -1509,12 +1509,12 @@ function Main() {
                                             // })}
 
                                             />
-                                            {errors.sources_of_funding && (
+                                            {/* {errors.sources_of_funding && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.sources_of_funding.message === "string" &&
                                                         errors.sources_of_funding.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Competing Interests */}
@@ -1538,12 +1538,12 @@ function Main() {
                                                 <option value="yes">yes</option>
                                                 <option value="no">No</option>
                                             </FormSelect>
-                                            {errors.competing_interests && (
+                                            {/* {errors.competing_interests && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.competing_interests.message === "string" &&
                                                         errors.competing_interests.message}
                                                 </div>
-                                            )}
+                                            )} */}
 
 
                                         </div>
@@ -1569,12 +1569,12 @@ function Main() {
                                                 placeholder="Enter Supplimentory file"
                                             />
 
-                                            {errors.supplimentory_file && (
+                                            {/* {errors.supplimentory_file && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.supplimentory_file.message === "string" &&
                                                         errors.supplimentory_file.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Article Old Id */}
@@ -1598,12 +1598,12 @@ function Main() {
                                                 placeholder="Enter Article Old Id"
                                             />
 
-                                            {errors.article_old_id && (
+                                            {/* {errors.article_old_id && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.article_old_id.message === "string" &&
                                                         errors.article_old_id.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Old PDF File */}
@@ -1627,12 +1627,12 @@ function Main() {
                                                 placeholder="Enter Article Old Id"
                                             />
 
-                                            {errors.old_pdf_name && (
+                                            {/* {errors.old_pdf_name && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.old_pdf_name.message === "string" &&
                                                         errors.old_pdf_name.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     {/** Browse Image */}
@@ -1650,12 +1650,12 @@ function Main() {
                                                 onFileRemoved={(img) => runAfterImageDelete(img)}
                                             />
 
-                                            {errors.image && (
+                                            {/* {errors.image && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.image.message === "string" &&
                                                         errors.image.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     <div className="col-span-12 intro-y lg:col-span-3">
@@ -1672,7 +1672,7 @@ function Main() {
                                                 htmlFor="is_active"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Status<span className="text-danger">*</span>
+                                                Status
                                             </FormLabel>
 
                                             <FormSelect
@@ -1686,12 +1686,12 @@ function Main() {
                                                 <option value="true">Active</option>
                                                 <option value="false">Inactive</option>
                                             </FormSelect>
-                                            {errors.is_active && (
+                                            {/* {errors.is_active && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.is_active.message === "string" &&
                                                         errors.is_active.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                 </div>
