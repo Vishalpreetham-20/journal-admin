@@ -129,7 +129,7 @@ import {
                 <>
                     <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
                         <h2 className="mr-auto text-base font-medium">
-                            Article Type Add
+                            Article Type Edit
                         </h2>
                         <Link to="/article-types-list">
                             <Button variant="primary">
