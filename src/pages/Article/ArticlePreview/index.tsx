@@ -20,6 +20,7 @@ import { FiChevronDown, FiChevronUp, FiEdit, FiUpload } from "react-icons/fi";
 import React from "react";
 import moment from "moment";
 import { Base64 } from "@/utils/base64";
+import { log } from "console";
 
 interface JournalDataInterface {
   _id: string,
@@ -161,6 +162,7 @@ function Main() {
   const [articleInpress, setArticleInpress] = useState<ArticleInpress[]>([]);
   const [articleMovetoMonths, setArticleMovetoMonths] = useState<ArticleMovetoMonths[]>([]);
 
+  console.log(articleMovetoMonths, 'dhveghfvs');
 
 
 
@@ -294,17 +296,58 @@ function Main() {
   };
 
   // Handle checkbox change
-  const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>, uuid: string, fieldname: string) => {
-    const isChecked = e.target.checked;
+  // const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>, uuid: string, fieldname: string) => {
+  //   const isChecked = e.target.checked;
 
-    if (fieldname === "updateArticleMovetoMonths") {
+  //   if (fieldname === "updateArticleMovetoMonths") {
+  //     updateOrInsertArticleMonth({ uuid, is_move_to_months: isChecked });
+  //     console.log("Count of true in articleMovetoMonths:", articleMovetoMonths.filter(article => article.is_move_to_months).length);
+  //   }
+  //   if (fieldname === "updateArticleinpress") {
+  //     updateOrInsertArticle({ uuid, is_move_to_articleinpress: isChecked });
+  //   }
+
+  //    if (fieldname === "removeArticleMovetoMonths") {
+  //     updateOrInsertArticleMonth({ uuid, is_move_to_months: !isChecked });
+  //     console.log("Count of true in articleMovetoMonths:", articleMovetoMonths.filter(article => article.is_move_to_months).length);
+  //   }
+  //   if (fieldname === "removeArticleinpress") {
+  //     updateOrInsertArticle({ uuid, is_move_to_articleinpress: !isChecked });
+  //   }
+
+  // };
+
+const handleCheckboxChange = (
+  e: React.ChangeEvent<HTMLInputElement>,
+  uuid: string,
+  fieldname: string
+) => {
+  const isChecked = e.target.checked;
+
+  switch (fieldname) {
+    case "updateArticleMovetoMonths":
       updateOrInsertArticleMonth({ uuid, is_move_to_months: isChecked });
-      console.log("Count of true in articleMovetoMonths:", articleMovetoMonths.filter(article => article.is_move_to_months).length);
-    }
-    if (fieldname === "updateArticleinpress") {
+      break;
+
+    case "removeArticleMovetoMonths":
+      updateOrInsertArticleMonth({ uuid, is_move_to_months: !isChecked });
+      break;
+
+    case "updateArticleinpress":
       updateOrInsertArticle({ uuid, is_move_to_articleinpress: isChecked });
-    }
-  };
+      break;
+
+    case "removeArticleinpress":
+      updateOrInsertArticle({ uuid, is_move_to_articleinpress: !isChecked });
+      break;
+
+    default:
+      console.warn("Unhandled checkbox fieldname:", fieldname);
+  }
+};
+
+
+
 
   const handleCheckboxCurrentIssue = async (e: React.ChangeEvent<HTMLInputElement>, uuid: string) => {
     const isChecked = e.target.checked;
@@ -335,37 +378,101 @@ function Main() {
     }
   };
 
-  const submitData = async (fieldname: string) => {
-    try {
-      let payload: any = [];
-      if (fieldname == "updateArticleMovetoMonths") {
-        payload = articleMovetoMonths
-      }
-      if (fieldname == "updateArticleinpress") {
-        payload = articleInpress
-      }
+  // const submitData = async (fieldname: string) => {
+  //   try {
+  //     let payload: any = [];
+  //     if (fieldname == "updateArticleMovetoMonths") {
+  //       payload = articleMovetoMonths
+  //     }
+  //     if (fieldname == "updateArticleinpress") {
+  //       payload = articleInpress
+  //     }
 
-      const accessToken = localStorage.getItem('accessToken');
-      const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}`, {
-        method: 'put',
-        body: JSON.stringify(payload),
-        headers: {
-          'Content-Type': 'application/json',
-          'authorization': `Bearer ${accessToken}`
-        }
-      });
+  //     if (fieldname === 'removeArticleMovetoMonths') {
+  //       payload = articleMovetoMonths
+  //     }
 
-      if (!response.ok) {
-        const errorMessage = await response.text();
-        throw new Error(JSON.parse(errorMessage).message);
-      }
-      const data = await response.json();
-      toastSuccess(data?.message)
-      // dispatch(articlePreviewList(search,journalId))
-    } catch (error: any) {
-      toastFailed(error.message);
+  //     if (fieldname === 'removeArticleinpress') {
+  //       payload = articleInpress
+  //     }
+
+  //     const accessToken = localStorage.getItem('accessToken');
+  //     const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}`, {
+  //       method: 'put',
+  //       body: JSON.stringify(payload),
+  //       headers: {
+  //         'Content-Type': 'application/json',
+  //         'authorization': `Bearer ${accessToken}`
+  //       }
+  //     });
+
+  //     if (!response.ok) {
+  //       const errorMessage = await response.text();
+  //       throw new Error(JSON.parse(errorMessage).message);
+  //     }
+  //     const data = await response.json();
+  //     toastSuccess(data?.message)
+  //     // dispatch(articlePreviewList(search,journalId))
+  //   } catch (error: any) {
+  //     toastFailed(error.message);
+  //   }
+  // }
+
+const submitData = async (fieldname: string) => {
+  try {
+    let payload: any = [];
+
+    // Decide payload based on the fieldname and filter condition
+    switch (fieldname) {
+      case "updateArticleMovetoMonths":
+        payload = articleMovetoMonths.filter(item => item.is_move_to_months === true);
+        break;
+
+      case "removeArticleMovetoMonths":
+        // No separate API, so reuse updateArticleMovetoMonths with `false` items
+        fieldname = "updateArticleMovetoMonths";
+        payload = articleMovetoMonths.filter(item => item.is_move_to_months === false);
+        break;
+
+      case "updateArticleinpress":
+        payload = articleInpress.filter(item => item.is_move_to_articleinpress === true);
+        break;
+
+      case "removeArticleinpress":
+        // No separate API, so reuse updateArticleinpress with `false` items
+        fieldname = "updateArticleinpress";
+        payload = articleInpress.filter(item => item.is_move_to_articleinpress === false);
+        break;
+
+      default:
+        throw new Error("Invalid action type");
     }
+
+    const accessToken = localStorage.getItem('accessToken');
+    const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        'authorization': `Bearer ${accessToken}`
+      }
+    });
+
+    if (!response.ok) {
+      const errorMessage = await response.text();
+      throw new Error(JSON.parse(errorMessage).message);
+    }
+
+    const data = await response.json();
+    toastSuccess(data?.message);
+
+    // Optionally refresh the list if needed
+    // dispatch(articlePreviewList(search, journalId));
+  } catch (error: any) {
+    toastFailed(error.message);
   }
+};
+
 
 
 
@@ -674,6 +781,14 @@ function Main() {
           </button>}
           {articleInpress.filter(article => article.is_move_to_articleinpress).length >= 1 && <button onClick={() => submitData("updateArticleinpress")} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
             MOVE TO ARTICLES IN PRESS
+          </button>}
+
+          {/* unclick */}
+          {articleMovetoMonths.filter(article => article.is_move_to_months === false).length >= 1 && <button onClick={() => submitData("removeArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
+            REMOVE FROM ALL TO MONTHS
+          </button>}
+          {articleInpress.filter(article => article.is_move_to_articleinpress === false).length >= 1 && <button onClick={() => submitData("removeArticleinpress")} className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+            REMOVE FROM ARTICLES IN PRESS
           </button>}
         </div>
       </div>
