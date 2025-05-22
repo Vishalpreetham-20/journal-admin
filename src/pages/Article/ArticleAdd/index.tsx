@@ -781,7 +781,7 @@ function Main() {
                                                     htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Slug
+                                                    Slug &nbsp;<small>(Auto generate)</small>
 
                                                 </FormLabel>
                                                 <FormInput

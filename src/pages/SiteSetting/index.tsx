@@ -254,7 +254,7 @@ function Main() {
       address: yup.string().required("Address is required"),
       registered_address: yup.string().required("Registered address is required."),
       copyright_text: yup.string().required("Copyright text is required"),
-      map_iframe: yup.string().required("Map iframe is required"),
+      map_iframe: yup.string().required(),
       facebook_icon: yup.string().required("Facebook icon is requred."),
       facebook_link: yup.string().required('Facebook Link is required'),
       facebook_is_active: yup.boolean().required('Facebook is active required'),
@@ -740,8 +740,8 @@ function Main() {
                 <div className="grid grid-cols-12 gap-6 mt-5">
 
                   <div className="input-form lg:col-span-12">
-                    <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Map Iframe<span className="text-danger">*</span>
+                    <FormLabel  className="flex flex-col w-full sm:flex-row">
+                      Map Iframe    
                     </FormLabel>
                     <div className="editor-wrapper">
                       <CKEditor

@@ -429,7 +429,6 @@ const submitData = async (fieldname: string) => {
         break;
 
       case "removeArticleMovetoMonths":
-        // No separate API, so reuse updateArticleMovetoMonths with `false` items
         fieldname = "updateArticleMovetoMonths";
         payload = articleMovetoMonths.filter(item => item.is_move_to_months === false);
         break;
@@ -439,7 +438,6 @@ const submitData = async (fieldname: string) => {
         break;
 
       case "removeArticleinpress":
-        // No separate API, so reuse updateArticleinpress with `false` items
         fieldname = "updateArticleinpress";
         payload = articleInpress.filter(item => item.is_move_to_articleinpress === false);
         break;

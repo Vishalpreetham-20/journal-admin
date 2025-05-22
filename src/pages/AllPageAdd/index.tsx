@@ -24,10 +24,10 @@ import ClassicExtended from "ckeditor5-build-classic-extended";
 
 interface FormData {
   page_heading: string,
-  page_heading_slug: string,
-  meta_title: string,
-  meta_description: string,
-  meta_keyword: string,
+  // page_heading_slug: string,
+  // meta_title: string,
+  // meta_description: string,
+  // meta_keyword: string,
   page_content: string
 }
 
@@ -117,11 +117,11 @@ function Main() {
   const schema = yup
     .object({
       page_menu_uuid: yup.string().required("Page Name is required"),
-      page_heading: yup.string().required("Page heading is required."),
-      page_heading_slug: yup.string().required("Page heading slug required."),
-      meta_title: yup.string().required("Meta title required."),
-      meta_description: yup.string().required("Meta Description is required.").min(6),
-      meta_keyword: yup.string().required("Meta Keyword is required."),
+      page_heading: yup.string().notRequired(),
+      page_heading_slug: yup.string().notRequired(),
+      meta_title: yup.string().notRequired(),
+      meta_description: yup.string().notRequired(),
+      meta_keyword: yup.string().notRequired(),
       page_content: yup.string().required("Page content is required.")
     })
     .required();

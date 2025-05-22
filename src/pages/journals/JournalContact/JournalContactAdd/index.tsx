@@ -28,7 +28,7 @@ import { Base64 } from "@/utils/base64";
 interface FormData {
     address: string;
     email: string;
-    map_iframe: string;
+    // map_iframe: string;
     phone_number: string;
     registered_address: string;
     reprint_advertisement: string;
@@ -131,7 +131,7 @@ function Main() {
             phone_number: yup.string().required('Phone Number is required'),
             registered_address: yup.string().required('Registered Address is required'),
             reprint_advertisement: yup.string().required('Reprint Advertisement is required'),
-            map_iframe: yup.string().required("Map ifrmae is required.")
+            map_iframe: yup.string().notRequired()
         })
         .required();
 
@@ -429,7 +429,7 @@ function Main() {
 
                                     <div className="input-form lg:col-span-12">
                                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                            Map Iframe<span className="text-danger">*</span>
+                                            Map Iframe
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor

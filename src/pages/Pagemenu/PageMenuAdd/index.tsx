@@ -212,7 +212,7 @@ import {
                                         htmlFor="validation-form-2"
                                         className="flex flex-col w-full sm:flex-row"
                                     >
-                                       Slug<span className="text-danger">*</span>
+                                       Slug<span className="text-danger">*</span>&nbsp;<small>(Auto generate)</small>
                                         
                                     </FormLabel>
                                     <FormInput

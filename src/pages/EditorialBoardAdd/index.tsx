@@ -25,10 +25,10 @@ import { useEffect, useRef, useState } from "react";
 interface FormData {
   board_type: string,
   name: string;
-  image: string;
-  about: string;
-  biography: string;
-  research_interest: string;
+  // image: string;
+  // about: string;
+  // biography: string;
+  // research_interest: string;
 }
 
 // Custom Upload Adapter Plugin
@@ -111,10 +111,10 @@ function Main() {
     .object({
       board_type: yup.string().required("Board type is required."),
       name: yup.string().required("Name is required.").min(2),
-      image: yup.string().required('Image is required'),
-      about: yup.string().required("About is required."),
-      biography: yup.string().required("Biography is required."),
-      research_interest: yup.string().required("Research Interest is required."),
+      image: yup.string().notRequired(),
+      about: yup.string().notRequired(),
+      biography: yup.string().notRequired(),
+      research_interest: yup.string().notRequired(),
     })
     .required();
 
@@ -216,7 +216,7 @@ function Main() {
                 <div className="grid grid-cols-12 gap-6 mt-5">
                   <div className="col-span-12 intro-y lg:col-span-6">
                     <div className="input-form lg:col-span-6">
-                      <h1 className="mb-2">Editorial Board Type<span className="text-danger">*</span></h1>
+                      <h1 className="mb-2">Editorial Board Type</h1>
                       <FormSelect
                         className="w-full !box sm:mt-0"
                         // defaultValue={editorialBoardEditData.board_type ? "true" : "false"} 
@@ -257,7 +257,7 @@ function Main() {
                   </div>
                   <div className="col-span-12 intro-y lg:col-span-6">
                     <div className="input-form lg:col-span-6">
-                      <h1>Upload image here<span className="text-danger">*</span></h1>
+                      <h1>Upload image here</h1>
                       <ImageUploader
                         onFileAdded={(img) => getImageFileObject(img)}
                         onFileRemoved={(img) => runAfterImageDelete(img)}
@@ -274,7 +274,7 @@ function Main() {
                 {/* ABOUT */}
                 <div className="col-span-12 mt-5">
                   <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                    About<span className="text-danger">*</span>
+                    About
                   </FormLabel>
                   <div className="editor-wrapper">
                     <CKEditor
@@ -330,7 +330,7 @@ function Main() {
                 {/* Biography */}
                 <div className="col-span-12 mt-5">
                   <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                    Biography<span className="text-danger">*</span>
+                    Biography
                   </FormLabel>
                   <div className="editor-wrapper">
                     <CKEditor
@@ -386,7 +386,7 @@ function Main() {
                 {/* Research  Interest */}
                 <div className="col-span-12 mt-5">
                   <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                    Research Interest<span className="text-danger">*</span>
+                    Research Interest
                   </FormLabel>
                   <div className="editor-wrapper">
                     <CKEditor

@@ -393,11 +393,11 @@ function Main() {
         // })
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
-            volume_issue_uuid: yup.string(),
-            article_type_uuid: yup.string(),
+            volume_issue_uuid: yup.string().required(),
+            article_type_uuid: yup.string().required(),
             article_access_types: yup.string().required('Article access type is required'),
-            month: yup.string(),
-            year: yup.string(),
+            month: yup.string().required(),
+            year: yup.string().required(),
             journal_short_name: yup.string().required("Journal Short name is required"),
             article_title: yup.string().required("Article title is required"),
             slug: yup.string().required('Slug is required'),
@@ -682,12 +682,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {/* {errors.volume_issue_uuid && (
+                                            {errors.volume_issue_uuid && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.volume_issue_uuid.message === "string" &&
                                                         errors.volume_issue_uuid.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** Article Type */}
@@ -726,12 +726,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {/* {errors.article_type_uuid && (
+                                            {errors.article_type_uuid && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.article_type_uuid.message === "string" &&
                                                         errors.article_type_uuid.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** Article Access Type */}
@@ -767,12 +767,12 @@ function Main() {
                                                 ))} */}
                                             </FormSelect>
 
-                                            {/* {errors.article_access_types && (
+                                            {errors.article_access_types && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.article_access_types.message === "string" &&
                                                         errors.article_access_types.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** Month */}
@@ -806,12 +806,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {/* {errors.month && (
+                                            {errors.month && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.month.message === "string" &&
                                                         errors.month.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** years */}
@@ -845,12 +845,12 @@ function Main() {
                                                 ))}
                                             </FormSelect>
 
-                                            {/* {errors.year && (
+                                            {errors.year && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.year.message === "string" &&
                                                         errors.year.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/* Journal Short Name */}
@@ -872,12 +872,12 @@ function Main() {
                                                 // })}
                                                 placeholder="Enter Journal Short Name"
                                             />
-                                            {/* {errors.journal_short_name && (
+                                            {errors.journal_short_name && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.journal_short_name.message === "string" &&
                                                         errors.journal_short_name.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** Article Title  */}
@@ -918,7 +918,7 @@ function Main() {
                                                     htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Slug
+                                                    Slug  &nbsp;<small>(Auto generate)</small>
 
                                                 </FormLabel>
                                                 <FormInput
@@ -933,12 +933,12 @@ function Main() {
                                                 />
 
 
-                                                {/* {errors.slug && (
+                                                {errors.slug && (
                                                     <div className="mt-2 text-danger">
                                                         {typeof errors.slug.message === "string" &&
                                                             errors.slug.message}
                                                     </div>
-                                                )} */}
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -961,12 +961,12 @@ function Main() {
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
-                                            {/* {errors.keyword && (
+                                            {errors.keyword && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.keyword.message === "string" &&
                                                         errors.keyword.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/* Realted Journal */}
@@ -993,12 +993,12 @@ function Main() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            {/* {errors.related_journal_highlights && (
+                                            {errors.related_journal_highlights && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.related_journal_highlights.message === "string" &&
                                                         errors.related_journal_highlights.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/* Author Names */}
@@ -1019,12 +1019,12 @@ function Main() {
                                                 })}
                                                 placeholder="Enter Keywords"
                                             />
-                                            {/* {errors.author_name && (
+                                            {errors.author_name && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.author_name.message === "string" &&
                                                         errors.author_name.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/* Abastract Data */}
@@ -1077,12 +1077,12 @@ function Main() {
 
                                             />
                                             {/* <div id="editor" /> */}
-                                            {/* {errors.abstract && (
+                                            {errors.abstract && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.abstract.message === "string" &&
                                                         errors.abstract.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** start page number */}
@@ -1107,12 +1107,12 @@ function Main() {
                                             />
 
 
-                                            {/* {errors.start_page_number && (
+                                            {errors.start_page_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.start_page_number.message === "string" &&
                                                         errors.start_page_number.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** End page number */}
@@ -1136,12 +1136,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.end_page_number && (
+                                            {errors.end_page_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.end_page_number.message === "string" &&
                                                         errors.end_page_number.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
 
@@ -1166,12 +1166,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.received_date && (
+                                            {errors.received_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.received_date.message === "string" &&
                                                         errors.received_date.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** Manuscript number */}
@@ -1195,12 +1195,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.manuscript_number && (
+                                            {errors.manuscript_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.manuscript_number.message === "string" &&
                                                         errors.manuscript_number.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
 
@@ -1225,12 +1225,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.editor_assigned && (
+                                            {errors.editor_assigned && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.editor_assigned.message === "string" &&
                                                         errors.editor_assigned.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** PreQC No */}
@@ -1254,12 +1254,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.pre_qc_number && (
+                                            {errors.pre_qc_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.pre_qc_number.message === "string" &&
                                                         errors.pre_qc_number.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
 
@@ -1284,12 +1284,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.reviewed_date && (
+                                            {errors.reviewed_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.reviewed_date.message === "string" &&
                                                         errors.reviewed_date.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** QC No. */}
@@ -1313,12 +1313,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.qc_number && (
+                                            {errors.qc_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.qc_number.message === "string" &&
                                                         errors.qc_number.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
 
@@ -1343,12 +1343,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.revised_date && (
+                                            {errors.revised_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.revised_date.message === "string" &&
                                                         errors.revised_date.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** Revised Manuscript No */}
@@ -1372,12 +1372,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.revised_manuscript_number && (
+                                            {errors.revised_manuscript_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.revised_manuscript_number.message === "string" &&
                                                         errors.revised_manuscript_number.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
 
@@ -1402,12 +1402,12 @@ function Main() {
 
                                             />
 
-                                            {/* {errors.accepted_date && (
+                                            {errors.accepted_date && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.accepted_date.message === "string" &&
                                                         errors.accepted_date.message}
                                                 </div>
-                                            )} */}
+                                            )}
                                         </div>
                                     </div>
                                     {/** Published Date */}

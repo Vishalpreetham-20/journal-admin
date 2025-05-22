@@ -26,10 +26,10 @@ import ClassicExtended from "ckeditor5-build-classic-extended";
 interface FormData {
   board_type: string,
   name: string;
-  image: string;
-  about: string;
-  biography: string;
-  research_interest: string;
+  // image: string;
+  // about: string;
+  // biography: string;
+  // research_interest: string;
 }
 
 
@@ -138,11 +138,11 @@ function Main() {
     .object({
       board_type: yup.string().required('Board Type is required'),
       name: yup.string().required("Name is required.").min(2),
-      image: yup.string().required('Image is required'),
-      about: yup.string().required("About is required."),
-      biography: yup.string().required("Biography is required."),
-      research_interest: yup.string().required("Research Interest is required."),
-      is_active: yup.string().required('Status is required')
+      image: yup.string().notRequired(),
+      about: yup.string().notRequired(),
+      biography: yup.string().notRequired(),
+      research_interest: yup.string().notRequired(),
+      is_active: yup.string().notRequired()
     })
     .required();
 
@@ -293,7 +293,7 @@ function Main() {
 
                   <div className="col-span-12 intro-y lg:col-span-3">
                     <div className="input-form lg:col-span-3">
-                      <h1>Upload image here<span className="text-danger">*</span></h1>
+                      <h1>Upload image here</h1>
                       <ImageUploader
                         onFileAdded={(img) => getImageFileObject(img)}
                         onFileRemoved={(img) => runAfterImageDelete(img)}
@@ -314,7 +314,7 @@ function Main() {
                   </div>
                   <div className="col-span-12 mt-5">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      About<span className="text-danger">*</span>
+                      About
                     </FormLabel>
                     <div className="editor-wrapper">
                       <CKEditor
@@ -368,7 +368,7 @@ function Main() {
                   </div>
                   <div className="col-span-12 mt-5">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Boiography<span className="text-danger">*</span>
+                      Boiography
                     </FormLabel>
                     <div className="editor-wrapper">
                       <CKEditor
@@ -422,7 +422,7 @@ function Main() {
                   </div>
                   <div className="col-span-12 mt-5">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Research Interest<span className="text-danger">*</span>
+                      Research Interest
                     </FormLabel>
                     <div className="editor-wrapper">
                       <CKEditor
@@ -480,7 +480,7 @@ function Main() {
                         htmlFor="is_active"
                         className="flex flex-col w-full sm:flex-row"
                       >
-                        Status<span className="text-danger">*</span>
+                        Status  
                       </FormLabel>
 
                       <FormSelect

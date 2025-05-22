@@ -5,6 +5,7 @@ import TinySlider, { TinySliderElement } from "@/components/Base/TinySlider";
 import Button from "@/components/Base/Button";
 import API_BASE_URL from "@/stores/constant";
 import { toastFailed } from "@/stores/services/toats";
+import { REACT_APP_URL } from "@/stores/constant";
 
 
 interface dashbaord{
@@ -50,7 +51,8 @@ function Main() {
        <h1 style={{ fontSize: "2em", fontWeight: "bold" }}>Welcome to Journal Of Admin Portal</h1>
        <div className="flex items-center mt-5">
           <h1 className="mr-4">Journal Website</h1>
-          <a  href="https://journals.scienstechnologies.com/" target="_blank">
+          <a  href={REACT_APP_URL} target="_blank">
+          
             <Button variant="primary">Click here</Button>
           </a>
        </div>

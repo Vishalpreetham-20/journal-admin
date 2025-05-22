@@ -37,10 +37,10 @@ import {
     journal_classificavation_uuid?: string;
     journal_slug : string;
     journal_name: string;
-    issn: string;
-    whatsapp_number: string;
-    logo: string;
-    is_open_access : any;
+    // issn: string;
+    // whatsapp_number: string;
+    // logo: string;
+    // is_open_access : any;
   }
   
   function Main() {
@@ -99,13 +99,13 @@ import {
         .object({
             journal_classification_uuid: yup.string().required('Journal Classification is required'),
             journal_name: yup.string().required('Journal name is required'),
-            issn: yup.string().required('ISSN is required'),
+            issn: yup.string().notRequired(),
             journal_slug : yup.string().required('journal slug is required'),
             // whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
-            whatsapp_number: yup.string().required('WhatsApp number is required'),
+            whatsapp_number: yup.string().notRequired(),
             // .matches(/^\d{10}$/, 'WhatsApp number must be exactly 10 digits'),
-            logo: yup.string().required('Logo is required'),
-            is_open_access : yup.string().required('IS open Access is required'),
+            logo: yup.string().notRequired(),
+            is_open_access : yup.string().notRequired(),
         })
         .required();
   
@@ -276,7 +276,7 @@ import {
                                                     htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Slug<span className="text-danger">*</span>
+                                                    Slug<span className="text-danger">*</span>&nbsp;<small>(Auto generate)</small>
                                                 
                                                 </FormLabel>
                                                 <FormInput
@@ -303,7 +303,7 @@ import {
                                     {/* Journal Logo */}
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                     <div className="input-form lg:col-span-6">
-                                    <h1>Upload Journal Logo here<span className="text-danger">*</span></h1>
+                                    <h1>Upload Journal Logo here</h1>
                                         <ImageUploader
                                             onFileAdded={(img) => getImageFileObject(img)} 
                                             onFileRemoved={(img) => runAfterImageDelete(img)} 
@@ -323,7 +323,7 @@ import {
                                                 htmlFor="last_name"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                ISSN <span className="text-danger">*</span>
+                                                ISSN 
                                             </FormLabel>
                                             <FormInput
                                                 {...register("issn")}
@@ -350,7 +350,7 @@ import {
                                                 htmlFor="mobile"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Whatsapp Number<span className="text-danger">*</span>
+                                                Whatsapp Number
                                             </FormLabel>
                                             {/* <FormInput
                                                 {...register("whatsapp_number")}
@@ -392,7 +392,7 @@ import {
                                             htmlFor="is_active"
                                             className="flex flex-col w-full sm:flex-row"
                                             >
-                                            Is Open For Access<span className="text-danger">*</span>
+                                            Is Open For Access
                                             </FormLabel>
                     
                                             <FormSelect

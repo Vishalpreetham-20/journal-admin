@@ -284,6 +284,7 @@ import {
                                                 className={clsx({
                                                     "border-danger": errors.journal_name,
                                                 })}
+                                                onChange={slugGenerate}
                                                 placeholder="Enter First Name"
                                             />
                                             {errors.journal_name && (
@@ -301,7 +302,7 @@ import {
                                                     htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Slug<span className="text-danger">*</span>
+                                                    Slug<span className="text-danger">*</span>&nbsp;<small>(Auto generate)</small>
                                                 
                                                 </FormLabel>
                                                 <FormInput
@@ -312,6 +313,7 @@ import {
                                                     className={clsx({
                                                     "border-danger": errors.journal_slug,
                                                     })}
+                                                    
                                                     placeholder="Enter Slug"
                                                 />
                                                 
@@ -421,7 +423,7 @@ import {
                                             htmlFor="is_active"
                                             className="flex flex-col w-full sm:flex-row"
                                             >
-                                            Is Open For Access<span className="text-danger">*</span>
+                                            Is Open For Access
                                             </FormLabel>
                     
                                             <FormSelect
@@ -449,7 +451,7 @@ import {
                           htmlFor="is_active"
                           className="flex flex-col w-full sm:flex-row"
                         >
-                          Status<span className="text-danger">*</span>
+                          Status
                         </FormLabel>
   
                         <FormSelect
