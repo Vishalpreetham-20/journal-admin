@@ -38,7 +38,7 @@ interface FormData {
     // article_type_uuid?: string;
     // article_access_types?: string;
     // month: string;
-    // year: string;
+    year: string;
     // journal_short_name: string;
     article_title: string;
     // slug: string;
@@ -313,7 +313,7 @@ function Main() {
             article_type_uuid: yup.string(),
             article_access_types: yup.string(),
             month: yup.string(),
-            year: yup.string(),
+            year: yup.string().required(),
             journal_short_name: yup.string(),
             article_title: yup.string().required("Article title is required"),
             keyword: yup.string(),

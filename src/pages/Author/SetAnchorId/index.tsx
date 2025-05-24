@@ -80,6 +80,7 @@ function Main() {
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [authorLists, setAuthorList] = useState<AuthorDataInterface[]>([]);
   const location = useLocation();
+  console.log(authorList, "autlist")
 
 
   const dataId: dataID = location.state;
@@ -91,18 +92,59 @@ function Main() {
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
 
 
-  const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    console.log(value, "jhdsjkfhkjdshj");
 
-    const updatedOptions = selectedOptions.includes(value)
-      ? selectedOptions.filter((item) => item !== value)
-      : [...selectedOptions, value];
+const groupAuthors = (authors: AuthorDataInterface[]) => {
+    const grouped: Record<string, { uuids: string[]; authors: string[]; groupLabel: string }> = {};
+
+    authors.forEach(author => {
+      const key = `${author.department}|${author.institue_college}|${author.university_name_1}`;
+      if (!grouped[key]) {
+        grouped[key] = {
+          uuids: [],
+          authors: [],
+          groupLabel: `${author.department}, ${author.institue_college}, ${author.university_name_1}`,
+        };
+      }
+      grouped[key].uuids.push(author.uuid);
+      grouped[key].authors.push(author.author_name);
+    });
+
+    return Object.values(grouped);
+  };
+
+  const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>, uuids: string[]) => {
+    const isChecked = event.target.checked;
+    let updatedOptions = [...selectedOptions];
+
+    if (isChecked) {
+      // Add all UUIDs from this group if they aren't already in the selectedOptions
+      updatedOptions = [...new Set([...updatedOptions, ...uuids])];
+    } else {
+      // Remove all UUIDs from this group
+      updatedOptions = updatedOptions.filter(uuid => !uuids.includes(uuid));
+    }
+
     setSelectedOptions(updatedOptions);
     setValue('anchor_ids', updatedOptions);
-    console.log(updatedOptions,"updateOptions");
-    
+    console.log(updatedOptions, "updateOptions");
   };
+
+
+
+
+
+  // const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   const value = event.target.value;
+  //   console.log(value, "jhdsjkfhkjdshj");
+
+  //   const updatedOptions = selectedOptions.includes(value)
+  //     ? selectedOptions.filter((item) => item !== value)
+  //     : [...selectedOptions, value];
+  //   setSelectedOptions(updatedOptions);
+  //   setValue('anchor_ids', updatedOptions);
+  //   console.log(updatedOptions, "updateOptions");
+
+  // };
 
   // const [selectedOptions, setSelectedOptions] = useState<Record<number, string>>(
   //   Object.fromEntries(dataId.anchor_ids.map((uuid, idx) => [idx + 1, uuid]))
@@ -138,6 +180,8 @@ function Main() {
   //     return updatedOptions;
   //   });
   // };
+
+
 
 
 
@@ -242,7 +286,7 @@ function Main() {
           <div className="p-5">
             <Preview>
               {/* BEGIN: Validation Form */}
-              <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
+              {/* <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
                 {authorLists.map((option, index) => (
                   <>
                     <div key={option.uuid}>
@@ -257,22 +301,9 @@ function Main() {
                       </label>
                     </div><br />
                   </>
-                  // <>
-                  //   <div key={option.uuid}>
-                  //     <label>
-                  //       <input
-                  //         type="checkbox"
-                  //         value={option.uuid}
-                  //         checked={Object.values(selectedOptions).includes(option.uuid)}
-                  //         onChange={(e) => handleCheckboxChange(e, index + 1)}
-                  //       />
-                  //       &nbsp;&nbsp;&nbsp;
-                  //       {index + 1} {option.author_name}, <b>Department:</b> {option.department}
-                  //     </label>
-                  //   </div>
-                  //   <br />
-                  // </>
+                
                 ))}
+              
 
 
                 <div className="grid grid-cols-12 gap-6 mt-5">
@@ -283,7 +314,34 @@ function Main() {
                     </Button>
                   </div>
                 </div>
+              </form> */}
+
+               <form className="validate-form" onSubmit={handleSubmit(onSubmit)}>
+                {groupAuthors(authorLists).map((group, groupIndex) => (
+                  <div key={groupIndex} style={{ marginBottom: '1rem' }}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={group.uuids.every(uuid => selectedOptions.includes(uuid))}
+                        onChange={(e) => handleCheckboxChange(e, group.uuids)}
+                      />
+                      &nbsp;&nbsp;
+                      {group.authors.join(', ')}, {group.groupLabel}
+                    </label>
+                  </div>
+                ))}
+
+                <div className="grid grid-cols-12 gap-6 mt-5">
+                  <div className="col-span-12 intro-y lg:col-span-6"></div>
+                  <div className="col-span-12 intro-y lg:col-span-6">
+                    <Button variant="primary" type="submit" className="mt-5">
+                      Submit
+                    </Button>
+                  </div>
+                </div>
               </form>
+
+
               {/* END: Validation Form */}
             </Preview>
           </div>

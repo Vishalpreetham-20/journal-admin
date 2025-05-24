@@ -17,9 +17,15 @@ import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
 import moment from "moment";
 import React from "react";
 
+// type AuthorListProps = {
+//   id: any;
+//   children?: React.ReactNode; // Optional children prop
+// };
+
+
 type AuthorListProps = {
   id: any;
-  children?: React.ReactNode; // Optional children prop
+  children?: React.ReactNode | ((number: string) => React.ReactNode); // Explicitly require ReactNode as return type
 };
 
 interface JournalDataInterface {
@@ -86,29 +92,52 @@ function Main() {
   const [journalUUIDS, setJournalUUIDS] = useState("");
   const queryParams = new URLSearchParams(location.search);
   const encodedData = queryParams.get('data');
+  const { state } = location; // Get state from Link
 
   const [dataId, setDataId] = useState<dataID | null>({ journal_uuid: "", article_uuid: "" });
   // useEffect(()=>{
   //   dispatch(authorList(currentPage,itemsPerPage,search,articleUUID,journalUUID))
   // },[currentPage,itemsPerPage,search])
 
- 
- 
+
+
+
+  // useEffect(() => {
+  //   if (encodedData) {
+  //     try {
+  //       const decodedData = atob(decodeURIComponent(encodedData));
+  //       const data = JSON.parse(decodedData);
+  //       setArticleUUID(data.article_uuid);
+  //       setJournalUUIDS(data.journal_uuid)
+  //       setDataId(data);
+  //       dispatch(authorList(currentPage, itemsPerPage, search, data.article_uuid, data.journal_uuid))
+  //     } catch (error) {
+  //       console.error("Failed to parse article data:", error);
+  //     }
+  //   }
+  // }, [encodedData, currentPage, itemsPerPage, search]);
 
   useEffect(() => {
     if (encodedData) {
       try {
         const decodedData = atob(decodeURIComponent(encodedData));
         const data = JSON.parse(decodedData);
+        console.log("Decoded data from URL:", data);
         setArticleUUID(data.article_uuid);
-        setJournalUUIDS(data.journal_uuid)
+        setJournalUUIDS(data.journal_uuid);
         setDataId(data);
-        dispatch(authorList(currentPage, itemsPerPage, search, data.article_uuid, data.journal_uuid))
+        dispatch(authorList(currentPage, itemsPerPage, search, data.article_uuid, data.journal_uuid));
       } catch (error) {
-        console.error("Failed to parse article data:", error);
+        console.error("Failed to parse article data from URL:", error);
       }
+    } else if (state && state.journal_uuid && state.article_uuid) {
+      console.log("Using state from Link:", state);
+      setArticleUUID(state.article_uuid);
+      setJournalUUIDS(state.journal_uuid);
+      setDataId({ journal_uuid: state.journal_uuid, article_uuid: state.article_uuid });
+      dispatch(authorList(currentPage, itemsPerPage, search, state.article_uuid, state.journal_uuid));
     }
-  }, [encodedData, currentPage, itemsPerPage, search]);
+  }, [encodedData, state, currentPage, itemsPerPage, search]);
 
 
 
@@ -136,6 +165,91 @@ function Main() {
     journalList();
   }, [])
 
+  // const AuthorListDataCheck: React.FC<AuthorListProps> = ({ id, children }) => {
+  //   const [authorData, setAuthorData] = React.useState<string>("");
+
+  //   React.useEffect(() => {
+  //     const fetchData = async () => {
+  //       try {
+  //         const accessToken = localStorage.getItem("accessToken");
+  //         const response = await fetch(`${API_BASE_URL}/admin/authorListByArticle/${articleUUID}`, {
+  //           method: "GET",
+  //           headers: {
+  //             authorization: `Bearer ${accessToken}`,
+  //           },
+  //         });
+
+  //         if (!response.ok) {
+  //           const errorMessage = await response.text();
+  //           throw new Error(JSON.parse(errorMessage).message);
+  //         }
+
+  //         const data = await response.json();
+  //         console.log(data,"dddat")
+  //         data.data.map((ii: any, indd: any) => {
+  //           if (ii.uuid === id) {
+  //             setAuthorData(indd + 1)
+  //           }
+  //         })
+  //         // setAuthorData(`Author: ${id}`);
+  //       } catch (error: any) {
+  //         // setAuthorData("Error fetching author");
+  //         toastFailed(error.message);
+  //       }
+  //     };
+
+  //     if (journalUUIDS !== '' && articleUUID !== '') {
+  //       fetchData();
+  //     }
+  //   }, [id]);
+
+  //   return (
+  //     <span>
+  //       {authorData}
+  //       {/* {children && <div>{children}</div>} */}
+  //     </span>
+  //   );
+  // };
+
+
+  interface AnchorIdDepartmentNumbersProps {
+    anchorIds: string[];
+  }
+
+  const AnchorIdDepartmentNumbers: React.FC<AnchorIdDepartmentNumbersProps> = ({ anchorIds }) => {
+    const [departmentNumbers, setDepartmentNumbers] = React.useState<string[]>([]);
+
+    const handleDepartmentNumber = (id: string, number: string) => {
+      setDepartmentNumbers((prev) => {
+        const newNumbers = [...prev, number].filter((num, index, arr) => arr.indexOf(num) === index);
+        console.log(`Adding department number for id ${id}: ${number}, newNumbers: ${newNumbers}`);
+        return newNumbers;
+      });
+    };
+
+    React.useEffect(() => {
+      console.log("AnchorIds changed:", anchorIds);
+      setDepartmentNumbers([]); // Reset when anchorIds change
+    }, [anchorIds]);
+
+    return (
+      <>
+        {anchorIds.map((id) => (
+          <AuthorListDataCheck key={id} id={id}>
+            {(number: string) => {
+              if (number) {
+                handleDepartmentNumber(id, number);
+              }
+              return null; // Explicitly return null, which is a valid ReactNode
+            }}
+          </AuthorListDataCheck>
+        ))}
+        {departmentNumbers.length > 0 ? departmentNumbers.join(', ') : 'No department numbers'}
+      </>
+    );
+  };
+
+
   const AuthorListDataCheck: React.FC<AuthorListProps> = ({ id, children }) => {
     const [authorData, setAuthorData] = React.useState<string>("");
 
@@ -156,51 +270,48 @@ function Main() {
           }
 
           const data = await response.json();
-          data.data.map((ii: any, indd: any) => {
-            if (ii.uuid === id) {
-              setAuthorData(indd + 1)
+          console.log("Fetched author list:", data);
+
+          const groupedDepartments: Record<string, AuthorDataInterface[]> = {};
+          data.data.forEach((author: AuthorDataInterface) => {
+            const key = `${author.department}|${author.institue_college}|${author.university_name_1}`;
+            if (!groupedDepartments[key]) {
+              groupedDepartments[key] = [];
             }
-          })
-          // setAuthorData(`Author: ${id}`);
+            groupedDepartments[key].push(author);
+          });
+
+          const departmentGroups = Object.values(groupedDepartments);
+          let departmentNumber = 0;
+          departmentGroups.forEach((group, index) => {
+            const authorInGroup = group.find((author) => author.uuid === id);
+            if (authorInGroup) {
+              departmentNumber = index + 1;
+            }
+          });
+
+          console.log(`Department number for id ${id}: ${departmentNumber}`);
+          setAuthorData(departmentNumber.toString());
         } catch (error: any) {
-          // setAuthorData("Error fetching author");
           toastFailed(error.message);
         }
       };
 
       if (journalUUIDS !== '' && articleUUID !== '') {
+        console.log(`Fetching data with journalUUIDS: ${journalUUIDS}, articleUUID: ${articleUUID}`);
         fetchData();
+      } else {
+        console.log("journalUUIDS or articleUUID is empty, skipping fetch");
       }
-    }, [id]);
+    }, [id, journalUUIDS, articleUUID]);
 
     return (
       <span>
-        {authorData}
-        {/* {children && <div>{children}</div>} */}
+        {typeof children === 'function' ? children(authorData) : authorData}
+        {typeof children !== 'function' && children && <div>{children}</div>}
       </span>
     );
   };
-  // const authorListDataCheck = async(id: any)=>{
-  //   try {
-  //     const accessToken = localStorage.getItem('accessToken');    
-  //     const response = await fetch(`${API_BASE_URL}/admin/authorListByArticle/${id}`, {
-  //       method: 'GET',
-  //       headers: {
-  //         'authorization': `Bearer ${accessToken}`
-  //       }
-  //     });
-
-  //     if (!response.ok) {
-  //       const errorMessage = await response.text();
-  //       throw new Error(JSON.parse(errorMessage).message);
-  //     }
-  //     const data = await response.json();
-  //     return `Author: ${id}`
-  //     // setAuthorList(data?.data);
-  //   } catch (error:any) {
-  //     toastFailed(error.message);
-  //   }
-  // }
   // Handle page change
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -411,8 +522,8 @@ function Main() {
           </Table.Thead>
           <Table.Tbody>
             {map(authorListData, (item, index) => {
-              console.log(item,"hhh");
-              
+              console.log(item, "hhh");
+
 
               return (
                 <Table.Tr key={index} className="intro-x">
@@ -429,18 +540,23 @@ function Main() {
                       <small><b>Country :</b>{item.country}</small><br />
                       <small><b>Pointing to Affiliation -&gt;</b></small>
                       {item?.anchor_ids?.length === 0 && item.is_anchor_id_required_at_affiliation === false && <><small><span style={{ color: 'red' }}>Anchor Ids are not assigned!</span></small></>}
-                      {item?.anchor_ids?.length > 0 && item.is_anchor_id_required_at_affiliation === true && (
+                      {/* {item?.anchor_ids?.length > 0 && item.is_anchor_id_required_at_affiliation === true && (
                         <small>
                           <span>
                             {item.anchor_ids.map((it: any, ind: number) => (
                               <React.Fragment key={ind}>
-                                {/* {ind + 1}
-                                    {ind < item.anchor_ids.length - 1 && ', '} */}
-                                {/* {authorListDataCheck(it)} */}
                                 <AuthorListDataCheck id={it} />
                                 {ind < item.anchor_ids.length - 1 && ', '}
                               </React.Fragment>
                             ))}
+                          </span>
+                        </small>
+                      )} */}
+                      {item?.anchor_ids?.length > 0 && item.is_anchor_id_required_at_affiliation === true && (
+                        <small>
+                          <span>
+                            {/* {console.log(`Rendering anchor_ids for ${item.author_name}:`, item.anchor_ids)} */}
+                            <AnchorIdDepartmentNumbers anchorIds={item.anchor_ids} />
                           </span>
                         </small>
                       )}
