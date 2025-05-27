@@ -42,7 +42,7 @@ function Main() {
   const editorialBoardListData: EditorialBoardInterface[] =  useSelector((state: RootState) =>(state.editorialBoard?.editorialBoardData!=undefined)?state.editorialBoard?.editorialBoardData?.data:[]);
   const totalItems = useSelector((state: RootState) =>(state.editorialBoard?.editorialBoardData!=undefined)?state.editorialBoard?.editorialBoardData?.count:0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-
+console.log(editorialBoardListData,'editorialBoardListData');
   // Handle page change
   const handlePageChange = (page:number) => {
     // alert(page)

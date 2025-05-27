@@ -111,10 +111,10 @@ function Main() {
     .object({
       board_type: yup.string().required("Board type is required."),
       name: yup.string().required("Name is required.").min(2),
-      image: yup.string().notRequired(),
-      about: yup.string().notRequired(),
-      biography: yup.string().notRequired(),
-      research_interest: yup.string().notRequired(),
+      image: yup.string(),
+      about: yup.string(),
+      biography: yup.string(),
+      research_interest: yup.string(),
     })
     .required();
 
@@ -262,12 +262,7 @@ function Main() {
                         onFileAdded={(img) => getImageFileObject(img)}
                         onFileRemoved={(img) => runAfterImageDelete(img)}
                       />
-                      {errors.image && (
-                        <div className="mt-2 text-danger">
-                          {typeof errors.image.message === "string" &&
-                            errors.image.message}
-                        </div>
-                      )}
+              
                     </div>
                   </div>
                 </div>
@@ -318,12 +313,7 @@ function Main() {
                       }}
 
                     />
-                    {errors.about && (
-                      <div className="mt-2 text-danger">
-                        {typeof errors.about.message === "string" &&
-                          errors.about.message}
-                      </div>
-                    )}
+                    
                   </div>
                 </div>
                 {/* About END */}
@@ -374,12 +364,6 @@ function Main() {
                       }}
 
                     />
-                    {errors.biography && (
-                      <div className="mt-2 text-danger">
-                        {typeof errors.biography.message === "string" &&
-                          errors.biography.message}
-                      </div>
-                    )}
                   </div>
                 </div>
                 {/* Biography End */}
@@ -430,12 +414,7 @@ function Main() {
                       }}
 
                     />
-                    {errors.research_interest && (
-                      <div className="mt-2 text-danger">
-                        {typeof errors.research_interest.message === "string" &&
-                          errors.research_interest.message}
-                      </div>
-                    )}
+
                   </div>
                 </div>
                 {/* Research Interest */}

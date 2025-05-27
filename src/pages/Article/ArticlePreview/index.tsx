@@ -224,6 +224,7 @@ function Main() {
     });
   }, [articlePreviewListData]);
 
+console.log(groupedArticlesArray,'groupedArticlesArray');
 
   useEffect(() => {
     const journalList = async () => {
@@ -555,9 +556,9 @@ const submitData = async (fieldname: string) => {
                                 </Link>
                               </th>
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
-                                {item.pdf ? (
+                                {item?.pdf_url ? (
                                   <a
-                                    href={item.pdf_url}
+                                    href={item?.pdf_url}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     style={{ textDecoration: "none", color: "inherit" }}

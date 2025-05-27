@@ -24,10 +24,10 @@ import ClassicExtended from "ckeditor5-build-classic-extended";
 
 interface FormData {
   page_heading: string,
-  // page_heading_slug: string,
-  // meta_title: string,
-  // meta_description: string,
-  // meta_keyword: string,
+  page_heading_slug: string,
+  meta_title: string,
+  meta_description: string,
+  meta_keyword: string,
   page_content: string
 }
 
@@ -117,11 +117,11 @@ function Main() {
   const schema = yup
     .object({
       page_menu_uuid: yup.string().required("Page Name is required"),
-      page_heading: yup.string().notRequired(),
-      page_heading_slug: yup.string().notRequired(),
-      meta_title: yup.string().notRequired(),
-      meta_description: yup.string().notRequired(),
-      meta_keyword: yup.string().notRequired(),
+      page_heading: yup.string().required("Page heading is required."),
+      page_heading_slug: yup.string().required("Page heading slug required."),
+      meta_title: yup.string(),
+      meta_description: yup.string(),
+      meta_keyword: yup.string(),
       page_content: yup.string().required("Page content is required.")
     })
     .required();
@@ -333,7 +333,7 @@ function Main() {
                         htmlFor="validation-form-2"
                         className="flex flex-col w-full sm:flex-row"
                       >
-                        Meta Title<span className="text-danger">*</span>
+                        Meta Title
 
                       </FormLabel>
                       <FormInput
@@ -341,17 +341,11 @@ function Main() {
                         id="validation-form-2"
                         type="text"
                         name="meta_title"
-                        className={clsx({
-                          "border-danger": errors.meta_title,
-                        })}
+                        // className={clsx({
+                        //   "border-danger": errors.meta_title,
+                        // })}
                         placeholder="Meta title"
                       />
-                      {errors.meta_title && (
-                        <div className="mt-2 text-danger">
-                          {typeof errors.meta_title.message === "string" &&
-                            errors.meta_title.message}
-                        </div>
-                      )}
                     </div>
                   </div>
                   <div className="col-span-12 intro-y lg:col-span-6">
@@ -360,7 +354,7 @@ function Main() {
                         htmlFor="validation-form-2"
                         className="flex flex-col w-full sm:flex-row"
                       >
-                        Meta Discription<span className="text-danger">*</span>
+                        Meta Discription
 
                       </FormLabel>
                       <FormInput
@@ -368,17 +362,11 @@ function Main() {
                         id="validation-form-2"
                         type="text"
                         name="meta_description"
-                        className={clsx({
-                          "border-danger": errors.meta_description,
-                        })}
+                        // className={clsx({
+                        //   "border-danger": errors.meta_description,
+                        // })}
                         placeholder="Meta Description"
                       />
-                      {errors.meta_description && (
-                        <div className="mt-2 text-danger">
-                          {typeof errors.meta_description.message === "string" &&
-                            errors.meta_description.message}
-                        </div>
-                      )}
                     </div>
                   </div>
                   <div className="col-span-12 intro-y lg:col-span-6">
@@ -387,7 +375,7 @@ function Main() {
                         htmlFor="validation-form-2"
                         className="flex flex-col w-full sm:flex-row"
                       >
-                        Meta Keyword<span className="text-danger">*</span>
+                        Meta Keyword
 
                       </FormLabel>
                       <FormInput
@@ -395,17 +383,11 @@ function Main() {
                         id="validation-form-2"
                         type="text"
                         name="meta_keyword"
-                        className={clsx({
-                          "border-danger": errors.meta_keyword,
-                        })}
+                        // className={clsx({
+                        //   "border-danger": errors.meta_keyword,
+                        // })}
                         placeholder="Meta Keyword"
                       />
-                      {errors.meta_keyword && (
-                        <div className="mt-2 text-danger">
-                          {typeof errors.meta_keyword.message === "string" &&
-                            errors.meta_keyword.message}
-                        </div>
-                      )}
                     </div>
                   </div>
                 </div>
