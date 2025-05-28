@@ -27,28 +27,29 @@ import PhoneInput from 'react-phone-number-input';
 import Switch from 'react-switch';
 
 interface FormData {
-  color_logo: any,
-  white_logo: any,
-  email: any,
-  phone: any,
-  reprint_advertisement?: any,
-  address: any,
-  registered_address: any,
-  copyright_text: any,
-  map_iframe: any,
-  facebook_icon: any,
-  facebook_link: any,
-  facebook_is_active: any,
-  linkedin_icon: any,
-  linkedin_link: any,
-  linkedin_is_active: any,
-  twitter_icon: any,
-  twitter_link: any,
-  twitter_is_active: any,
-  instagram_icon: any,
-  instagram_link: any,
-  instagram_is_active: any
+  color_logo?: string | null;
+  white_logo?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  reprint_advertisement?: string | null;
+  address?: string | null;
+  registered_address?: string | null;
+  copyright_text?: string | null;
+  map_iframe?: string | null;
+  facebook_icon?: string | null;
+  facebook_link?: string | null;
+  facebook_is_active?: boolean | null; // <-- changed to boolean
+  linkedin_icon?: string | null;
+  linkedin_link?: string | null;
+  linkedin_is_active?: boolean | null;
+  twitter_icon?: string | null;
+  twitter_link?: string | null;
+  twitter_is_active?: boolean | null;
+  instagram_icon?: string | null;
+  instagram_link?: string | null;
+  instagram_is_active?: boolean | null;
 }
+
 interface socialMediaLink {
   name: string,
   icon: string,
@@ -246,27 +247,27 @@ function Main() {
 
   const schema = yup
     .object({
-      color_logo: yup.string().required("Color Logo is required"),
-      white_logo: yup.string().required("White Logo is required."),
-      email: yup.string().email("Invalid email format").required("Email is required"),
-      phone: yup.string().required("Phone is required"),
-      reprint_advertisement: yup.string().notRequired(),
-      address: yup.string().required("Address is required"),
-      registered_address: yup.string().required("Registered address is required."),
-      copyright_text: yup.string().required("Copyright text is required"),
-      map_iframe: yup.string().required(),
-      facebook_icon: yup.string().required("Facebook icon is requred."),
-      facebook_link: yup.string().required('Facebook Link is required'),
-      facebook_is_active: yup.boolean().required('Facebook is active required'),
-      linkedin_icon: yup.string().required('Linkedin icon is required.'),
-      linkedin_link: yup.string().required('Linkedin Link is required'),
-      linkedin_is_active: yup.boolean().required('Linkedin is active required'),
-      twitter_icon: yup.string().required('Twitter icon is required'),
-      twitter_link: yup.string().required('Twtter Link is required.'),
-      twitter_is_active: yup.boolean().required('Twitter is active required'),
-      instagram_icon: yup.string().required('Instagram icon is required.'),
-      instagram_link: yup.string().required('Instagram  Link is required.'),
-      instagram_is_active: yup.boolean().required('Instagram is active required'),
+      color_logo: yup.string().nullable(),
+      white_logo: yup.string().nullable(),
+      email: yup.string().nullable(),
+      phone: yup.string().nullable(),
+      reprint_advertisement: yup.string().nullable(),
+      address: yup.string().nullable(),
+      registered_address: yup.string().nullable(),
+      copyright_text: yup.string().nullable(),
+      map_iframe: yup.string().nullable(),
+      facebook_icon: yup.string().nullable(),
+      facebook_link: yup.string().nullable(),
+      facebook_is_active: yup.boolean().nullable(),
+      linkedin_icon: yup.string().nullable(),
+      linkedin_link: yup.string().nullable(),
+      linkedin_is_active: yup.boolean().nullable(),
+      twitter_icon: yup.string().nullable(),
+      twitter_link: yup.string().nullable(),
+      twitter_is_active: yup.boolean().nullable(),
+      instagram_icon: yup.string().nullable(),
+      instagram_link: yup.string().nullable(),
+      instagram_is_active: yup.boolean(),
     })
     .required();
 
@@ -450,17 +451,19 @@ function Main() {
 
                   <div className="col-span-12 intro-y lg:col-span-3">
                     <div className="input-form lg:col-span-3" >
-                      <h1>Update Color LOGO here<span className="text-danger">*</span></h1>
+                      <h1>Update Color LOGO here
+                        {/* <span className="text-danger">*</span> */}
+                      </h1>
                       <ImageUploader
                         onFileAdded={(img) => getImageFileObjectColorLogo(img)}
                         onFileRemoved={(img) => runAfterImageDeleteColorLogo(img)}
                       />
-                      {errors.color_logo && (
+                      {/* {errors.color_logo && (
                         <div className="mt-2 text-danger">
                           {typeof errors.color_logo.message === "string" &&
                             errors.color_logo.message}
                         </div>
-                      )}
+                      )} */}
 
                     </div>
                   </div>
@@ -473,17 +476,19 @@ function Main() {
                   </div>
                   <div className="col-span-12 intro-y lg:col-span-3">
                     <div className="input-form lg:col-span-3" >
-                      <h1>Update White LOGO here<span className="text-danger">*</span></h1>
+                      <h1>Update White LOGO here
+                        {/* <span className="text-danger">*</span> */}
+                      </h1>
                       <ImageUploader
                         onFileAdded={(img) => getImageFileObjectWhiteLogo(img)}
                         onFileRemoved={(img) => runAfterImageDeleteWhiteLogo(img)}
                       />
-                      {errors.white_logo && (
+                      {/* {errors.white_logo && (
                         <div className="mt-2 text-danger">
                           {typeof errors.white_logo.message === "string" &&
                             errors.white_logo.message}
                         </div>
-                      )}
+                      )} */}
 
                     </div>
                   </div>
@@ -506,24 +511,25 @@ function Main() {
                         className="flex flex-col w-full sm:flex-row"
                       >
 
-                        Email<span className="text-danger">*</span>
+                        Email
+                        {/* <span className="text-danger">*</span> */}
                       </FormLabel>
                       <FormInput
                         {...register("email")}
                         id="validation-form-2"
                         type="text"
                         name="email"
-                        className={clsx({
-                          "border-danger": errors.email,
-                        })}
+                        // className={clsx({
+                        //   "border-danger": errors.email,
+                        // })}
                         placeholder="Enter email"
                       />
-                      {errors.email && (
+                      {/* {errors.email && (
                         <div className="mt-2 text-danger">
                           {typeof errors.email.message === "string" &&
                             errors.email.message}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
                   <div className="input-form lg:col-span-6">
@@ -533,7 +539,8 @@ function Main() {
                         className="flex flex-col w-full sm:flex-row"
                       >
 
-                        Phone<span className="text-danger">*</span>
+                        Phone
+                        {/* <span className="text-danger">*</span> */}
                       </FormLabel>
                       {/* <FormInput
                                         {...register("phone")}
@@ -550,20 +557,20 @@ function Main() {
                         international
                         defaultCountry="US"
                         value={phone}
-                        className={clsx(
-                          "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",
-                          {
-                            "border-red-500": errors.phone,
-                            "border-gray-300": !errors.phone
-                          }
-                        )}
+                        // className={clsx(
+                        //   "w-full p-2 border rounded-lg focus:outline-none focus:ring-2",
+                        //   {
+                        //     "border-red-500": errors.phone,
+                        //     "border-gray-300": !errors.phone
+                        //   }
+                        // )}
                         onChange={handlePhoneChange} />
-                      {errors.phone && (
+                      {/* {errors.phone && (
                         <div className="mt-2 text-danger">
                           {typeof errors.phone.message === "string" &&
                             errors.phone.message}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
 
@@ -577,24 +584,25 @@ function Main() {
                         className="flex flex-col w-full sm:flex-row"
                       >
 
-                        Reprint/ Advertisement<span className="text-danger"></span>
+                        Reprint/ Advertisement
+                        {/* <span className="text-danger"></span> */}
                       </FormLabel>
                       <FormInput
                         {...register("reprint_advertisement")}
                         id="validation-form-2"
                         type="text"
                         name="reprint_advertisement"
-                        className={clsx({
-                          "border-danger": errors.reprint_advertisement,
-                        })}
+                        // className={clsx({
+                        //   "border-danger": errors.reprint_advertisement,
+                        // })}
                         placeholder="Enter Reprint/ Advertisement "
                       />
-                      {errors.reprint_advertisement && (
+                      {/* {errors.reprint_advertisement && (
                         <div className="mt-2 text-danger">
                           {typeof errors.reprint_advertisement.message === "string" &&
                             errors.reprint_advertisement.message}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
                   <div className="input-form lg:col-span-6">
@@ -604,24 +612,25 @@ function Main() {
                         className="flex flex-col w-full sm:flex-row"
                       >
 
-                        Copyright Text<span className="text-danger">*</span>
+                        Copyright Text
+                        {/* <span className="text-danger">*</span> */}
                       </FormLabel>
                       <FormInput
                         {...register("copyright_text")}
                         id="validation-form-2"
                         type="text"
                         name="copyright_text"
-                        className={clsx({
-                          "border-danger": errors.copyright_text,
-                        })}
+                        // className={clsx({
+                        //   "border-danger": errors.copyright_text,
+                        // })}
                         placeholder="Enter Phone Number"
                       />
-                      {errors.copyright_text && (
+                      {/* {errors.copyright_text && (
                         <div className="mt-2 text-danger">
                           {typeof errors.copyright_text.message === "string" &&
                             errors.copyright_text.message}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
 
@@ -630,7 +639,8 @@ function Main() {
 
                   <div className="input-form lg:col-span-6">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Address<span className="text-danger">*</span>
+                      Address
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
                     <div className="editor-wrapper">
                       <CKEditor
@@ -674,17 +684,18 @@ function Main() {
                         }}
 
                       />
-                      {errors.address && (
+                      {/* {errors.address && (
                         <div className="mt-2 text-danger">
                           {typeof errors.address.message === "string" &&
                             errors.address.message}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
                   <div className="input-form lg:col-span-6">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Registered Address<span className="text-danger">*</span>
+                      Registered Address
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
                     <div className="editor-wrapper">
                       <CKEditor
@@ -728,20 +739,20 @@ function Main() {
                         }}
 
                       />
-                      {errors.registered_address && (
+                      {/* {errors.registered_address && (
                         <div className="mt-2 text-danger">
                           {typeof errors.registered_address.message === "string" &&
                             errors.registered_address.message}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-12 gap-6 mt-5">
 
                   <div className="input-form lg:col-span-12">
-                    <FormLabel  className="flex flex-col w-full sm:flex-row">
-                      Map Iframe    
+                    <FormLabel className="flex flex-col w-full sm:flex-row">
+                      Map Iframe
                     </FormLabel>
                     <div className="editor-wrapper">
                       <CKEditor
@@ -785,12 +796,12 @@ function Main() {
                         }}
 
                       />
-                      {errors.map_iframe && (
+                      {/* {errors.map_iframe && (
                         <div className="mt-2 text-danger">
                           {typeof errors.map_iframe.message === "string" &&
                             errors.map_iframe.message}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </div>
 
@@ -801,22 +812,26 @@ function Main() {
                 <div className="grid grid-cols-12 gap-6 mt-5">
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Social Media Name<span className="text-danger">*</span>
+                      Social Media Name
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
                   </div>
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Icon<span className="text-danger">*</span>
+                      Icon
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
                   </div>
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Link<span className="text-danger">*</span>
+                      Link
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
                   </div>
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Status<span className="text-danger">*</span>
+                      Status
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
 
                   </div>
@@ -824,7 +839,8 @@ function Main() {
                 <div className="grid grid-cols-12 gap-6 mt-5">
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Facebook<span className="text-danger">*</span>
+                      Facebook
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
 
                   </div>
@@ -834,9 +850,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="facebook_icon"
-                      className={clsx({
-                        "border-danger": errors.facebook_icon,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.facebook_icon,
+                      // })}
                       placeholder="facebook icon "
                     />
 
@@ -847,9 +863,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="facebook_link"
-                      className={clsx({
-                        "border-danger": errors.facebook_link,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.facebook_link,
+                      // })}
                       placeholder="facebook Link"
                     />
 
@@ -880,7 +896,8 @@ function Main() {
                 <div className="grid grid-cols-12 gap-6 mt-5">
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Linkedin<span className="text-danger">*</span>
+                      Linkedin
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
 
                   </div>
@@ -890,9 +907,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="linkedin_icon"
-                      className={clsx({
-                        "border-danger": errors.linkedin_icon,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.linkedin_icon,
+                      // })}
                       placeholder="Linkedin Icon"
                     />
 
@@ -903,9 +920,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="linkedin_link"
-                      className={clsx({
-                        "border-danger": errors.linkedin_link,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.linkedin_link,
+                      // })}
                       placeholder="linkedin url"
                     />
 
@@ -936,7 +953,8 @@ function Main() {
                 <div className="grid grid-cols-12 gap-6 mt-5">
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Twitter<span className="text-danger">*</span>
+                      Twitter
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
 
                   </div>
@@ -946,9 +964,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="twitter_icon"
-                      className={clsx({
-                        "border-danger": errors.twitter_icon,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.twitter_icon,
+                      // })}
                       placeholder="Twitter icon"
                     />
 
@@ -959,9 +977,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="twitter_link"
-                      className={clsx({
-                        "border-danger": errors.twitter_link,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.twitter_link,
+                      // })}
                       placeholder="Twitter url"
                     />
 
@@ -992,7 +1010,8 @@ function Main() {
                 <div className="grid grid-cols-12 gap-6 mt-5">
                   <div className="input-form lg:col-span-3">
                     <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                      Instagram<span className="text-danger">*</span>
+                      Instagram
+                      {/* <span className="text-danger">*</span> */}
                     </FormLabel>
 
                   </div>
@@ -1002,9 +1021,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="instagram_icon"
-                      className={clsx({
-                        "border-danger": errors.instagram_icon,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.instagram_icon,
+                      // })}
                       placeholder="Instagram icon"
                     />
 
@@ -1015,9 +1034,9 @@ function Main() {
                       id="validation-form-2"
                       type="text"
                       name="instagram_link"
-                      className={clsx({
-                        "border-danger": errors.instagram_link,
-                      })}
+                      // className={clsx({
+                      //   "border-danger": errors.instagram_link,
+                      // })}
                       placeholder="Instagram url"
                     />
 

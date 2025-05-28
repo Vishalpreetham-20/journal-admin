@@ -26,12 +26,12 @@ import "@/styles/custom.css";
 import { Base64 } from "@/utils/base64";
 
 interface FormData {
-    address: string;
-    email: string;
+    address?: string | null;
+    email?: string | null;
     // map_iframe: string;
-    phone_number: string;
-    registered_address: string;
-    reprint_advertisement: string;
+    phone_number?: string | null;
+    registered_address?: string | null;
+    reprint_advertisement?: string | null;
 }
 
 interface JournalDataInterface {
@@ -125,13 +125,13 @@ function Main() {
 
     const schema = yup
         .object({
-            journal_uuid: yup.string().required('Journal uuid is required'),
-            address: yup.string().required('Address is required'),
-            email: yup.string().required('Email is required'),
-            phone_number: yup.string().required('Phone Number is required'),
-            registered_address: yup.string().required('Registered Address is required'),
-            reprint_advertisement: yup.string().required('Reprint Advertisement is required'),
-            map_iframe: yup.string().notRequired()
+            journal_uuid: yup.string().nullable(),
+            address: yup.string().nullable(),
+            email: yup.string().nullable(),
+            phone_number: yup.string().nullable(),
+            registered_address: yup.string().nullable(),
+            reprint_advertisement: yup.string().nullable(),
+            map_iframe: yup.string().nullable(),
         })
         .required();
 
@@ -232,7 +232,8 @@ function Main() {
                                 <div className="grid grid-cols-12 gap-6 mt-5">
                                     <div className="col-span-6 intro-y lg:col-span-6">
                                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                            ADDRESS<span className="text-danger">*</span>
+                                            ADDRESS
+                                            {/* <span className="text-danger">*</span> */}
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor
@@ -276,17 +277,18 @@ function Main() {
                                                 }}
 
                                             />
-                                            {errors.address && (
+                                            {/* {errors.address && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.address.message === "string" &&
                                                         errors.address.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                     <div className="col-span-6 intro-y lg:col-span-6">
                                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                            REGISTERED ADDRESS<span className="text-danger">*</span>
+                                            REGISTERED ADDRESS
+                                            {/* <span className="text-danger">*</span> */}
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor
@@ -330,12 +332,12 @@ function Main() {
                                                 }}
 
                                             />
-                                            {errors.registered_address && (
+                                            {/* {errors.registered_address && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.registered_address.message === "string" &&
                                                         errors.registered_address.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                 </div>
@@ -346,24 +348,25 @@ function Main() {
                                                 htmlFor="phone_number"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Phone Number<span className="text-danger">*</span>
+                                                Phone Number
+                                                {/* <span className="text-danger">*</span> */}
                                             </FormLabel>
                                             <FormInput
                                                 {...register("phone_number")}
                                                 id="phone_number"
                                                 type="text"
                                                 name="phone_number"
-                                                className={clsx({
-                                                    "border-danger": errors.phone_number,
-                                                })}
+                                                // className={clsx({
+                                                //     "border-danger": errors.phone_number,
+                                                // })}
                                                 placeholder="91XXXXXXXX"
                                             />
-                                            {errors.phone_number && (
+                                            {/* {errors.phone_number && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.phone_number.message === "string" &&
                                                         errors.phone_number.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 
@@ -373,24 +376,25 @@ function Main() {
                                                 htmlFor="email"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Email<span className="text-danger">*</span>
+                                                Email
+                                                {/* <span className="text-danger">*</span> */}
                                             </FormLabel>
                                             <FormInput
                                                 {...register("email")}
                                                 id="email"
                                                 type="text"
                                                 name="email"
-                                                className={clsx({
-                                                    "border-danger": errors.email,
-                                                })}
+                                                // className={clsx({
+                                                //     "border-danger": errors.email,
+                                                // })}
                                                 placeholder="Enter Email"
                                             />
-                                            {errors.email && (
+                                            {/* {errors.email && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.email.message === "string" &&
                                                         errors.email.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 
@@ -403,24 +407,25 @@ function Main() {
                                                 htmlFor="reprint_advertisement"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                REPRINTS / ADVERTISEMENT<span className="text-danger">*</span>
+                                                REPRINTS / ADVERTISEMENT
+                                                {/* <span className="text-danger">*</span> */}
                                             </FormLabel>
                                             <FormInput
                                                 {...register("reprint_advertisement")}
                                                 id="reprint_advertisement"
                                                 type="text"
                                                 name="reprint_advertisement"
-                                                className={clsx({
-                                                    "border-danger": errors.reprint_advertisement,
-                                                })}
+                                                // className={clsx({
+                                                //     "border-danger": errors.reprint_advertisement,
+                                                // })}
                                                 placeholder="Enter Email"
                                             />
-                                            {errors.reprint_advertisement && (
+                                            {/* {errors.reprint_advertisement && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.reprint_advertisement.message === "string" &&
                                                         errors.reprint_advertisement.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
                                 </div>
@@ -473,12 +478,12 @@ function Main() {
                                                 }}
 
                                             />
-                                            {errors.map_iframe && (
+                                            {/* {errors.map_iframe && (
                                                 <div className="mt-2 text-danger">
                                                     {typeof errors.map_iframe.message === "string" &&
                                                         errors.map_iframe.message}
                                                 </div>
-                                            )}
+                                            )} */}
                                         </div>
                                     </div>
 

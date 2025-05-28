@@ -45,7 +45,7 @@ function Main() {
         {/* END: Breadcrumb */}
        
         {/* BEGIN: Notifications */}
-        <Popover className="mr-auto intro-x sm:mr-6">
+        {/* <Popover className="mr-auto intro-x sm:mr-6">
           <Popover.Button
             className="
               relative text-slate-600 outline-none block
@@ -88,7 +88,7 @@ function Main() {
               </div>
             ))}
           </Popover.Panel>
-        </Popover>
+        </Popover> */}
         {/* END: Notifications  */}
         {/* BEGIN: Account Menu */}
         <Menu>
