@@ -34,6 +34,7 @@ interface JournalDataInterface {
 }
 interface FormData {
     journal_uuid?: string;
+    issue_type: string;
     // volume_issue_uuid?: string;
     // article_type_uuid?: string;
     // article_access_types?: string;
@@ -106,6 +107,8 @@ interface FormEditData {
     is_active: string;
     image_url: string;
     uuid: string;
+    issue_type: string;
+
 }
 
 interface volumeIssueInterface {
@@ -113,7 +116,8 @@ interface volumeIssueInterface {
     issue_type: string,
     volume: string,
     issue: string,
-    uuid: string
+    uuid: string,
+    title: string
 }
 interface articleTypeInterface {
     _id: string,
@@ -191,12 +195,16 @@ function Main() {
     const navigate = useNavigate();
     const location = useLocation();
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
+    const articlesEditData: FormEditData = location.state;
     const [phone, setPhone] = useState("");
     const [abstractData, setAbstractData] = useState<string>('');
     const [journalId, setJournalId] = useState<any>("undefined");
     const [volumeIssueData, setVolumeIssueData] = useState<volumeIssueInterface[]>([]);
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
+
+    const [selectIssue, setSelectIssue] = useState<string>(location?.state?.issue_type);
+
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -210,9 +218,7 @@ function Main() {
     }, [abstractData]);
 
 
-    const articlesEditData: FormEditData = location.state;
 
-    console.log(articlesEditData.article_access_types, "jdgfcjhdsgfjckdshjh");
 
 
     const [slug, setSlug] = useState<string>("");
@@ -257,6 +263,8 @@ function Main() {
         value: 2000 + i
     }));
 
+
+
     useEffect(() => {
         const journalList = async () => {
             try {
@@ -283,29 +291,29 @@ function Main() {
         setAbstractData(articlesEditData.abstract)
         setValue("related_journal_highlights", articlesEditData.related_journal_highlights)
     }, [])
-
     useEffect(() => {
-        if (journalId != "undefined" && journalId != "") {
+        if (journalId && journalId !== "undefined") {
             const volumeIssueList = async () => {
                 try {
                     const accessToken = localStorage.getItem('accessToken');
-                    const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}`, {
+                    const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}?issue_type=${selectIssue}`, {
                         method: 'GET',
                         headers: {
                             'authorization': `Bearer ${accessToken}`
                         }
                     });
-
                     if (!response.ok) {
                         const errorMessage = await response.text();
                         throw new Error(JSON.parse(errorMessage).message);
                     }
                     const data = await response.json();
-                    setVolumeIssueData(data?.data);
+                    console.log("Volume Issue Data:", data?.data); // Debug
+                    setVolumeIssueData(data?.data || []);
                 } catch (error: any) {
                     toastFailed(error.message);
+                    setVolumeIssueData([]);
                 }
-            }
+            };
             volumeIssueList();
 
             const articleTypeList = async () => {
@@ -317,18 +325,19 @@ function Main() {
                             'authorization': `Bearer ${accessToken}`
                         }
                     });
-
                     if (!response.ok) {
                         const errorMessage = await response.text();
                         throw new Error(JSON.parse(errorMessage).message);
                     }
                     const data = await response.json();
-                    setArticleTypeData(data?.data);
+                    setArticleTypeData(data?.data || []);
                 } catch (error: any) {
                     toastFailed(error.message);
+                    setArticleTypeData([]);
                 }
-            }
+            };
             articleTypeList();
+
             const journalHighlightList = async () => {
                 try {
                     const accessToken = localStorage.getItem('accessToken');
@@ -338,20 +347,20 @@ function Main() {
                             'authorization': `Bearer ${accessToken}`
                         }
                     });
-
                     if (!response.ok) {
                         const errorMessage = await response.text();
                         throw new Error(JSON.parse(errorMessage).message);
                     }
                     const data = await response.json();
-                    setJournalHighlightData(data?.data);
+                    setJournalHighlightData(data?.data || []);
                 } catch (error: any) {
                     toastFailed(error.message);
+                    setJournalHighlightData([]);
                 }
-            }
+            };
             journalHighlightList();
         }
-    }, [journalId])
+    }, [journalId, selectIssue]);
 
     const schema = yup
         // .object({
@@ -393,6 +402,7 @@ function Main() {
         // })
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
+            issue_type: yup.string().required('Issue type is required'),
             volume_issue_uuid: yup.string().required(),
             article_type_uuid: yup.string().required(),
             article_access_types: yup.string().required('Article access type is required'),
@@ -500,7 +510,7 @@ function Main() {
     };
 
     const onSubmit = async (data1: FormData) => {
-
+        console.log("Form Data:", data1);
         const result = await trigger();
         if (result) {
 
@@ -584,7 +594,14 @@ function Main() {
             shouldNotGroupWhenFull: false
         }
     });
-
+    useEffect(() => {
+        setJournalId(articlesEditData?.journal_uuid || "");
+        setAbstractData(articlesEditData?.abstract || "");
+        setSelectIssue(articlesEditData?.issue_type || "regular");
+        setValue("issue_type", articlesEditData?.issue_type || "regular", { shouldValidate: true });
+        setValue("article_type_uuid", articlesEditData?.article_type_uuid || "", { shouldValidate: true });
+        setValue("related_journal_highlights", articlesEditData?.related_journal_highlights || [], { shouldValidate: true });
+    }, [articlesEditData, setValue]);
 
     return (
         <>
@@ -645,6 +662,43 @@ function Main() {
                                             )}
                                         </div>
                                     </div>
+                                    {/* issue type */}
+                                    {/* Issue Type */}
+                                    <div className="col-span-12 intro-y lg:col-span-3">
+                                        <div className="input-form lg:col-span-4">
+                                            <FormLabel
+                                                htmlFor="validation-form-issue-type"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Issue Type <span className="text-danger">*</span>
+                                            </FormLabel>
+                                            <FormSelect
+                                                {...register("issue_type")}
+                                                formSelectSize="sm"
+                                                className={clsx({
+                                                    "sm": "mt-2 mr-2",
+                                                    "border-danger": errors.issue_type,
+                                                })}
+                                                aria-label=".form-select-lg example"
+                                                id="validation-form-issue-type"
+                                                value={selectIssue} // Bind to selectIssue state
+                                                onChange={(event) => {
+                                                    const value = event.target.value;
+                                                    setValue("issue_type", value); // Update form value
+                                                    setSelectIssue(value); // Update state to trigger volumeIssueData fetch
+                                                }}
+                                            >
+                                                <option value="">Select Issue Type</option>
+                                                <option value="regular">Regular</option>
+                                                <option value="special">Special</option>
+                                            </FormSelect>
+                                            {errors.issue_type && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.issue_type.message === "string" && errors.issue_type.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
                                     {/** Volume & Issue */}
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                         <div className="input-form lg:col-span-6">
@@ -652,12 +706,14 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Select Volume & Issue &nbsp;&nbsp;
+                                                {selectIssue === "special" ? <option>Select Special Title &nbsp;&nbsp;</option> : <option>  Select Volume & Issue &nbsp;&nbsp;</option>}
+
+                                              
                                                 <Link to="/articles-volume-and-issue-add">
                                                     <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
                                                 </Link>
                                             </FormLabel>
-                                            <FormSelect
+                                            {/* <FormSelect
                                                 {...register("volume_issue_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
@@ -674,11 +730,38 @@ function Main() {
                                             >
                                                 <option>Select Volume & Issue</option>
                                                 {volumeIssueData.map((item) => (
+                                                    <>
+                                                        {item?.issue_type !== "special" && <option
+                                                            key={item.uuid}
+                                                            value={item.uuid}
+                                                            selected={(item.uuid === articlesEditData.volume_issue_uuid)}
+                                                        >volume {item.volume} & Issue {item.issue}</option>}
+                                                    </>
+                                                ))}
+
+                                            </FormSelect> */}
+                                            <FormSelect
+                                                {...register("volume_issue_uuid")}
+                                                formSelectSize="sm"
+                                                className={clsx({
+                                                    "sm": "mt-2 mr-2",
+                                                    "border-danger": errors.volume_issue_uuid,
+                                                })}
+                                                aria-label=".form-select-lg example"
+                                                id="validation-form-1"
+                                                onChange={(event) => {
+                                                    setValue("volume_issue_uuid", event.target.value);
+                                                }}
+                                            >
+                                                {selectIssue === "special" ? <option>Select Special Title</option> : <option>Select Volume & Issue</option>}
+                                                {volumeIssueData.map((item) => (
                                                     <option
                                                         key={item.uuid}
                                                         value={item.uuid}
-                                                        selected={(item.uuid === articlesEditData.volume_issue_uuid)}
-                                                    >volume {item.volume} & Issue {item.issue}</option>
+                                                        selected={item.uuid === articlesEditData.volume_issue_uuid}
+                                                    >
+                                                        {item.issue_type === "special" ? item.title : `Volume ${item.volume} & Issue ${item.issue}`}
+                                                    </option>
                                                 ))}
                                             </FormSelect>
 
@@ -691,13 +774,15 @@ function Main() {
                                         </div>
                                     </div>
                                     {/** Article Type */}
+                                    {/* Article Type */}
+                                    {/* Article Type */}
                                     <div className="col-span-12 intro-y lg:col-span-3">
                                         <div className="input-form lg:col-span-4">
                                             <FormLabel
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Type &nbsp;&nbsp;
+                                                Article Type <span className="text-danger">*</span>&nbsp;&nbsp;
                                                 <Link to="/article-types-add">
                                                     <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}> + Article Type &gt;&gt;</span>
                                                 </Link>
@@ -741,7 +826,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Article Access Type 
+                                                Article Access Type
 
                                             </FormLabel>
                                             <FormSelect
@@ -782,7 +867,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Month 
+                                                Month
 
                                             </FormLabel>
                                             <FormSelect
@@ -821,7 +906,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Years 
+                                                Years
 
                                             </FormLabel>
                                             <FormSelect
@@ -1092,7 +1177,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Start Page Number 
+                                                Start Page Number
 
                                             </FormLabel>
                                             <FormInput
@@ -1122,7 +1207,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                End Page Number 
+                                                End Page Number
 
                                             </FormLabel>
                                             <FormInput
@@ -1152,7 +1237,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Received Date 
+                                                Received Date
 
                                             </FormLabel>
                                             <FormInput
@@ -1181,7 +1266,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Manuscript Number 
+                                                Manuscript Number
 
                                             </FormLabel>
                                             <FormInput
@@ -1211,7 +1296,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Editor Assigned 
+                                                Editor Assigned
 
                                             </FormLabel>
                                             <FormInput
@@ -1240,7 +1325,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                PreQC No 
+                                                PreQC No
 
                                             </FormLabel>
                                             <FormInput
@@ -1270,7 +1355,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Reviewed Date 
+                                                Reviewed Date
 
                                             </FormLabel>
                                             <FormInput
@@ -1299,7 +1384,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                QC No 
+                                                QC No
 
                                             </FormLabel>
                                             <FormInput
@@ -1329,7 +1414,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Revised Date 
+                                                Revised Date
 
                                             </FormLabel>
                                             <FormInput
@@ -1358,7 +1443,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Revised Manuscript No 
+                                                Revised Manuscript No
 
                                             </FormLabel>
                                             <FormInput
@@ -1417,7 +1502,7 @@ function Main() {
                                                 // htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Published Date 
+                                                Published Date
 
                                             </FormLabel>
                                             <FormInput
