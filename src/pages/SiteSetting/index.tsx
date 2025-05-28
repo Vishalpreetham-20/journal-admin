@@ -69,7 +69,6 @@ import Switch from 'react-switch';
 // }
 
 interface FormData {
-<<<<<<< HEAD
   color_logo?: string | null;
   white_logo?: string | null;
   email?: string | null;
@@ -91,29 +90,6 @@ interface FormData {
   instagram_icon?: string | null;
   instagram_link?: string | null;
   instagram_is_active?: boolean | null;
-=======
-  color_logo?: string;
-  white_logo?: string;
-  email: string;
-  phone?: string;
-  reprint_advertisement?: string;
-  address?: string;
-  registered_address?: string;
-  copyright_text?: string;
-  map_iframe?: string;
-  facebook_icon?: string;
-  facebook_link?: string;
-  facebook_is_active?: boolean;
-  linkedin_icon?: string;
-  linkedin_link?: string;
-  linkedin_is_active?: boolean;
-  twitter_icon?: string;
-  twitter_link?: string;
-  twitter_is_active?: boolean;
-  instagram_icon?: string;
-  instagram_link?: string;
-  instagram_is_active?: boolean;
->>>>>>> dd048daaa5b5bf45e8ed0bafcd039f6bc36f48f7
 }
 
 interface socialMediaLink {
@@ -343,7 +319,6 @@ function Main() {
 
   const schema = yup
     .object({
-<<<<<<< HEAD
       color_logo: yup.string().nullable(),
       white_logo: yup.string().nullable(),
       email: yup.string().nullable(),
@@ -364,28 +339,6 @@ function Main() {
       twitter_is_active: yup.boolean().nullable(),
       instagram_icon: yup.string().nullable(),
       instagram_link: yup.string().nullable(),
-=======
-      color_logo: yup.string(),
-      white_logo: yup.string(),
-      email: yup.string().email("Invalid email format").required("Email is required"),
-      phone: yup.string(),
-      reprint_advertisement: yup.string(),
-      address: yup.string(),
-      registered_address: yup.string(),
-      copyright_text: yup.string(),
-      map_iframe: yup.string(),
-      facebook_icon: yup.string(),
-      facebook_link: yup.string(),
-      facebook_is_active: yup.boolean(),
-      linkedin_icon: yup.string(),
-      linkedin_link: yup.string(),
-      linkedin_is_active: yup.boolean(),
-      twitter_icon: yup.string(),
-      twitter_link: yup.string(),
-      twitter_is_active: yup.boolean(),
-      instagram_icon: yup.string(),
-      instagram_link: yup.string(),
->>>>>>> dd048daaa5b5bf45e8ed0bafcd039f6bc36f48f7
       instagram_is_active: yup.boolean(),
     })
     .required();
