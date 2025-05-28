@@ -253,6 +253,7 @@ function Main() {
                                                             'subscript', // Add Subscript
                                                             'superscript', // Optional
                                                             '|',
+                                                            'alignment',
                                                             'link',
                                                             'bulletedList',
                                                             'numberedList',
@@ -308,6 +309,7 @@ function Main() {
                                                             'subscript', // Add Subscript
                                                             'superscript', // Optional
                                                             '|',
+                                                            'alignment',
                                                             'link',
                                                             'bulletedList',
                                                             'numberedList',
@@ -454,6 +456,7 @@ function Main() {
                                                             'subscript', // Add Subscript
                                                             'superscript', // Optional
                                                             '|',
+                                                            'alignment',
                                                             'link',
                                                             'bulletedList',
                                                             'numberedList',

@@ -334,6 +334,7 @@ function Main() {
                               'subscript', // Add Subscript
                               'superscript', // Optional
                               '|',
+                              'alignment',
                               'link',
                               'bulletedList',
                               'numberedList',
@@ -388,6 +389,7 @@ function Main() {
                               'subscript', // Add Subscript
                               'superscript', // Optional
                               '|',
+                              'alignment',
                               'link',
                               'bulletedList',
                               'numberedList',
@@ -442,6 +444,7 @@ function Main() {
                               'subscript', // Add Subscript
                               'superscript', // Optional
                               '|',
+                              'alignment',
                               'link',
                               'bulletedList',
                               'numberedList',
@@ -480,7 +483,7 @@ function Main() {
                         htmlFor="is_active"
                         className="flex flex-col w-full sm:flex-row"
                       >
-                        Status  
+                        Status
                       </FormLabel>
 
                       <FormSelect

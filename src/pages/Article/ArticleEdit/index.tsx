@@ -708,7 +708,7 @@ function Main() {
                                             >
                                                 {selectIssue === "special" ? <option>Select Special Title &nbsp;&nbsp;</option> : <option>  Select Volume & Issue &nbsp;&nbsp;</option>}
 
-                                              
+
                                                 <Link to="/articles-volume-and-issue-add">
                                                     <span style={{ color: "#0d65ff", fontSize: 10, cursor: "pointer" }}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
                                                 </Link>
@@ -1137,6 +1137,7 @@ function Main() {
                                                             'subscript', // Add Subscript
                                                             'superscript', // Optional
                                                             '|',
+                                                            'alignment',
                                                             'link',
                                                             'bulletedList',
                                                             'numberedList',
