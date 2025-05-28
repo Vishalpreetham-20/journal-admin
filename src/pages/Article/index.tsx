@@ -84,6 +84,7 @@ interface ArticleInterface{
   createdAt : string,
   updatedAt : string,
   uuid : string,
+  issue_type:string,
   
 }
 
@@ -105,6 +106,9 @@ function Main() {
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [journalUUID, setJournalUUID] = useState("");
   const month = ["JAN","FEB","MAR", "APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+  console.log(articleListData,"ddddwq2ad3");
+  
   useEffect(()=>{
     
     const journalList = async()=>{
@@ -123,6 +127,7 @@ function Main() {
         }
         const data = await response.json();
         setJournalData(data?.data);
+        console.log(data?.data,"dgetdata")
       } catch (error:any) {
         toastFailed(error.message);
       }
@@ -281,6 +286,9 @@ function Main() {
                   Volume
                 </Table.Th>
                 <Table.Th className="border-b-0 whitespace-nowrap">
+                  Special Issue Title
+                </Table.Th>
+                <Table.Th className="border-b-0 whitespace-nowrap">
                   Month
                 </Table.Th>
                 <Table.Th className="text-center border-b-0 whitespace-nowrap">
@@ -320,6 +328,9 @@ function Main() {
                   
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                      Volume {(item.volume_issue.length>0)?item.volume_issue[0].volume:""} & Issue {(item.volume_issue.length>0)?item.volume_issue[0].issue:""}
+                  </Table.Td>
+                  <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+                    {item.issue_type==="special"?item?.article_title:""}
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                      {month[Number(item.month)]}-{item.year}

@@ -26,7 +26,50 @@ import 'react-phone-number-input/style.css'
 import PhoneInput from 'react-phone-number-input';
 import Switch from 'react-switch';
 
+// interface FormData {
+//   color_logo: any,
+//   white_logo: any,
+//   email: any,
+//   phone: any,
+//   reprint_advertisement?: any,
+//   address: any,
+//   registered_address: any,
+//   copyright_text: any,
+//   map_iframe: any,
+//   facebook_icon: any,
+//   facebook_link: any,
+//   facebook_is_active: any,
+//   linkedin_icon: any,
+//   linkedin_link: any,
+//   linkedin_is_active: any,
+//   twitter_icon: any,
+//   twitter_link: any,
+//   twitter_is_active: any,
+//   instagram_icon: any,
+//   instagram_link: any,
+//   instagram_is_active: any
+// }
+// interface socialMediaLink {
+//   name: string,
+//   icon: string,
+//   link: string,
+//   is_active: boolean
+// }
+// interface FormEditData {
+//   color_logo: any,
+//   white_logo: any,
+//   email: any,
+//   phone: any,
+//   reprint_advertisement?: any,
+//   address: any,
+//   registered_address: any,
+//   copyright_text: any,
+//   map_iframe: any,
+//   social_media_link: socialMediaLink[]
+// }
+
 interface FormData {
+<<<<<<< HEAD
   color_logo?: string | null;
   white_logo?: string | null;
   email?: string | null;
@@ -48,26 +91,53 @@ interface FormData {
   instagram_icon?: string | null;
   instagram_link?: string | null;
   instagram_is_active?: boolean | null;
+=======
+  color_logo?: string;
+  white_logo?: string;
+  email: string;
+  phone?: string;
+  reprint_advertisement?: string;
+  address?: string;
+  registered_address?: string;
+  copyright_text?: string;
+  map_iframe?: string;
+  facebook_icon?: string;
+  facebook_link?: string;
+  facebook_is_active?: boolean;
+  linkedin_icon?: string;
+  linkedin_link?: string;
+  linkedin_is_active?: boolean;
+  twitter_icon?: string;
+  twitter_link?: string;
+  twitter_is_active?: boolean;
+  instagram_icon?: string;
+  instagram_link?: string;
+  instagram_is_active?: boolean;
+>>>>>>> dd048daaa5b5bf45e8ed0bafcd039f6bc36f48f7
 }
 
 interface socialMediaLink {
-  name: string,
-  icon: string,
-  link: string,
-  is_active: boolean
+  name: string;
+  icon: string;
+  link: string;
+  is_active: boolean;
 }
+
 interface FormEditData {
-  color_logo: any,
-  white_logo: any,
-  email: any,
-  phone: any,
-  reprint_advertisement?: any,
-  address: any,
-  registered_address: any,
-  copyright_text: any,
-  map_iframe: any,
-  social_media_link: socialMediaLink[]
+  color_logo: any;
+  white_logo: any;
+  email: any;
+  phone: any;
+  reprint_advertisement?: any;
+  address: any;
+  registered_address: any;
+  copyright_text: any;
+  map_iframe: any;
+  social_media_link: socialMediaLink[];
 }
+
+// ... rest of your component code remains unchanged
+
 
 // Custom Upload Adapter Plugin
 function MyCustomUploadAdapterPlugin(editor: { plugins: { get: (arg0: string) => { (): any; new(): any; createUploadAdapter: (loader: any) => MyUploadAdapter; }; }; }) {
@@ -245,8 +315,35 @@ function Main() {
     PageData();
   }, [update])
 
+  // const schema = yup
+  //   .object({
+  //     color_logo: yup.string().required("Color Logo is required"),
+  //     white_logo: yup.string().required("White Logo is required."),
+  //     email: yup.string().email("Invalid email format").required("Email is required"),
+  //     phone: yup.string().required("Phone is required"),
+  //     reprint_advertisement: yup.string().notRequired(),
+  //     address: yup.string().required("Address is required"),
+  //     registered_address: yup.string().required("Registered address is required."),
+  //     copyright_text: yup.string().required("Copyright text is required"),
+  //     map_iframe: yup.string().required(),
+  //     facebook_icon: yup.string().required("Facebook icon is requred."),
+  //     facebook_link: yup.string().required('Facebook Link is required'),
+  //     facebook_is_active: yup.boolean().required('Facebook is active required'),
+  //     linkedin_icon: yup.string().required('Linkedin icon is required.'),
+  //     linkedin_link: yup.string().required('Linkedin Link is required'),
+  //     linkedin_is_active: yup.boolean().required('Linkedin is active required'),
+  //     twitter_icon: yup.string().required('Twitter icon is required'),
+  //     twitter_link: yup.string().required('Twtter Link is required.'),
+  //     twitter_is_active: yup.boolean().required('Twitter is active required'),
+  //     instagram_icon: yup.string().required('Instagram icon is required.'),
+  //     instagram_link: yup.string().required('Instagram  Link is required.'),
+  //     instagram_is_active: yup.boolean().required('Instagram is active required'),
+  //   })
+  //   .required();
+
   const schema = yup
     .object({
+<<<<<<< HEAD
       color_logo: yup.string().nullable(),
       white_logo: yup.string().nullable(),
       email: yup.string().nullable(),
@@ -267,6 +364,28 @@ function Main() {
       twitter_is_active: yup.boolean().nullable(),
       instagram_icon: yup.string().nullable(),
       instagram_link: yup.string().nullable(),
+=======
+      color_logo: yup.string(),
+      white_logo: yup.string(),
+      email: yup.string().email("Invalid email format").required("Email is required"),
+      phone: yup.string(),
+      reprint_advertisement: yup.string(),
+      address: yup.string(),
+      registered_address: yup.string(),
+      copyright_text: yup.string(),
+      map_iframe: yup.string(),
+      facebook_icon: yup.string(),
+      facebook_link: yup.string(),
+      facebook_is_active: yup.boolean(),
+      linkedin_icon: yup.string(),
+      linkedin_link: yup.string(),
+      linkedin_is_active: yup.boolean(),
+      twitter_icon: yup.string(),
+      twitter_link: yup.string(),
+      twitter_is_active: yup.boolean(),
+      instagram_icon: yup.string(),
+      instagram_link: yup.string(),
+>>>>>>> dd048daaa5b5bf45e8ed0bafcd039f6bc36f48f7
       instagram_is_active: yup.boolean(),
     })
     .required();

@@ -30,13 +30,15 @@ import "@/styles/custom.css";
 interface JournalDataInterface {
     _id: string,
     journal_name: string,
-    uuid: string
+    uuid: string,
+    issue_type: string
 }
 interface FormData {
     journal_uuid?: string;
     // volume_issue_uuid?: string;
     // article_type_uuid?: string;
     // article_access_types?: string;
+    issue_type: string;
     // month: string;
     year: string;
     // journal_short_name: string;
@@ -73,6 +75,7 @@ interface volumeIssueInterface {
     issue_type: string,
     volume: string,
     issue: string,
+    title: string,
     uuid: string
 }
 interface articleTypeInterface {
@@ -156,7 +159,7 @@ function Main() {
     const [volumeIssueData, setVolumeIssueData] = useState<volumeIssueInterface[]>([]);
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
-
+    const [selectIssue, setSelectIssue] = useState<string>('regular')
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -234,7 +237,7 @@ function Main() {
         if (journalId != "undefined" && journalId != "") {
             try {
                 const accessToken = localStorage.getItem('accessToken');
-                const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}`, {
+                const response = await fetch(`${API_BASE_URL}/admin/articleVolumeAndissueDropdownList/${journalId}?issue_type=${selectIssue}`, {
                     method: 'GET',
                     headers: {
                         'authorization': `Bearer ${accessToken}`
@@ -276,12 +279,40 @@ function Main() {
         }
     }
 
-    useEffect(() => {
-        if (journalId != "undefined" && journalId != "") {
+    // useEffect(() => {
+    //     if (journalId != "undefined" && journalId != "") {
 
+    //         volumeIssueList();
+    //         articleTypeList();
+
+    //         const journalHighlightList = async () => {
+    //             try {
+    //                 const accessToken = localStorage.getItem('accessToken');
+    //                 const response = await fetch(`${API_BASE_URL}/admin/journalHighlight/dropdownList/${journalId}`, {
+    //                     method: 'GET',
+    //                     headers: {
+    //                         'authorization': `Bearer ${accessToken}`
+    //                     }
+    //                 });
+
+    //                 if (!response.ok) {
+    //                     const errorMessage = await response.text();
+    //                     throw new Error(JSON.parse(errorMessage).message);
+    //                 }
+    //                 const data = await response.json();
+    //                 setJournalHighlightData(data?.data);
+    //             } catch (error: any) {
+    //                 toastFailed(error.message);
+    //             }
+    //         }
+    //         journalHighlightList();
+    //     }
+    // }, [journalId])
+
+    useEffect(() => {
+        if (journalId && journalId !== "undefined") {
             volumeIssueList();
             articleTypeList();
-
             const journalHighlightList = async () => {
                 try {
                     const accessToken = localStorage.getItem('accessToken');
@@ -291,7 +322,6 @@ function Main() {
                             'authorization': `Bearer ${accessToken}`
                         }
                     });
-
                     if (!response.ok) {
                         const errorMessage = await response.text();
                         throw new Error(JSON.parse(errorMessage).message);
@@ -301,14 +331,15 @@ function Main() {
                 } catch (error: any) {
                     toastFailed(error.message);
                 }
-            }
+            };
             journalHighlightList();
         }
-    }, [journalId])
+    }, [journalId, selectIssue]); //
 
     const schema = yup
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
+            issue_type: yup.string().required('issue type is required'),
             volume_issue_uuid: yup.string(),
             article_type_uuid: yup.string(),
             article_access_types: yup.string(),
@@ -495,6 +526,49 @@ function Main() {
                                             )}
                                         </div>
                                     </div>
+
+
+                                    {/* issue type */}
+
+                                    <div className="col-span-12 intro-y lg:col-span-3">
+                                        <div className="input-form lg:col-span-4">
+                                            <FormLabel
+                                                htmlFor="validation-form-1"
+                                                className="flex flex-col w-full sm:flex-row"
+                                            >
+                                                Issue Type
+
+                                            </FormLabel>
+                                            <FormSelect
+                                                {...register("issue_type")}
+                                                formSelectSize="sm"
+                                                className={clsx({
+                                                    "sm": "mt-2 mr-2",
+                                                    "border-danger": errors.issue_type,
+                                                })}
+                                                aria-label=".form-select-lg example"
+                                                id="validation-form-1"
+                                                onChange={(event) => {
+                                                    setValue("issue_type", event.target.value);
+                                                    setSelectIssue(event.target.value);
+
+                                                }}
+
+                                            >
+                                                <option>Issue Type </option>
+                                                <option key="regular" value="regular">Regular</option>
+                                                <option key="special" value="special">Special</option>
+                                            </FormSelect>
+
+                                            {errors.article_access_types && (
+                                                <div className="mt-2 text-danger">
+                                                    {typeof errors.article_access_types.message === "string" &&
+                                                        errors.article_access_types.message}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
                                     {/** Volume & Issue */}
                                     <div className="col-span-12 intro-y lg:col-span-6">
 
@@ -503,7 +577,7 @@ function Main() {
                                                 htmlFor="validation-form-1"
                                                 className="flex flex-col w-full sm:flex-row"
                                             >
-                                                Select Volume & Issue &nbsp;&nbsp;
+                                                {selectIssue === "special" ? <option>Select Special Title &nbsp;&nbsp;</option> : <option>  Select Volume & Issue &nbsp;&nbsp;</option>}
                                                 {/* <Link to="/articles-volume-and-issue-add">
                                                  <span style={{color:"#0d65ff", fontSize:10,cursor: "pointer"}}> + ADD New Voume & issue (OR) Special issues Title &gt;&gt;</span>
                                                 </Link> */}
@@ -528,9 +602,13 @@ function Main() {
 
                                                             }}
                                                         >
-                                                            <option>Select Volume & Issue</option>
+                                                            {selectIssue === "special" ? <option>Select Special Title</option> : <option>Select Volume & Issue</option>}
                                                             {volumeIssueData.map((item) => (
-                                                                <option key={item.uuid} value={item.uuid}>volume {item.volume} & Issue {item.issue}</option>
+                                                                <>
+                                                                    {item.issue_type !== "special" && <option key={item.uuid} value={item.uuid}>volume {item.volume} & Issue {item.issue}</option>}
+                                                                    {item.issue_type === "special" && <option key={item.uuid} value={item.uuid}>{item.title}</option>}
+
+                                                                </>
                                                             ))}
                                                         </FormSelect>
                                                     </div>
