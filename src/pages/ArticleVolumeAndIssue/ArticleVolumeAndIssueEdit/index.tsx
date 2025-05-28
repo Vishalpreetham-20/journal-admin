@@ -33,7 +33,7 @@ interface FormData {
     volume?: string;
     issue?: string;
     is_active: string;
-    title: string;
+    title?: string;
 }
 interface FormEditData {
     uuid: string;
@@ -90,25 +90,47 @@ function Main() {
 
 
 
+    // const schema = yup
+    //     .object({
+    //         journal_uuid: yup.string().required('Journal  is required'),
+    //         issue_type: yup.string().required('Issue type  is required'),
+    //         volume: yup.string().when('issue_type', {
+    //             is: 'special',
+    //             then: (schema) => schema.notRequired(),
+    //             otherwise: (schema) => schema.required('Volume is required').matches(/^\d+$/, 'Volume must be a number'),
+    //         }),
+    //         issue: yup.string().when('issue_type', {
+    //             is: 'special',
+    //             then: (schema) => schema.notRequired(),
+    //             otherwise: (schema) => schema.required('Issue is required').matches(/^\d+$/, 'Issue must be a number'),
+    //         }),
+    //         is_active: yup.string().required('Status is required'),
+    //         title: yup.string().required('title is required')
+    //     })
+    //     .required();
+
     const schema = yup
         .object({
-            journal_uuid: yup.string().required('Journal  is required'),
-            issue_type: yup.string().required('Issue type  is required'),
+            journal_uuid: yup.string().required('Journal is required'),
+            issue_type: yup.string().required('Issue type is required'),
             volume: yup.string().when('issue_type', {
                 is: 'special',
                 then: (schema) => schema.notRequired(),
-                otherwise: (schema) => schema.required('Volume is required').matches(/^\d+$/, 'Volume must be a number'),
+                otherwise: (schema) => schema.required('Volume is required'),
             }),
             issue: yup.string().when('issue_type', {
                 is: 'special',
                 then: (schema) => schema.notRequired(),
-                otherwise: (schema) => schema.required('Issue is required').matches(/^\d+$/, 'Issue must be a number'),
+                otherwise: (schema) => schema.required('Issue is required'),
             }),
             is_active: yup.string().required('Status is required'),
-            title: yup.string().required('title is required')
+            title: yup.string().when('issue_type', {
+                is: 'special',
+                then: (schema) => schema.required('Title is required'),
+                otherwise: (schema) => schema.notRequired(),
+            }),
         })
         .required();
-
     const {
         register,
         handleSubmit,
@@ -394,34 +416,34 @@ function Main() {
                                         </div>
                                     )}
                                     {/* Title */}
-                                     {selectedIssueType === 'special' && (
-                                    <div className="col-span-12 intro-y lg:col-span-6">
-                                        <div className="input-form">
-                                            <FormLabel
-                                                htmlFor="title"
-                                                className="flex flex-col w-full sm:flex-row"
-                                            >
-                                                Special Title
-                                            </FormLabel>
-                                            <FormInput
-                                                {...register("title")}
-                                                id="title"
-                                                type="text"
-                                                name="title"
-                                                className={clsx({
-                                                    "border-danger": errors.title,
-                                                })}
-                                                placeholder="Enter Special Title"
-                                            />
-                                            {errors.title && (
-                                                <div className="mt-2 text-danger">
-                                                    {typeof errors.title.message === "string" &&
-                                                        errors.title.message}
-                                                </div>
-                                            )}
+                                    {selectedIssueType === 'special' && (
+                                        <div className="col-span-12 intro-y lg:col-span-6">
+                                            <div className="input-form">
+                                                <FormLabel
+                                                    htmlFor="title"
+                                                    className="flex flex-col w-full sm:flex-row"
+                                                >
+                                                    Special Title
+                                                </FormLabel>
+                                                <FormInput
+                                                    {...register("title")}
+                                                    id="title"
+                                                    type="text"
+                                                    name="title"
+                                                    className={clsx({
+                                                        "border-danger": errors.title,
+                                                    })}
+                                                    placeholder="Enter Special Title"
+                                                />
+                                                {errors.title && (
+                                                    <div className="mt-2 text-danger">
+                                                        {typeof errors.title.message === "string" &&
+                                                            errors.title.message}
+                                                    </div>
+                                                )}
+                                            </div>
                                         </div>
-                                    </div>
-                                     )}
+                                    )}
                                     {/* Is Active */}
                                     <div className="col-span-12 intro-y lg:col-span-6">
                                         <div className="input-form">

@@ -30,7 +30,7 @@ interface JournalDataInterface {
 interface FormData {
     journal_uuid?: string;
     issue_type: string;
-    title: string;
+    title?: string;
     volume?: string;
     issue?: string;
 }
@@ -76,24 +76,27 @@ function Main() {
 
 
 
-    const schema = yup
-        .object({
-            journal_uuid: yup.string().required('Journal  is required'),
-            issue_type: yup.string().required('Issue type  is required'),
-            volume: yup.string().when('issue_type', {
-                is: 'special',
-                then: (schema) => schema.notRequired(),
-                otherwise: (schema) => schema.required('Volume is required'),
-            }),
-            issue: yup.string().when('issue_type', {
-                is: 'special',
-                then: (schema) => schema.notRequired(),
-                otherwise: (schema) => schema.required('Issue is required'),
-            }),
-            title: yup.string().required('title is required')
-        })
-        .required();
-
+  const schema = yup
+    .object({
+        journal_uuid: yup.string().required('Journal is required'),
+        issue_type: yup.string().required('Issue type is required'),
+        volume: yup.string().when('issue_type', {
+            is: 'special',
+            then: (schema) => schema.notRequired(),
+            otherwise: (schema) => schema.required('Volume is required'),
+        }),
+        issue: yup.string().when('issue_type', {
+            is: 'special',
+            then: (schema) => schema.notRequired(),
+            otherwise: (schema) => schema.required('Issue is required'),
+        }),
+        title: yup.string().when('issue_type', {
+            is: 'special',
+            then: (schema) => schema.required('Title is required'),
+            otherwise: (schema) => schema.notRequired(),
+        }),
+    })
+    .required();
     const {
         register,
         handleSubmit,
@@ -130,7 +133,6 @@ function Main() {
             }
         }
     };
-
 
 
     return (
@@ -232,30 +234,36 @@ function Main() {
                                     {/* Volume - Conditionally Rendered */}
                                     {selectedIssueType === 'regular' && (
                                         <div className="col-span-12 intro-y lg:col-span-6">
-                                            <div className="input-form">
+                                            <div className="input-form lg:col-span-6">
                                                 <FormLabel
-                                                    htmlFor="volume"
+                                                    htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Select Volume <span className="text-danger">*</span>
+                                                    Select Volume  <span className="text-danger">*</span>
+
                                                 </FormLabel>
                                                 <FormSelect
                                                     {...register("volume")}
                                                     formSelectSize="sm"
                                                     className={clsx({
-                                                        "mt-2 mr-2": true,
+                                                        "sm": "mt-2 mr-2",
                                                         "border-danger": errors.volume,
                                                     })}
-                                                    aria-label="Volume selection"
-                                                    id="volume"
+                                                    aria-label=".form-select-lg example"
+                                                    id="validation-form-1"
+                                                    onChange={(event) => {
+                                                        setValue("volume", event.target.value);
+
+                                                    }}
                                                 >
-                                                    <option value="">** Select Volume **</option>
+                                                    <option>** Select Volume **</option>
                                                     {Array.from({ length: 50 }, (_, i) => (
                                                         <option key={i + 1} value={i + 1}>
                                                             {i + 1}
                                                         </option>
                                                     ))}
                                                 </FormSelect>
+
                                                 {errors.volume && (
                                                     <div className="mt-2 text-danger">
                                                         {typeof errors.volume.message === "string" &&
@@ -268,30 +276,36 @@ function Main() {
                                     {/* Issue - Conditionally Rendered */}
                                     {selectedIssueType === 'regular' && (
                                         <div className="col-span-12 intro-y lg:col-span-6">
-                                            <div className="input-form">
+                                            <div className="input-form lg:col-span-6">
                                                 <FormLabel
-                                                    htmlFor="issue"
+                                                    htmlFor="validation-form-1"
                                                     className="flex flex-col w-full sm:flex-row"
                                                 >
-                                                    Select Issue <span className="text-danger">*</span>
+                                                    Select Issue  <span className="text-danger">*</span>
+
                                                 </FormLabel>
                                                 <FormSelect
                                                     {...register("issue")}
                                                     formSelectSize="sm"
                                                     className={clsx({
-                                                        "mt-2 mr-2": true,
-                                                        "border-danger": errors.issue,
+                                                        "sm": "mt-2 mr-2",
+                                                        "border-danger": errors.journal_uuid,
                                                     })}
-                                                    aria-label="Issue selection"
-                                                    id="issue"
+                                                    aria-label=".form-select-lg example"
+                                                    id="validation-form-1"
+                                                    onChange={(event) => {
+                                                        setValue("issue", event.target.value);
+
+                                                    }}
                                                 >
-                                                    <option value="">** Select Issue **</option>
+                                                    <option>** Select Issue **</option>
                                                     {Array.from({ length: 50 }, (_, i) => (
                                                         <option key={i + 1} value={i + 1}>
                                                             {i + 1}
                                                         </option>
                                                     ))}
                                                 </FormSelect>
+
                                                 {errors.issue && (
                                                     <div className="mt-2 text-danger">
                                                         {typeof errors.issue.message === "string" &&
