@@ -116,7 +116,19 @@ function Main() {
       journal_name: yup.string().required('Journal name is required'),
       issn: yup.string().notRequired(),
       // whatsapp_number: yup.string().required('Wahtsapp number is required').matches(/^[0-9]{10}$/, 'Wahtsapp number must be exactly 10 digits'),
-      whatsapp_number: yup.string().notRequired(),
+      whatsapp_number: yup.string().notRequired().test('not-only-plus', 'WhatsApp number cannot be just a "+"', (value) => {
+        if (!value) return true; // Skip if empty
+        return value !== '+'; // Prevent submission of just "+"
+      })
+        .test('not-only-country-code', 'WhatsApp number must include a valid phone number', (value) => {
+          if (!value) return true; // Skip if empty
+          const digits = value.replace(/\D/g, ''); // Strip non-digits
+          const countryCodeMatch = value.match(/^\+\d{1,3}/); // Match country code
+          const countryCodeLength = countryCodeMatch ? countryCodeMatch[0].length - 1 : 0; // Exclude the "+"
+          const phoneDigits = digits.slice(countryCodeLength); // Get digits after country code
+          return phoneDigits.length >= 1; // Ensure there's at least one digit after country code
+        }),
+
       logo: yup.string().notRequired(),
       journal_slug: yup.string().required("Journal slug is required."),
       is_open_access: yup.string().required('IS open Access is required'),
@@ -435,7 +447,13 @@ function Main() {
                             "border-gray-300": !errors.whatsapp_number
                           }
                         )}
-                        onChange={handlePhoneChange} />
+                        // onChange={handlePhoneChange} 
+                        onChange={(value?: string | undefined) => {
+                          const digits = value?.replace(/\D/g, '') || '';
+                          setPhone(value || ''); // Update state with full value (including country code)
+                          setValue("whatsapp_number", value || '', { shouldValidate: true }); // Update form value
+                        }}
+                      />
                       {errors.whatsapp_number && (
                         <div className="mt-2 text-danger">
                           {typeof errors.whatsapp_number.message === "string" &&
