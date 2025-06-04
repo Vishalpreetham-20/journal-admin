@@ -21,6 +21,7 @@ import API_BASE_URL from "@/stores/constant";
 
 interface FormData {
   pdf: string;
+
 }
 
 interface ArticleData {
@@ -31,6 +32,7 @@ interface ArticleData {
 function Main() {
   const navigate = useNavigate();
   const location = useLocation();
+  console.log(location, "lcnn")
   const [journalId, setJournalId] = useState(location.state.uuid);
   const [journalUUID, setJournalUUID] = useState(location.state.journal_uuid);
   const [uploadFileName, setUploadFileName] = useState("No File Choosen");
@@ -93,8 +95,11 @@ function Main() {
         throw new Error('No file selected.');
       }
 
+
       const formData = new FormData();
+      formData.append('name', location?.state?.article_title);
       formData.append('file', file);
+
 
       const response = await fetch(`${API_BASE_URL}/upload/image`, {
         method: 'POST',
@@ -112,12 +117,13 @@ function Main() {
       }
 
       const data = await response.json();
+      console.log(data, "dttaa")
       setValue('pdf', data?.data?.image?.filename);
       setUploadFileName(data?.data?.image?.filename)
       toastSuccess(data?.message || 'Upload successful');
       setTimeout(() => {
         setFile(true);
-      },1000)
+      }, 1000)
     } catch (error: any) {
       toastFailed(error.message || 'An unexpected error occurred');
     }

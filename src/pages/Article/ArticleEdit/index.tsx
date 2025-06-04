@@ -403,7 +403,7 @@ function Main() {
         .object({
             journal_uuid: yup.string().required('Journal  is required'),
             issue_type: yup.string().required('Issue type is required'),
-            volume_issue_uuid: yup.string().required(),
+            volume_issue_uuid: yup.string().required('volume & issue is required'),
             article_type_uuid: yup.string().required(),
             article_access_types: yup.string().required('Article access type is required'),
             month: yup.string().required(),
