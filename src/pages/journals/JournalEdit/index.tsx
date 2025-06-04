@@ -326,7 +326,8 @@ function Main() {
                         className={clsx({
                           "border-danger": errors.journal_name,
                         })}
-                        placeholder="Enter First Name"
+                        onChange={slugGenerate}
+                        placeholder="Enter journal Name"
                       />
                       {errors.journal_name && (
                         <div className="mt-2 text-danger">
@@ -343,7 +344,7 @@ function Main() {
                           htmlFor="validation-form-1"
                           className="flex flex-col w-full sm:flex-row"
                         >
-                          Slug<span className="text-danger">*</span>
+                          Slug<span className="text-danger">*</span>&nbsp;<small>(Auto generate)</small>
 
                         </FormLabel>
                         <FormInput

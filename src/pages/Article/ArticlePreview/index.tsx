@@ -224,7 +224,7 @@ function Main() {
     });
   }, [articlePreviewListData]);
 
-console.log(groupedArticlesArray,'groupedArticlesArray');
+  console.log(groupedArticlesArray, 'groupedArticlesArray');
 
   useEffect(() => {
     const journalList = async () => {
@@ -318,34 +318,34 @@ console.log(groupedArticlesArray,'groupedArticlesArray');
 
   // };
 
-const handleCheckboxChange = (
-  e: React.ChangeEvent<HTMLInputElement>,
-  uuid: string,
-  fieldname: string
-) => {
-  const isChecked = e.target.checked;
+  const handleCheckboxChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    uuid: string,
+    fieldname: string
+  ) => {
+    const isChecked = e.target.checked;
 
-  switch (fieldname) {
-    case "updateArticleMovetoMonths":
-      updateOrInsertArticleMonth({ uuid, is_move_to_months: isChecked });
-      break;
+    switch (fieldname) {
+      case "updateArticleMovetoMonths":
+        updateOrInsertArticleMonth({ uuid, is_move_to_months: isChecked });
+        break;
 
-    case "removeArticleMovetoMonths":
-      updateOrInsertArticleMonth({ uuid, is_move_to_months: !isChecked });
-      break;
+      case "removeArticleMovetoMonths":
+        updateOrInsertArticleMonth({ uuid, is_move_to_months: !isChecked });
+        break;
 
-    case "updateArticleinpress":
-      updateOrInsertArticle({ uuid, is_move_to_articleinpress: isChecked });
-      break;
+      case "updateArticleinpress":
+        updateOrInsertArticle({ uuid, is_move_to_articleinpress: isChecked });
+        break;
 
-    case "removeArticleinpress":
-      updateOrInsertArticle({ uuid, is_move_to_articleinpress: !isChecked });
-      break;
+      case "removeArticleinpress":
+        updateOrInsertArticle({ uuid, is_move_to_articleinpress: !isChecked });
+        break;
 
-    default:
-      console.warn("Unhandled checkbox fieldname:", fieldname);
-  }
-};
+      default:
+        console.warn("Unhandled checkbox fieldname:", fieldname);
+    }
+  };
 
 
 
@@ -419,61 +419,66 @@ const handleCheckboxChange = (
   //   }
   // }
 
-const submitData = async (fieldname: string) => {
-  try {
-    let payload: any = [];
+  const submitData = async (fieldname: string) => {
+    try {
+      let payload: any = [];
 
-    // Decide payload based on the fieldname and filter condition
-    switch (fieldname) {
-      case "updateArticleMovetoMonths":
-        payload = articleMovetoMonths.filter(item => item.is_move_to_months === true);
-        break;
+      // Decide payload based on the fieldname and filter condition
+      switch (fieldname) {
+        case "updateArticleMovetoMonths":
+          payload = articleMovetoMonths.filter(item => item.is_move_to_months === true);
+          break;
 
-      case "removeArticleMovetoMonths":
-        fieldname = "updateArticleMovetoMonths";
-        payload = articleMovetoMonths.filter(item => item.is_move_to_months === false);
-        break;
+        case "removeArticleMovetoMonths":
+          fieldname = "updateArticleMovetoMonths";
+          payload = articleMovetoMonths.filter(item => item.is_move_to_months === false);
+          break;
 
-      case "updateArticleinpress":
-        payload = articleInpress.filter(item => item.is_move_to_articleinpress === true);
-        break;
+        case "updateArticleinpress":
+          payload = articleInpress.filter(item => item.is_move_to_articleinpress === true);
+          break;
 
-      case "removeArticleinpress":
-        fieldname = "updateArticleinpress";
-        payload = articleInpress.filter(item => item.is_move_to_articleinpress === false);
-        break;
+        case "removeArticleinpress":
+          fieldname = "updateArticleinpress";
+          payload = articleInpress.filter(item => item.is_move_to_articleinpress === false);
+          break;
 
-      default:
-        throw new Error("Invalid action type");
-    }
-
-    const accessToken = localStorage.getItem('accessToken');
-    const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-      headers: {
-        'Content-Type': 'application/json',
-        'authorization': `Bearer ${accessToken}`
+        default:
+          throw new Error("Invalid action type");
       }
-    });
 
-    if (!response.ok) {
-      const errorMessage = await response.text();
-      throw new Error(JSON.parse(errorMessage).message);
+      const accessToken = localStorage.getItem('accessToken');
+      const response = await fetch(`${API_BASE_URL}/admin/Article/${fieldname}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+        headers: {
+          'Content-Type': 'application/json',
+          'authorization': `Bearer ${accessToken}`
+        }
+      });
+
+      if (!response.ok) {
+        const errorMessage = await response.text();
+        throw new Error(JSON.parse(errorMessage).message);
+      }
+
+      const data = await response.json();
+      toastSuccess(data?.message);
+
+      // Optionally refresh the list if needed
+      // dispatch(articlePreviewList(search, journalId));
+    } catch (error: any) {
+      toastFailed(error.message);
     }
+  };
 
-    const data = await response.json();
-    toastSuccess(data?.message);
 
-    // Optionally refresh the list if needed
-    // dispatch(articlePreviewList(search, journalId));
-  } catch (error: any) {
-    toastFailed(error.message);
+const fixUrlProtocol = (url: string | undefined): string | undefined => {
+  if (url && url.startsWith("https//")) {
+    return url.replace("https//", "https://");
   }
+  return url;
 };
-
-
-
 
 
 
@@ -558,7 +563,8 @@ const submitData = async (fieldname: string) => {
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                 {item?.pdf_url ? (
                                   <a
-                                    href={item?.pdf_url}
+                                    // href={item?.pdf_url}
+                                    href={fixUrlProtocol(item?.pdf_url)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     style={{ textDecoration: "none", color: "inherit" }}
