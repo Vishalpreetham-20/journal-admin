@@ -1,4 +1,4 @@
-import {map}from "lodash";
+import { map } from "lodash";
 import clsx from "clsx";
 import { useState, useRef, useEffect, ChangeEvent } from "react";
 import Button from "@/components/Base/Button";
@@ -6,8 +6,8 @@ import { FormInput, FormSelect } from "@/components/Base/Form";
 import Lucide from "@/components/Base/Lucide";
 import { Dialog, Menu } from "@/components/Base/Headless";
 import Table from "@/components/Base/Table";
-import { Link, useLocation } from "react-router-dom";
-import { useDispatch,useSelector } from 'react-redux';
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
 import { fullTextHeadingList } from "@/stores/fullTextHeading/action";
 import { RootState } from "@/stores/store";
@@ -15,69 +15,89 @@ import API_BASE_URL from "@/stores/constant";
 import { toastFailed, toastSuccess } from "@/stores/services/toats";
 import { FiChevronDown, FiChevronUp, FiEdit } from "react-icons/fi";
 
-interface JournalDataInterface{
-  _id : string,
-  journal_name : string,
-  uuid : string
- }
-
-interface FullTextHeadingInterface{
-  _id: string,
-  journal_uuid : string,
-  heading : string,
-  content: string,
-  journal_name : string,
-  is_active : Boolean,
-  createdAt : string,
-  updatedAt : string,
-  uuid : string
+interface LocationState {
+  journal_uuid: string;
+  article_uuid: string;
 }
 
+interface JournalDataInterface {
+  _id: string,
+  journal_name: string,
+  uuid: string
+}
+
+interface FullTextHeadingInterface {
+  _id: string,
+  journal_uuid: string,
+  heading: string,
+  content: string,
+  journal_name: string,
+  is_active: Boolean,
+  createdAt: string,
+  updatedAt: string,
+  uuid: string
+}
 
 function Main() {
   const location = useLocation();
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  
-  const [itemsPerPage,setItemsPerPage] = useState<number>(10);
-  const [search, setSearch] = useState<string>("");
+  const navigate = useNavigate();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [search, setSearch] = useState("");
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
-  const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
-  const fullTextHeadingListData: FullTextHeadingInterface[] =  useSelector((state: RootState) =>(state.fullTextHeading?.fullTextHeadingData!=undefined)?state.fullTextHeading?.fullTextHeadingData?.data:[]);
-  const totalItems = useSelector((state: RootState) =>(state.fullTextHeading?.fullTextHeadingData!=undefined)?state.fullTextHeading?.fullTextHeadingData?.count:0)
+  const dispatch = useDispatch<ThunkDispatch<RootState, unknown, any>>();
+  const fullTextHeadingListData = useSelector((state: RootState) => (state.fullTextHeading?.fullTextHeadingData != undefined) ? state.fullTextHeading?.fullTextHeadingData?.data : []);
+  const totalItems = useSelector((state: RootState) => (state.fullTextHeading?.fullTextHeadingData != undefined) ? state.fullTextHeading?.fullTextHeadingData?.count : 0);
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [journalUUID, setJournalUUID] = useState("");
-  // console.log("LOCATION :",location.state)
-  const journal_uuid: any = location.state.journal_uuid;
-  const article_uuid: any = location.state.article_uuid;
- 
-  useEffect(()=>{
-    const journalList = async()=>{
+
+
+  // Get UUIDs from location state
+  const { journal_uuid = "", article_uuid = "" } = (location.state || {}) as LocationState;
+
+  console.log("Initial location state:", location.state);
+  console.log("Extracted UUIDs:", { journal_uuid, article_uuid });
+
+  useEffect(() => {
+    if (journal_uuid) {
+      setJournalUUID(journal_uuid);
+    }
+  }, [journal_uuid]);
+
+
+
+  useEffect(() => {
+    console.log("Debug - State values:", { journal_uuid, article_uuid });
+  }, [journal_uuid, article_uuid]);
+
+  useEffect(() => {
+    const journalList = async () => {
       try {
-        const accessToken = localStorage.getItem('accessToken');    
+        const accessToken = localStorage.getItem('accessToken');
         const response = await fetch(`${API_BASE_URL}/journal/dropdownList`, {
           method: 'GET',
           headers: {
             'authorization': `Bearer ${accessToken}`
           }
         });
-  
+
         if (!response.ok) {
           const errorMessage = await response.text();
           throw new Error(JSON.parse(errorMessage).message);
         }
         const data = await response.json();
         setJournalData(data?.data);
-      } catch (error:any) {
+      } catch (error: any) {
         toastFailed(error.message);
       }
     }
     journalList();
-  },[])
+  }, [])
   // Handle page change
-  const handlePageChange = (page:number) => {
+  const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
 
@@ -106,9 +126,9 @@ function Main() {
     return pageNumbers;
   };
 
-  useEffect(()=>{
-    dispatch(fullTextHeadingList(currentPage,itemsPerPage,search,journalUUID))
-  },[currentPage,itemsPerPage,search,journalUUID])
+  useEffect(() => {
+    dispatch(fullTextHeadingList(currentPage, itemsPerPage, search, journalUUID))
+  }, [currentPage, itemsPerPage, search, journalUUID])
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(parseInt(event.target.value, 10));
@@ -117,156 +137,165 @@ function Main() {
     setSearch(event.target.value);
   };
 
-  const deleteItem = async()=>{
-    if(deleteItemUUID !== ""){
+  const deleteItem = async () => {
+    if (deleteItemUUID !== "") {
       try {
-        const accessToken = localStorage.getItem('accessToken');    
+        const accessToken = localStorage.getItem('accessToken');
         const response = await fetch(`${API_BASE_URL}/admin/FullTextHeadingDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`
           }
         });
-  
+
         if (!response.ok) {
           const errorMessage = await response.text();
           throw new Error(JSON.parse(errorMessage).message);
         }
         const data = await response.json();
         toastSuccess(data?.message)
-        dispatch(fullTextHeadingList(currentPage,itemsPerPage,search, journalUUID))
-      } catch (error:any) {
+        dispatch(fullTextHeadingList(currentPage, itemsPerPage, search, journalUUID))
+      } catch (error: any) {
         toastFailed(error.message);
       }
     }
   }
-  
+
+  const handleFullTextContentClick = () => {
+    console.log("Navigating to Fulltext Content with state:", { journal_uuid, article_uuid });
+    // Encode state in URL to ensure persistence
+    const dataToEncode = { journal_uuid, article_uuid };
+    const encodedData = encodeURIComponent(btoa(JSON.stringify(dataToEncode)));
+    navigate(`/full-text?data=${encodedData}`, { state: { journal_uuid, article_uuid } });
+  };
+
 
   return (
     <>
-        <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
-                    <h2 className="mr-auto text-base font-medium">
-                    Fulltext Heading  
-                    </h2>
-                    <Link to="/full-text-heading-add" state={{journal_uuid:journal_uuid, article_uuid : article_uuid}}>
-                      <Button variant="primary">
-                           Add Heading &nbsp;<Lucide icon="Plus" />
-                      </Button>
-                    </Link>&nbsp;
-                    <Link to="/full-text" state={{journal_uuid:journal_uuid, article_uuid : article_uuid}}>
-                      <Button variant="success">
-                           Fulltext Content &nbsp;<Lucide icon="ListStart" />
-                      </Button>
-                    </Link>
+      <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+        <h2 className="mr-auto text-base font-medium">
+          Fulltext Heading
+        </h2>
+        <Link to="/full-text-heading-add" state={{ journal_uuid: journal_uuid, article_uuid: article_uuid }}>
+          <Button variant="primary">
+            Add Heading &nbsp;<Lucide icon="Plus" />
+          </Button>
+        </Link>&nbsp;
+        <Button
+          variant="success"
+          onClick={handleFullTextContentClick}
+        >
+          Fulltext Content &nbsp;<Lucide icon="ListStart" />
+        </Button>
       </div>
 
-        <div className="flex flex-wrap justify-between col-span-12 mt-2 mr-5 ml-5 intro-y sm:flex-nowrap">
-            <FormSelect className="w-20 mt-3 !box sm:mt-0"
-              value={itemsPerPage}
-              onChange={handleSelectChange}
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={35}>35</option>
-              <option value={50}>50</option>
-            </FormSelect>
-            <FormSelect
-                  formSelectSize="sm"
-                      className="w-200 mt-3 !box sm:mt-0"
-                      aria-label=".form-select-lg example"
-                      id="validation-form-1"
-                      onChange={(event)=>{
-                        setJournalUUID(event.target.value);
-                      }}
-                    >
-                    <option value="">Select Journal </option>
-                    <option value="">All</option>
-                        {journalData.map((item) => (
-                    <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
-                ))}
-            </FormSelect>
-               
-          <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
-                    
-            <div className="relative w-56 text-slate-500">
-              <FormInput
-                type="text"
-                className="w-56 pr-10 !box"
-                placeholder="Search..."
-                value={search}
-                onChange={handleInputChange}
-              />
-              <Lucide
-                icon="Search"
-                className="absolute inset-y-0 right-0 w-4 h-4 my-auto mr-3"
-              />
-            </div>
+      <div className="flex flex-wrap justify-between col-span-12 mt-2 mr-5 ml-5 intro-y sm:flex-nowrap">
+        <FormSelect className="w-20 mt-3 !box sm:mt-0"
+          value={itemsPerPage}
+          onChange={handleSelectChange}
+        >
+          <option value={10}>10</option>
+          <option value={25}>25</option>
+          <option value={35}>35</option>
+          <option value={50}>50</option>
+        </FormSelect>
+        <FormSelect
+          formSelectSize="sm"
+          className="w-200 mt-3 !box sm:mt-0"
+          aria-label=".form-select-lg example"
+          id="validation-form-1"
+          onChange={(event) => {
+            setJournalUUID(event.target.value);
+          }}
+        >
+          <option value="">Select Journal </option>
+          <option value="">All</option>
+          {journalData.map((item) => (
+            <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
+          ))}
+        </FormSelect>
+
+        <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
+
+          <div className="relative w-56 text-slate-500">
+            <FormInput
+              type="text"
+              className="w-56 pr-10 !box"
+              placeholder="Search..."
+              value={search}
+              onChange={handleInputChange}
+            />
+            <Lucide
+              icon="Search"
+              className="absolute inset-y-0 right-0 w-4 h-4 my-auto mr-3"
+            />
           </div>
         </div>
-      
-        {/* BEGIN: Data List */}
-        <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{width:'100%',overflowX : 'auto'}}>
-          <Table className="border-spacing-y-[10px] border-separate -mt-2">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th className="border-b-0 whitespace-nowrap">
-                  Sr. No.
-                </Table.Th>
-                <Table.Th className="border-b-0 whitespace-nowrap">
-                  Journal Name
-                </Table.Th>
-                <Table.Th className="border-b-0 whitespace-nowrap">
-                  Heading
-                </Table.Th>
-                
-                <Table.Th className="text-center border-b-0 whitespace-nowrap">
-                  Status
-                </Table.Th>
-                <Table.Th className="text-center border-b-0 whitespace-nowrap">
-                  ACTIONS
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {map(fullTextHeadingListData, (item, index) => {
-                  
-                 return(
-                  <Table.Tr key={index} className="intro-x">
-                  <Table.Td  className="box w-10 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
+      </div>
+
+      {/* BEGIN: Data List */}
+      <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{ width: '100%', overflowX: 'auto' }}>
+        <Table className="border-spacing-y-[10px] border-separate -mt-2">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th className="border-b-0 whitespace-nowrap">
+                Sr. No.
+              </Table.Th>
+              <Table.Th className="border-b-0 whitespace-nowrap">
+                Journal Name
+              </Table.Th>
+              <Table.Th className="border-b-0 whitespace-nowrap">
+                Heading
+              </Table.Th>
+
+              <Table.Th className="text-center border-b-0 whitespace-nowrap">
+                Status
+              </Table.Th>
+              <Table.Th className="text-center border-b-0 whitespace-nowrap">
+                ACTIONS
+              </Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {map(fullTextHeadingListData, (item, index) => {
+
+              return (
+                <Table.Tr key={index} className="intro-x">
+                  <Table.Td className="box w-10 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small>{index + 1}</small>
+                      <small>{index + 1}</small>
                     </div>
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small>{item.journal_name}</small>
+                      <small>{item.journal_name}</small>
                     </div>
                   </Table.Td>
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div className="flex">
-                        <small>{item.heading}</small>
+                      <small>{item.heading}</small>
                     </div>
                   </Table.Td>
-                  
+
                   <Table.Td className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600">
                     <div
                       className={clsx([
                         "flex items-center justify-center",
                       ])}
                     >
-                      <div 
-                      style={{
-                        width: "10px",
-                        height :"10px",
-                        borderRadius : "50%",
-                        marginRight : "10px",
-                        backgroundColor : (item.is_active)?"green":"red"
-                      }}
+                      <div
+                        style={{
+                          width: "10px",
+                          height: "10px",
+                          borderRadius: "50%",
+                          marginRight: "10px",
+                          backgroundColor: (item.is_active) ? "green" : "red"
+                        }}
                       />
                       <small>{item.is_active ? "Active" : "Inactive"}</small>
                     </div>
                   </Table.Td>
-                  
+
                   <Table.Td
                     className={clsx([
                       "box w-56 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600",
@@ -274,8 +303,8 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/full-text-heading-edit" state={{...item,journal_uuid:journal_uuid, article_uuid : article_uuid}}>
-                        <FiEdit color="text-primary"/>
+                      <Link className="flex items-center mr-3" to="/full-text-heading-edit" state={{ ...item, journal_uuid: journal_uuid, article_uuid: article_uuid }}>
+                        <FiEdit color="text-primary" />
                       </Link>
                       <a
                         className="flex items-center text-danger"
@@ -287,84 +316,84 @@ function Main() {
                           setDeleteItemUUID(item.uuid);
                         }}
                       >
-                        <Lucide icon="Trash2" className="w-4 h-4 mr-1" /> 
+                        <Lucide icon="Trash2" className="w-4 h-4 mr-1" />
                       </a>
-                      
-                    </div>
-                    
-                  </Table.Td>
-                   
-                  </Table.Tr>
-                 )
-             
-                    })}
-              {Array.isArray(fullTextHeadingListData) && fullTextHeadingListData.length === 0 && (
-                <Table.Tr className="intro-x">
-                  <Table.Td 
-                    className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
-                    colSpan={8}
-                  >
-                    <div className="flex justify-center">
-                      {'Data Not Found......'}
-                    </div>
-                  </Table.Td>
-                </Table.Tr>
-              )}
-              {!Array.isArray(fullTextHeadingListData) && (
-                <Table.Tr className="intro-x">
-                  <Table.Td 
-                    className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600" 
-                    colSpan={8}
-                  >
-                    <div className="flex justify-center">
-                      {'Data Not Found......'}
-                    </div>
-                  </Table.Td>
-                </Table.Tr>
-              )}
-            </Table.Tbody>
-          </Table>
-        </div>
-        {/* END: Data List */}
-        {/* BEGIN: Pagination */}
-        <div className="flex justify-end">
-          <div className="flex flex-wrap  items-center col-span-12 intro-y sm:flex-row sm:flex-nowrap">
-            <div className="pagination">
-              {/* Previous page button */}
-              <button
-                className="pagination-button"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-              >
-                <Lucide icon="ChevronLeft" className="w-4 h-4" />
-              </button>
 
-              {/* Page numbers with ellipsis */}
-              {currentPage > 1 && <span className="pagination-ellipsis">...</span>}
-              {getPageNumbers().map((page) => (
-                <button
-                  key={page}
-                  className={`pagination-button ${currentPage === page ? 'active' : ''}`}
-                  onClick={() => handlePageChange(page)}
+                    </div>
+
+                  </Table.Td>
+
+                </Table.Tr>
+              )
+
+            })}
+            {Array.isArray(fullTextHeadingListData) && fullTextHeadingListData.length === 0 && (
+              <Table.Tr className="intro-x">
+                <Table.Td
+                  className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600"
+                  colSpan={8}
                 >
-                  {page}
-                </button>
-              ))}
-              {currentPage < totalPages && <span className="pagination-ellipsis">...</span>}
+                  <div className="flex justify-center">
+                    {'Data Not Found......'}
+                  </div>
+                </Table.Td>
+              </Table.Tr>
+            )}
+            {!Array.isArray(fullTextHeadingListData) && (
+              <Table.Tr className="intro-x">
+                <Table.Td
+                  className="box w-40 rounded-l-none rounded-r-none border-x-0 shadow-[5px_3px_5px_#00000005] first:rounded-l-[0.6rem] first:border-l last:rounded-r-[0.6rem] last:border-r dark:bg-darkmode-600"
+                  colSpan={8}
+                >
+                  <div className="flex justify-center">
+                    {'Data Not Found......'}
+                  </div>
+                </Table.Td>
+              </Table.Tr>
+            )}
+          </Table.Tbody>
+        </Table>
+      </div>
+      {/* END: Data List */}
+      {/* BEGIN: Pagination */}
+      <div className="flex justify-end">
+        <div className="flex flex-wrap  items-center col-span-12 intro-y sm:flex-row sm:flex-nowrap">
+          <div className="pagination">
+            {/* Previous page button */}
+            <button
+              className="pagination-button"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              <Lucide icon="ChevronLeft" className="w-4 h-4" />
+            </button>
 
-              {/* Next page button */}
+            {/* Page numbers with ellipsis */}
+            {currentPage > 1 && <span className="pagination-ellipsis">...</span>}
+            {getPageNumbers().map((page) => (
               <button
-                className="pagination-button"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                key={page}
+                className={`pagination-button ${currentPage === page ? 'active' : ''}`}
+                onClick={() => handlePageChange(page)}
               >
-                <Lucide icon="ChevronRight" className="w-4 h-4 " />
+                {page}
               </button>
-            </div>
+            ))}
+            {currentPage < totalPages && <span className="pagination-ellipsis">...</span>}
+
+            {/* Next page button */}
+            <button
+              className="pagination-button"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              <Lucide icon="ChevronRight" className="w-4 h-4 " />
+            </button>
           </div>
         </div>
-        {/* END: Pagination */}
-     
+      </div>
+      {/* END: Pagination */}
+
       {/* BEGIN: Delete Confirmation Modal */}
       <Dialog
         open={deleteConfirmationModal}
@@ -401,7 +430,7 @@ function Main() {
               type="button"
               className="w-24"
               ref={deleteButtonRef}
-              onClick ={()=>{
+              onClick={() => {
                 setDeleteConfirmationModal(false);
                 deleteItem();
               }}

@@ -100,8 +100,18 @@ function Main() {
     const location = useLocation();
     const [editorData, setEditorData] = useState<string>('');
     const [articleHeadingData, setArticleHeadingData] = useState<ArticleHeadingInterface[]>([]);
-    const journal_uuid: string = location.state.journal_uuid;
-    const article_uuid: string = location.state.article_uuid;
+    // const journal_uuid: string = location.state.journal_uuid;
+    // const article_uuid: string = location.state.article_uuid;
+
+    const { journal_uuid = "", article_uuid = "" } = location.state || {};
+    console.log("FullTextAdd - Received state:", { journal_uuid, article_uuid });
+    useEffect(() => {
+        if (!journal_uuid || !article_uuid) {
+            toastFailed("Missing journal or article information. Please select a journal.");
+            navigate("/full-text"); // Redirect to a safe page if UUIDs are missing
+        }
+    }, [journal_uuid, article_uuid, navigate]);
+
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -117,29 +127,59 @@ function Main() {
     const queryParams = new URLSearchParams(location.search);
     const encodedData = queryParams.get('data');
 
-    useEffect(() => {
-        const journalList = async () => {
-            try {
-                const accessToken = localStorage.getItem('accessToken');
-                const response = await fetch(`${API_BASE_URL}/admin/FullTextHeadingDropdownList/${journal_uuid}`, {
-                    method: 'GET',
-                    headers: {
-                        'authorization': `Bearer ${accessToken}`
-                    }
-                });
+    // useEffect(() => {
+    //     const journalList = async () => {
+    //         try {
+    //             const accessToken = localStorage.getItem('accessToken');
+    //             const response = await fetch(`${API_BASE_URL}/admin/FullTextHeadingDropdownList/${journal_uuid}`, {
+    //                 method: 'GET',
+    //                 headers: {
+    //                     'authorization': `Bearer ${accessToken}`
+    //                 }
+    //             });
 
-                if (!response.ok) {
-                    const errorMessage = await response.text();
-                    throw new Error(JSON.parse(errorMessage).message);
+    //             if (!response.ok) {
+    //                 const errorMessage = await response.text();
+    //                 throw new Error(JSON.parse(errorMessage).message);
+    //             }
+    //             const data = await response.json();
+    //             setArticleHeadingData(data?.data);
+    //         } catch (error: any) {
+    //             toastFailed(error.message);
+    //         }
+    //     }
+    //     journalList();
+    // }, [])
+
+    useEffect(() => {
+        if (journal_uuid) {
+            const journalList = async () => {
+                try {
+                    const accessToken = localStorage.getItem('accessToken');
+                    console.log("Calling FullTextHeadingDropdownList with journal_uuid:", journal_uuid);
+                    const response = await fetch(`${API_BASE_URL}/admin/FullTextHeadingDropdownList/${journal_uuid}`, {
+                        method: 'GET',
+                        headers: {
+                            'authorization': `Bearer ${accessToken}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        const errorMessage = await response.text();
+                        throw new Error(JSON.parse(errorMessage).message);
+                    }
+                    const data = await response.json();
+                    console.log("FullTextHeadingDropdownList response:", data);
+                    setArticleHeadingData(data?.data);
+                } catch (error: any) {
+                    toastFailed(error.message);
                 }
-                const data = await response.json();
-                setArticleHeadingData(data?.data);
-            } catch (error: any) {
-                toastFailed(error.message);
-            }
+            };
+            journalList();
+        } else {
+            console.warn("Skipping FullTextHeadingDropdownList API call: journal_uuid is missing");
         }
-        journalList();
-    }, [])
+    }, [journal_uuid]);
 
 
 
@@ -189,7 +229,11 @@ function Main() {
                 toastSuccess(data?.message)
                 reset();
                 setEditorData('')
-                // navigate(`/full-text?data=${encodedData}`, { state: { article_uuid: article_uuid, journal_uuid: journal_uuid } })
+
+                const dataToEncode = { journal_uuid, article_uuid };
+                const encodedData = encodeURIComponent(btoa(JSON.stringify(dataToEncode)));
+                navigate(`/full-text?data=${encodedData}`, { state: { journal_uuid, article_uuid } });
+
             } catch (error: any) {
                 toastFailed(error.message)
             }

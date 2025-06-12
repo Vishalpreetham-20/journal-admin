@@ -42,8 +42,8 @@ interface dataID {
 
 function Main() {
   const location = useLocation();
+  console.log(location,"locatin")
   const [currentPage, setCurrentPage] = useState<number>(1);
-
   const [itemsPerPage, setItemsPerPage] = useState<number>(10);
   const [search, setSearch] = useState<string>("");
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
@@ -54,32 +54,51 @@ function Main() {
   const totalItems = useSelector((state: RootState) => (state.fullText?.fullTextData != undefined) ? state.fullText?.fullTextData?.count : 0)
   const totalPages = Math.ceil(totalItems / itemsPerPage);
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
-  // const dataId:dataID = location.state;
-  // const [articleUUID, setArticleUUID] = useState(dataId?.article_uuid);
-  // const [journalUUID, setJournalUUID] = useState(dataId?.journal_uuid);
-  // const article_uuid: string = location.state;
-  // console.log("article_uuid : ",article_uuid)
-
   const [articleUUID, setArticleUUID] = useState("");
-  const [journalUUID, setJournalUUIDS] = useState("");
+  const [journalUUID, setJournalUUID] = useState("");
   const queryParams = new URLSearchParams(location.search);
   const encodedData = queryParams.get('data');
+  console.log(encodedData,"encodedDate")
 
-  const [dataId, setDataId] = useState<dataID | null>({ journal_uuid: "", article_uuid: "" });
+  // useEffect(() => {
+  //   if (encodedData) {
+  //     try {
+  //       const decodedData = atob(decodeURIComponent(encodedData));
+  //       const data = JSON.parse(decodedData);
+  //       setArticleUUID(data.article_uuid);
+  //       setJournalUUID(data.journal_uuid);
+  //     } catch (error) {
+  //       console.error("Failed to parse article data:", error);
+  //     }
+  //   }
+  // }, [encodedData]);
 
   useEffect(() => {
-    if (encodedData) {
+    // Check location.state first
+    if (location.state?.journal_uuid && location.state?.article_uuid) {
+      console.log("Setting UUIDs from location.state:", location.state);
+      setJournalUUID(location.state.journal_uuid);
+      setArticleUUID(location.state.article_uuid);
+    } 
+    // Fallback to encodedData
+    else if (encodedData) {
       try {
         const decodedData = atob(decodeURIComponent(encodedData));
         const data = JSON.parse(decodedData);
+        console.log("Setting UUIDs from encodedData:", data);
         setArticleUUID(data.article_uuid);
-        setJournalUUIDS(data.journal_uuid)
-        setDataId(data);
+        setJournalUUID(data.journal_uuid);
       } catch (error) {
         console.error("Failed to parse article data:", error);
       }
     }
-  }, [encodedData]);
+  }, [location.state, encodedData]);
+
+  useEffect(() => {
+    if (articleUUID) {
+      dispatch(fullTextList(currentPage, itemsPerPage, search, articleUUID))
+    }
+  }, [currentPage, itemsPerPage, search, articleUUID])
 
   useEffect(() => {
     const journalList = async () => {
@@ -133,12 +152,6 @@ function Main() {
 
     return pageNumbers;
   };
-
-  useEffect(() => {
-    if (articleUUID) {
-      dispatch(fullTextList(currentPage, itemsPerPage, search, articleUUID))
-    }
-  }, [currentPage, itemsPerPage, search, articleUUID])
 
   const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>) => {
     setItemsPerPage(parseInt(event.target.value, 10));
@@ -204,7 +217,7 @@ function Main() {
         </FormSelect>
 
         <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
-          <Link to={`/full-text-add?data=${encodedData}`} state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}>
+          <Link to="/full-text-add" state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}>
             <Button variant="primary">
               Add Content &nbsp;<Lucide icon="Plus" />
             </Button>
@@ -314,7 +327,7 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to={`/full-text-edit?data=${encodedData}`} state={{ ...item, article_uuid: articleUUID, journal_uuid: journalUUID }}>
+                      <Link className="flex items-center mr-3" to={`/full-text-edit?journal_uuid=${journalUUID}&article_uuid=${articleUUID}`} state={{ ...item, article_uuid: articleUUID, journal_uuid: journalUUID }}>
                         {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
                         <FiEdit color="text-primary" />
                       </Link>
