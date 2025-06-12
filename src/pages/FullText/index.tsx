@@ -6,7 +6,7 @@ import { FormInput, FormSelect } from "@/components/Base/Form";
 import Lucide from "@/components/Base/Lucide";
 import { Dialog, Menu } from "@/components/Base/Headless";
 import Table from "@/components/Base/Table";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from 'react-redux';
 import { ThunkDispatch } from "@reduxjs/toolkit";
 import { fullTextList } from "@/stores/fulltext/action";
@@ -42,7 +42,8 @@ interface dataID {
 
 function Main() {
   const location = useLocation();
-  console.log(location,"locatin")
+  const navigate = useNavigate(); // Add this line
+  console.log(location, "locatin")
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(10);
   const [search, setSearch] = useState<string>("");
@@ -58,7 +59,7 @@ function Main() {
   const [journalUUID, setJournalUUID] = useState("");
   const queryParams = new URLSearchParams(location.search);
   const encodedData = queryParams.get('data');
-  console.log(encodedData,"encodedDate")
+  console.log(encodedData, "encodedDate")
 
   // useEffect(() => {
   //   if (encodedData) {
@@ -74,25 +75,39 @@ function Main() {
   // }, [encodedData]);
 
   useEffect(() => {
-    // Check location.state first
-    if (location.state?.journal_uuid && location.state?.article_uuid) {
-      console.log("Setting UUIDs from location.state:", location.state);
-      setJournalUUID(location.state.journal_uuid);
-      setArticleUUID(location.state.article_uuid);
-    } 
-    // Fallback to encodedData
-    else if (encodedData) {
+    let finalJournalUUID = "";
+    let finalArticleUUID = "";
+
+    // Try encodedData first
+    if (encodedData) {
       try {
         const decodedData = atob(decodeURIComponent(encodedData));
         const data = JSON.parse(decodedData);
-        console.log("Setting UUIDs from encodedData:", data);
-        setArticleUUID(data.article_uuid);
-        setJournalUUID(data.journal_uuid);
+        finalJournalUUID = data.journal_uuid || "";
+        finalArticleUUID = data.article_uuid || "";
+        console.log("FullText - UUIDs from encodedData:", { finalJournalUUID, finalArticleUUID });
       } catch (error) {
-        console.error("Failed to parse article data:", error);
+        console.error("FullText - Failed to parse encodedData:", error);
       }
     }
-  }, [location.state, encodedData]);
+
+    // Fallback to location.state
+    if (!finalJournalUUID || !finalArticleUUID) {
+      const { journal_uuid = "", article_uuid = "" } = location.state || {};
+      finalJournalUUID = journal_uuid || finalJournalUUID;
+      finalArticleUUID = article_uuid || finalArticleUUID;
+      console.log("FullText - UUIDs from location.state:", { journal_uuid, article_uuid });
+    }
+
+    if (!finalJournalUUID || !finalArticleUUID) {
+      console.warn("FullText - Missing journal_uuid or article_uuid");
+      toastFailed("Missing journal or article information. Please select a journal.");
+      navigate("/full-text"); // Adjust redirect as needed
+    } else {
+      setJournalUUID(finalJournalUUID);
+      setArticleUUID(finalArticleUUID);
+    }
+  }, [encodedData, location.state, navigate]);
 
   useEffect(() => {
     if (articleUUID) {
@@ -217,9 +232,12 @@ function Main() {
         </FormSelect>
 
         <div className="w-full mt-3 sm:w-auto sm:mt-0 sm:ml-auto md:ml-0">
-          <Link to="/full-text-add" state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}>
+          <Link
+            to={`/full-text-add?data=${encodeURIComponent(btoa(JSON.stringify({ journal_uuid: journalUUID, article_uuid: articleUUID })))}`}
+            state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}
+          >
             <Button variant="primary">
-              Add Content &nbsp;<Lucide icon="Plus" />
+              Add Content <Lucide icon="Plus" />
             </Button>
           </Link>&nbsp;
           <Link to="/full-text-heading" state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}>

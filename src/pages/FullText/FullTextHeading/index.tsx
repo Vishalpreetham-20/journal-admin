@@ -55,23 +55,46 @@ function Main() {
   const [journalUUID, setJournalUUID] = useState("");
 
 
-  // Get UUIDs from location state
-  const { journal_uuid = "", article_uuid = "" } = (location.state || {}) as LocationState;
+  const queryParams = new URLSearchParams(location.search);
+  const encodedData = queryParams.get('data');
+  const { journal_uuid: stateJournalUUID = "", article_uuid: stateArticleUUID = "" } = (location.state || {}) as LocationState;
+  const [articleUUID, setArticleUUID] = useState<string>("");
 
-  console.log("Initial location state:", location.state);
-  console.log("Extracted UUIDs:", { journal_uuid, article_uuid });
+  console.log("FullTextHeading - Initial state:", { stateJournalUUID, stateArticleUUID, encodedData });
 
   useEffect(() => {
-    if (journal_uuid) {
-      setJournalUUID(journal_uuid);
+    let finalJournalUUID = "";
+    let finalArticleUUID = "";
+
+    // Try encodedData first
+    if (encodedData) {
+      try {
+        const decodedData = atob(decodeURIComponent(encodedData));
+        const data = JSON.parse(decodedData);
+        finalJournalUUID = data.journal_uuid || "";
+        finalArticleUUID = data.article_uuid || "";
+        console.log("FullTextHeading - UUIDs from encodedData:", { finalJournalUUID, finalArticleUUID, encodedData });
+      } catch (error) {
+        console.error("FullTextHeading - Failed to parse encodedData:", error, { encodedData });
+      }
     }
-  }, [journal_uuid]);
 
+    // Fallback to location.state
+    if (!finalJournalUUID || !finalArticleUUID) {
+      finalJournalUUID = stateJournalUUID || finalJournalUUID;
+      finalArticleUUID = stateArticleUUID || finalArticleUUID;
+      console.log("FullTextHeading - UUIDs from location.state:", { stateJournalUUID, stateArticleUUID });
+    }
 
-
-  useEffect(() => {
-    console.log("Debug - State values:", { journal_uuid, article_uuid });
-  }, [journal_uuid, article_uuid]);
+    if (!finalJournalUUID || !finalArticleUUID) {
+      console.warn("FullTextHeading - Missing journal_uuid or article_uuid", { encodedData, state: location.state });
+      toastFailed("Missing journal or article information. Please select a journal.");
+      navigate("/full-text");
+    } else {
+      setJournalUUID(finalJournalUUID);
+      setArticleUUID(finalArticleUUID);
+    }
+  }, [encodedData, stateJournalUUID, stateArticleUUID, navigate]);
 
   useEffect(() => {
     const journalList = async () => {
@@ -162,11 +185,16 @@ function Main() {
   }
 
   const handleFullTextContentClick = () => {
-    console.log("Navigating to Fulltext Content with state:", { journal_uuid, article_uuid });
-    // Encode state in URL to ensure persistence
-    const dataToEncode = { journal_uuid, article_uuid };
-    const encodedData = encodeURIComponent(btoa(JSON.stringify(dataToEncode)));
-    navigate(`/full-text?data=${encodedData}`, { state: { journal_uuid, article_uuid } });
+    if (!journalUUID || !articleUUID) {
+      console.warn("FullTextHeading - Missing journalUUID or articleUUID", { journalUUID, articleUUID });
+      toastFailed("Missing journal or article information.");
+      navigate("/full-text");
+      return;
+    }
+    console.log("FullTextHeading - Navigating to FullText with:", { journalUUID, articleUUID });
+    const dataToEncode = { journal_uuid: journalUUID, article_uuid: articleUUID };
+    const encoded = encodeURIComponent(btoa(JSON.stringify(dataToEncode)));
+    navigate(`/full-text?data=${encoded}`, { state: { journal_uuid: journalUUID, article_uuid: articleUUID } });
   };
 
 
@@ -176,9 +204,12 @@ function Main() {
         <h2 className="mr-auto text-base font-medium">
           Fulltext Heading
         </h2>
-        <Link to="/full-text-heading-add" state={{ journal_uuid: journal_uuid, article_uuid: article_uuid }}>
+        <Link
+          to={`/full-text-heading-add?data=${encodeURIComponent(btoa(JSON.stringify({ journal_uuid: journalUUID, article_uuid: articleUUID })))}`}
+          state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}
+        >
           <Button variant="primary">
-            Add Heading &nbsp;<Lucide icon="Plus" />
+            Add Heading <Lucide icon="Plus" />
           </Button>
         </Link>&nbsp;
         <Button
@@ -201,11 +232,17 @@ function Main() {
         </FormSelect>
         <FormSelect
           formSelectSize="sm"
-          className="w-200 mt-3 !box sm:mt-0"
-          aria-label=".form-select-lg example"
+          className="w-200 rounded-l-none"
+          aria-label=".form-select-sm example"
           id="validation-form-1"
           onChange={(event) => {
-            setJournalUUID(event.target.value);
+            const newJournalUUID = event.target.value;
+            setJournalUUID(newJournalUUID);
+            if (newJournalUUID && !articleUUID) {
+              console.warn("FullTextHeading - Journal selected without articleUUID", { newJournalUUID, articleUUID });
+              toastFailed("Please ensure an article is selected for the journal.");
+              navigate("/full-text");
+            }
           }}
         >
           <option value="">Select Journal </option>
@@ -303,7 +340,11 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/full-text-heading-edit" state={{ ...item, journal_uuid: journal_uuid, article_uuid: article_uuid }}>
+                      <Link
+                        className="flex items-center mr-3"
+                        to={`/full-text-heading-edit?data=${encodeURIComponent(btoa(JSON.stringify({ journal_uuid: journalUUID, article_uuid: articleUUID })))}`}
+                        state={{ ...item, journal_uuid: journalUUID, article_uuid: articleUUID }}
+                      >
                         <FiEdit color="text-primary" />
                       </Link>
                       <a
