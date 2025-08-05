@@ -194,10 +194,12 @@ function MyCustomHeadingsPlugin(editor: { config: { set: (arg0: string, arg1: an
 function Main() {
     const navigate = useNavigate();
     const location = useLocation();
+    console.log(location.state, "location.state")
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
     const articlesEditData: FormEditData = location.state;
     const [phone, setPhone] = useState("");
     const [abstractData, setAbstractData] = useState<string>('');
+    const [keywordData, setKeywordData] = useState<string>('');
     const [journalId, setJournalId] = useState<any>("undefined");
     const [volumeIssueData, setVolumeIssueData] = useState<volumeIssueInterface[]>([]);
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
@@ -289,6 +291,7 @@ function Main() {
         journalList();
         setJournalId(articlesEditData?.journal_uuid)
         setAbstractData(articlesEditData.abstract)
+        setKeywordData(articlesEditData.keyword)
         setValue("related_journal_highlights", articlesEditData.related_journal_highlights)
     }, [])
     useEffect(() => {
@@ -597,6 +600,7 @@ function Main() {
     useEffect(() => {
         setJournalId(articlesEditData?.journal_uuid || "");
         setAbstractData(articlesEditData?.abstract || "");
+        setKeywordData(articlesEditData?.keyword || "");
         setSelectIssue(articlesEditData?.issue_type || "regular");
         setValue("issue_type", articlesEditData?.issue_type || "regular", { shouldValidate: true });
         setValue("article_type_uuid", articlesEditData?.article_type_uuid || "", { shouldValidate: true });
@@ -1029,7 +1033,7 @@ function Main() {
                                     </div>
                                     {/* Keyword */}
                                     <div className="col-span-12 intro-y lg:col-span-12">
-                                        <div className="input-form">
+                                        {/* <div className="input-form"> */}
                                             <FormLabel
                                                 htmlFor="first_name"
                                                 className="flex flex-col w-full sm:flex-row"
@@ -1037,7 +1041,7 @@ function Main() {
                                                 Enter Keywords&nbsp;&nbsp;
                                                 <span>(Note : keyword should be separated with commas)</span>
                                             </FormLabel>
-                                            <FormTextarea
+                                            {/* <FormTextarea
                                                 {...register("keyword")}
                                                 id="first_name"
                                                 name="keyword"
@@ -1045,6 +1049,49 @@ function Main() {
                                                     // "border-danger": errors.keyword,
                                                 })}
                                                 placeholder="Enter Keywords"
+                                            /> */}
+                                            <div className="editor-wrapper">
+                                            <CKEditor
+                                                config={{
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                                                    toolbar: {
+                                                        items: [
+                                                            'undo', 'redo',
+                                                            '|',
+                                                            'heading',
+                                                            '|',
+                                                            'bold',
+                                                            'italic',
+                                                            'strikethrough',
+                                                            'underline',
+                                                            // 'code',
+                                                            'subscript', // Add Subscript
+                                                            'superscript', // Optional
+                                                            '|',
+                                                            'alignment',
+                                                            'link',
+                                                            'bulletedList',
+                                                            'numberedList',
+                                                            'blockQuote',
+                                                            '|',
+                                                            'insertTable',
+                                                            // 'tableColumn',
+                                                            // 'tableRow',
+                                                            // 'mergeTableCells',
+                                                            '|',
+                                                            'mediaEmbed',
+                                                            'imageUpload',
+                                                        ],
+                                                    },
+                                                }}
+                                                editor={ClassicExtended}
+                                                data={keywordData}
+                                                onChange={(event: any, editor: any) => {
+                                                    const data = editor.getData();
+                                                    setKeywordData(data);
+                                                    setValue("keyword", data)
+                                                }}
+
                                             />
                                             {errors.keyword && (
                                                 <div className="mt-2 text-danger">
