@@ -971,7 +971,7 @@ function Main() {
                                     {/* Abastract Data */}
                                     <div className="col-span-12 mt-5">
                                         <FormLabel htmlFor="validation-form-1" className="flex flex-col w-full sm:flex-row">
-                                            Absctract Data
+                                            Abstract Data
                                         </FormLabel>
                                         <div className="editor-wrapper">
                                             <CKEditor

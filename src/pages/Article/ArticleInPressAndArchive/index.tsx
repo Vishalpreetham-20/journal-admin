@@ -501,7 +501,7 @@ function Main() {
                       <tbody>
                         <tr>
                           <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="">
+                            <Link to="/article-preview" state={item}>
                               Abstract &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
                             </Link>
                           </th>

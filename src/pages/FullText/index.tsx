@@ -85,9 +85,9 @@ function Main() {
         const data = JSON.parse(decodedData);
         finalJournalUUID = data.journal_uuid || "";
         finalArticleUUID = data.article_uuid || "";
-        console.log("FullText - UUIDs from encodedData:", { finalJournalUUID, finalArticleUUID });
+        console.log("FullText - UUIDs from encodedData:", { finalJournalUUID, finalArticleUUID, encodedData });
       } catch (error) {
-        console.error("FullText - Failed to parse encodedData:", error);
+        console.error("FullText - Failed to parse encodedData:", error, { encodedData });
       }
     }
 
@@ -96,11 +96,11 @@ function Main() {
       const { journal_uuid = "", article_uuid = "" } = location.state || {};
       finalJournalUUID = journal_uuid || finalJournalUUID;
       finalArticleUUID = article_uuid || finalArticleUUID;
-      console.log("FullText - UUIDs from location.state:", { journal_uuid, article_uuid });
+      console.log("FullText - UUIDs from location.state:", { journal_uuid, article_uuid, state: location.state });
     }
 
     if (!finalJournalUUID || !finalArticleUUID) {
-      console.warn("FullText - Missing journal_uuid or article_uuid");
+      console.warn("FullText - Missing journal_uuid or article_uuid", { encodedData, state: location.state });
       toastFailed("Missing journal or article information. Please select a journal.");
       navigate("/full-text"); // Adjust redirect as needed
     } else {
@@ -240,9 +240,12 @@ function Main() {
               Add Content <Lucide icon="Plus" />
             </Button>
           </Link>&nbsp;
-          <Link to="/full-text-heading" state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}>
+          <Link
+            to={`/full-text-heading?data=${encodeURIComponent(btoa(JSON.stringify({ journal_uuid: journalUUID, article_uuid: articleUUID })))}`}
+            state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}
+          >
             <Button variant="warning">
-              List Of Headings &nbsp;<Lucide icon="ListStart" />
+              List Of Headings <Lucide icon="ListStart" />
             </Button>
           </Link>
           {/* <div className="relative w-56 text-slate-500">
@@ -345,8 +348,11 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to={`/full-text-edit?journal_uuid=${journalUUID}&article_uuid=${articleUUID}`} state={{ ...item, article_uuid: articleUUID, journal_uuid: journalUUID }}>
-                        {/* <Lucide icon="CheckSquare" className="w-4 h-4 mr-1" color="#082884" /> */}
+                      <Link
+                        className="flex items-center mr-3"
+                        to={`/full-text-edit?data=${encodeURIComponent(btoa(JSON.stringify({ journal_uuid: journalUUID, article_uuid: articleUUID })))}`}
+                        state={{ ...item, article_uuid: articleUUID, journal_uuid: journalUUID }}
+                      >
                         <FiEdit color="text-primary" />
                       </Link>
                       <a

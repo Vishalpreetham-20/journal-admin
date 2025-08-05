@@ -553,7 +553,7 @@ const fixUrlProtocol = (url: string | undefined): string | undefined => {
                           <tbody>
                             <tr>
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
-                                <Link to="">Abstract <span style={{ color: "green" }}>✔</span></Link>
+                                <Link to="/article-preview" state={item}>Abstract <span style={{ color: "green" }}>✔</span></Link>
                               </th>
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                 <Link to="/html-preview" state={item}>

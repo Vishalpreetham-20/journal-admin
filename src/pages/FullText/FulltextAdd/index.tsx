@@ -244,7 +244,7 @@ import {
                 state={{ journal_uuid: journalUUID, article_uuid: articleUUID }}
               >
                 <Button variant="primary">
-                  <Lucide icon="CornerUpLeft" />
+                 Add Content <Lucide icon="CornerUpLeft" />
                 </Button>
               </Link>
             </div>
