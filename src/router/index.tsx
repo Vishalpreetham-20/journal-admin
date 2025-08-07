@@ -22,6 +22,7 @@ import AllPageEdit from "../pages/AllPageEdit";
 import HomePage from "../pages/HomePage";
 import SiteSetting from "../pages/SiteSetting";
 import ArticlePreview from "../pages/Article/ArticlePreview";
+import Abstract from "../pages/Article/Abstract";
 import Article from "../pages/Article";
 import ArticaleAdd from "../pages/Article/ArticleAdd";
 import ArticleEdit from "../pages/Article/ArticleEdit";
@@ -132,6 +133,7 @@ function Router() {
             <Route path="article-list" element={<Article />} />
             <Route path="article-in-press-and-archive" element={<ArticleInPressAndArchive />} />
             <Route path="article-preview" element={<ArticlePreview />} />
+            <Route path="abstract" element={<Abstract />} />
             <Route path="article-add" element={<ArticaleAdd />} />
             <Route path="article-edit" element={<ArticleEdit />} />
             <Route path="article-types-list" element={<ArticleTypes />} />

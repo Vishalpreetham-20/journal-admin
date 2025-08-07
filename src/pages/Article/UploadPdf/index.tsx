@@ -27,14 +27,56 @@ interface FormData {
 interface ArticleData {
   uuid: string;
   journal_uuid: string;
+  article_title: string;
 }
 
 function Main() {
   const navigate = useNavigate();
   const location = useLocation();
   console.log(location, "lcnn")
-  const [journalId, setJournalId] = useState(location.state.uuid);
-  const [journalUUID, setJournalUUID] = useState(location.state.journal_uuid);
+  
+  // Try to get data from location.state first, then from localStorage
+  let articleData: ArticleData;
+  
+  if (location.state) {
+    articleData = location.state as ArticleData;
+  } else {
+    // Try to get from localStorage (for new tab scenarios)
+    const storedData = localStorage.getItem("upload-pdf-state");
+    if (storedData) {
+             try {
+         articleData = JSON.parse(storedData) as ArticleData;
+         // Clean up localStorage after retrieving
+         localStorage.removeItem("upload-pdf-state");
+       } catch (error) {
+        console.error("Error parsing stored data:", error);
+        return (
+          <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+            <h2 className="mr-auto text-base font-medium" style={{ color: "red" }}>
+              Invalid data. Please go back and try again.
+            </h2>
+            <Button variant="primary" onClick={() => window.close()}>
+              <Lucide icon="CornerUpLeft" />
+            </Button>
+          </div>
+        );
+      }
+    } else {
+      return (
+        <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+          <h2 className="mr-auto text-base font-medium" style={{ color: "red" }}>
+            No data available. Please go back and try again.
+          </h2>
+          <Button variant="primary" onClick={() => window.close()}>
+            <Lucide icon="CornerUpLeft" />
+          </Button>
+        </div>
+      );
+    }
+  }
+  
+  const [journalId, setJournalId] = useState(articleData.uuid);
+  const [journalUUID, setJournalUUID] = useState(articleData.journal_uuid);
   const [uploadFileName, setUploadFileName] = useState("No File Choosen");
   console.log(uploadFileName, 'cghsvcghsvdc');
 
@@ -97,7 +139,7 @@ function Main() {
 
 
       const formData = new FormData();
-      formData.append('name', location?.state?.article_title);
+      formData.append('name', articleData?.article_title);
       formData.append('file', file);
 
 
@@ -168,7 +210,7 @@ function Main() {
                       // className="flex flex-col w-full sm:flex-row"
                       >
                         &gt;&gt;Upload Pdf For:<span className="text-danger">*</span><br />
-                        <span style={{ color: "#6495ED" }}>{location?.state?.article_title}</span>
+                        <span style={{ color: "#6495ED" }}>{articleData?.article_title}</span>
 
                       </FormLabel>
                       <FormInput

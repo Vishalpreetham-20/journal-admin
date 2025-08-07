@@ -500,11 +500,32 @@ function Main() {
                     <table style={{ borderCollapse: 'collapse', border: '1px solid black' }}>
                       <tbody>
                         <tr>
-                          <th style={{ borderRight: '1px solid black', padding: '5px' }}>
-                            <Link to="/article-preview" state={item}>
-                              Abstract &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
-                            </Link>
-                          </th>
+                                                     <th style={{ borderRight: '1px solid black', padding: '5px' }}>
+                             {item.abstract ? (
+                               <a
+                                 href={`/abstract?article=${encodeURIComponent(Base64.encode(JSON.stringify({
+                                   _id: item._id,
+                                   journal_uuid: item.journal_uuid,
+                                   article_title: item.article_title,
+                                   author_name: item.author_name,
+                                   abstract: item.abstract,
+                                   start_page_number: item.start_page_number,
+                                   end_page_number: item.end_page_number,
+                                   published_date: item.published_date,
+                                   volume_issue: item.volume_issue,
+                                   article_types: item.article_types,
+                                   uuid: item.uuid
+                                 })))}`}
+                                 target="_blank"
+                                 rel="noopener noreferrer"
+                                 style={{ textDecoration: "none", color: "inherit" }}
+                               >
+                                 Abstract &nbsp;<span style={{ color: 'green' }}>&#10004;</span>
+                               </a>
+                             ) : (
+                               <span>Abstract &nbsp;<span style={{ color: 'red' }}>&#10006;</span></span>
+                             )}
+                           </th>
                           <th style={{ borderRight: '1px solid black', padding: '5px' }}>
                             <Link to="/html-preview" state={item}>
                               HTML &nbsp;<span style={{ color: 'green' }}>&#10004;</span>

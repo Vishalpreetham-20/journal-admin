@@ -196,7 +196,30 @@ function Main() {
     const location = useLocation();
     console.log(location.state, "location.state")
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
-    const articlesEditData: FormEditData = location.state;
+    
+    // Handle both state and URL parameters
+    let articlesEditData: FormEditData;
+    if (location.state) {
+        articlesEditData = location.state;
+    } else {
+        // Check for URL parameters
+        const queryParams = new URLSearchParams(location.search);
+        const encodedData = queryParams.get('data');
+        if (encodedData) {
+            try {
+                articlesEditData = JSON.parse(decodeURIComponent(encodedData));
+            } catch (error) {
+                console.error('Error parsing URL data:', error);
+                navigate('/article-list');
+                return;
+            }
+        } else {
+            // No data available, redirect to article list
+            navigate('/article-list');
+            return;
+        }
+    }
+    
     const [phone, setPhone] = useState("");
     const [abstractData, setAbstractData] = useState<string>('');
     const [keywordData, setKeywordData] = useState<string>('');
@@ -205,7 +228,7 @@ function Main() {
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
 
-    const [selectIssue, setSelectIssue] = useState<string>(location?.state?.issue_type);
+    const [selectIssue, setSelectIssue] = useState<string>(articlesEditData?.issue_type);
 
 
     const containerRef = useRef<HTMLDivElement>(null);

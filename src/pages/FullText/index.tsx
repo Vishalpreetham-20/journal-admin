@@ -179,7 +179,8 @@ function Main() {
     if (deleteItemUUID !== "") {
       try {
         const accessToken = localStorage.getItem('accessToken');
-        const response = await fetch(`${API_BASE_URL}/admin/articleTypeDelete/${deleteItemUUID}`, {
+        // const response = await fetch(`${API_BASE_URL}/admin/articleTypeDelete/${deleteItemUUID}`, {
+          const response = await fetch(`${API_BASE_URL}/admin/FullTextDelete/${deleteItemUUID}`, {
           method: 'DELETE',
           headers: {
             'authorization': `Bearer ${accessToken}`

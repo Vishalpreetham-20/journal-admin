@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import {
     PreviewComponent,
     Preview,
@@ -8,6 +8,7 @@ import {
   import Lucide from "@/components/Base/Lucide";
   import { Link, useNavigate, useLocation } from "react-router-dom";
   import "react-image-upload/dist/index.css";
+  import { Base64 } from "@/utils/base64";
 
   
   
@@ -113,9 +114,123 @@ import {
    }
 
   function Main() {
-    const navigate = useNavigate();
-    const location = useLocation();
-    const HtmlPreviewData:ArticlePreviewInterface =location.state;
+  const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Add useEffect for comprehensive debugging
+  React.useEffect(() => {
+    console.log("=== HTML Preview Debug Info ===");
+    console.log("Location state:", location.state);
+    console.log("URL search params:", window.location.search);
+    console.log("All localStorage keys:", Object.keys(localStorage));
+    
+    // Check for html-preview-state
+    const storedData = localStorage.getItem("html-preview-state");
+    console.log("Stored html-preview-state:", storedData);
+    
+    // Check for URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const dataParam = urlParams.get('data');
+    console.log("URL data parameter:", dataParam);
+    
+    if (dataParam) {
+      try {
+        const decodedData = JSON.parse(decodeURIComponent(dataParam));
+        console.log("URL data decoded successfully:", decodedData);
+      } catch (error) {
+        console.error("URL data decode error:", error);
+      }
+    }
+  }, []);
+  
+  // Try to get data from location.state first, then from localStorage
+  let HtmlPreviewData: ArticlePreviewInterface | null = null;
+  
+  console.log("HTML Preview Page - Location state:", location.state);
+  console.log("HTML Preview Page - All localStorage keys:", Object.keys(localStorage));
+  console.log("HTML Preview Page - URL search params:", window.location.search);
+  
+  if (location.state) {
+    HtmlPreviewData = location.state;
+    console.log("Using location.state data:", HtmlPreviewData);
+  } else {
+    // Try to get from localStorage (for new tab scenarios)
+    const storedData = localStorage.getItem("html-preview-state");
+    const storedTimestamp = localStorage.getItem("html-preview-state-timestamp");
+    console.log("Stored data from localStorage:", storedData);
+    console.log("Stored timestamp from localStorage:", storedTimestamp);
+    
+    if (storedData && storedTimestamp) {
+      try {
+        HtmlPreviewData = JSON.parse(storedData);
+        // Clean up localStorage after retrieving
+        localStorage.removeItem("html-preview-state");
+        localStorage.removeItem("html-preview-state-timestamp");
+        console.log("Successfully parsed localStorage data:", HtmlPreviewData);
+      } catch (error) {
+        console.error("Error parsing stored data:", error);
+        return (
+          <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+            <h2 className="mr-auto text-base font-medium" style={{ color: "red" }}>
+              Invalid data. Please go back and try again.
+            </h2>
+            <Button variant="primary" onClick={() => window.close()}>
+              <Lucide icon="CornerUpLeft" />
+            </Button>
+          </div>
+        );
+      }
+    } else {
+      // Try to get from URL parameters as last resort
+      const urlParams = new URLSearchParams(window.location.search);
+      const dataParam = urlParams.get('data');
+      console.log("URL data parameter:", dataParam);
+      if (dataParam) {
+        try {
+          const decodedData = JSON.parse(decodeURIComponent(dataParam));
+          HtmlPreviewData = decodedData;
+          console.log("Successfully parsed URL parameter data:", HtmlPreviewData);
+        } catch (error) {
+          console.error("Error parsing URL parameter data:", error);
+          // Try without decodeURIComponent as fallback
+          try {
+            const decodedData = JSON.parse(dataParam);
+            HtmlPreviewData = decodedData;
+            console.log("Successfully parsed URL parameter data (fallback):", HtmlPreviewData);
+          } catch (fallbackError) {
+            console.error("Error parsing URL parameter data (fallback):", fallbackError);
+          }
+        }
+      }
+      
+      if (!HtmlPreviewData) {
+        return (
+          <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+            <h2 className="mr-auto text-base font-medium" style={{ color: "red" }}>
+              No data available. Please go back and try again.
+            </h2>
+            <Button variant="primary" onClick={() => window.close()}>
+              <Lucide icon="CornerUpLeft" />
+            </Button>
+          </div>
+        );
+      }
+    }
+  }
+
+  // Check if we have valid data before rendering
+  if (!HtmlPreviewData) {
+    return (
+      <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+        <h2 className="mr-auto text-base font-medium" style={{ color: "red" }}>
+          No data available. Please go back and try again.
+        </h2>
+        <Button variant="primary" onClick={() => window.close()}>
+          <Lucide icon="CornerUpLeft" />
+        </Button>
+      </div>
+    );
+  }
 
   
 
@@ -137,7 +252,7 @@ import {
                       Article previw HTML
                     </h2>
                     {/* <Link to="/article-preview" state={HtmlPreviewData.journal_uuid}> */}
-                    <a href={`/article-preview?journalUUID=${encodeURIComponent(btoa(HtmlPreviewData.journal_uuid))}`}  rel="noopener noreferrer">
+                    <a href={`/article-preview?journalUUID=${encodeURIComponent(Base64.encode(HtmlPreviewData?.journal_uuid || ''))}`}  rel="noopener noreferrer">
                       <Button variant="primary">
                           <Lucide icon="CornerUpLeft" />
                       </Button>
@@ -147,23 +262,23 @@ import {
                   <div className="p-5">
                     <Preview>
                         <div className="col-span-12 mt-5">
-                            <h1 style={{fontSize:18, color:"#838990"}}><b>{HtmlPreviewData.article_title}</b></h1>
+                            <h1 style={{fontSize:18, color:"#838990"}}><b>{HtmlPreviewData?.article_title || 'No Title'}</b></h1>
                         </div>
                         <div className="col-span-12 mt-2">
-                                <b>{HtmlPreviewData.author_name} </b>
+                                <b>{HtmlPreviewData?.author_name || 'No Author'} </b>
                         </div>
                         <div className="col-span-12 mt-2">
                                 <b>Correspondence : </b>Tnley Deraj, Department Of Molecular Biology University Of Punjab, Lahore Pakistan. Email: <span style={{color:"#3387e9"}}>sana.s@gmail.com</span>
                         </div>
-                        {HtmlPreviewData.fulltexts.map(item=>
-                             <>
+                        {HtmlPreviewData?.fulltexts?.map((item, index) =>
+                             <div key={index}>
                              <div className="col-span-12 mt-3">
-                                   <h1><b>{item.heading_details[0]?.heading} </b></h1><b />
+                                   <h1><b>{item?.heading_details?.[0]?.heading || 'No Heading'} </b></h1><b />
                              </div>
                              <div className="col-span-12 mt-5">
-                             <div dangerouslySetInnerHTML={{ __html: item.content }} />    
+                             <div dangerouslySetInnerHTML={{ __html: item?.content || '' }} />    
                              </div>
-                           </>
+                           </div>
                         )
                          
                         }                      

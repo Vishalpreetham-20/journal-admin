@@ -361,9 +361,17 @@ function Main() {
                     ])}
                   >
                     <div className="flex items-center justify-center">
-                      <Link className="flex items-center mr-3" to="/article-edit" state={item}>
+                      <a 
+                        className="flex items-center mr-3" 
+                        href={`/article-edit?data=${encodeURIComponent(JSON.stringify(item))}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          // Navigate programmatically for normal clicks
+                          window.location.href = `/article-edit?data=${encodeURIComponent(JSON.stringify(item))}`;
+                        }}
+                      >
                         <FiEdit color="text-primary"/>
-                      </Link>
+                      </a>
                       <a
                         className="flex items-center text-danger"
                         href="#"

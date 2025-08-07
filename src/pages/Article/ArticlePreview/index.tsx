@@ -256,6 +256,18 @@ function Main() {
     dispatch(articlePreviewList(search, journalId))
   }, [search, journalId]);
 
+  // Store data for all articles when they load (for new tab scenarios)
+  useEffect(() => {
+    if (articlePreviewListData.length > 0) {
+      // Store data for all articles
+      articlePreviewListData.forEach((article, index) => {
+        storeDataForNewTab(article, 'html');
+        storeDataForNewTab(article, 'pdf');
+        console.log(`Stored data for article ${index + 1}:`, article.article_title);
+      });
+    }
+  }, [articlePreviewListData]);
+
   interface payload {
     is_move_to_months?: Boolean,
     is_move_to_articleinpress?: Boolean
@@ -473,12 +485,25 @@ function Main() {
   };
 
 
-const fixUrlProtocol = (url: string | undefined): string | undefined => {
-  if (url && url.startsWith("https//")) {
-    return url.replace("https//", "https://");
-  }
-  return url;
-};
+  const fixUrlProtocol = (url: string | undefined): string | undefined => {
+    if (url && url.startsWith("https//")) {
+      return url.replace("https//", "https://");
+    }
+    return url;
+  };
+
+  // Function to store data for new tab scenarios
+  const storeDataForNewTab = (item: ArticlePreviewInterface, type: 'html' | 'pdf') => {
+    const key = type === 'html' ? 'html-preview-state' : 'upload-pdf-state';
+    try {
+      localStorage.setItem(key, JSON.stringify(item));
+      console.log(`Stored ${type} data for new tab:`, item);
+      // Also store with a timestamp to ensure it's fresh
+      localStorage.setItem(`${key}-timestamp`, Date.now().toString());
+    } catch (error) {
+      console.error(`Error storing ${type} data:`, error);
+    }
+  };
 
 
 
@@ -553,13 +578,55 @@ const fixUrlProtocol = (url: string | undefined): string | undefined => {
                           <tbody>
                             <tr>
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
-                                <Link to="/article-preview" state={item}>Abstract <span style={{ color: "green" }}>✔</span></Link>
+                                {item.abstract ? (
+                                  <a
+                                    href={`/abstract?article=${encodeURIComponent(Base64.encode(JSON.stringify({
+                                      _id: item._id,
+                                      journal_uuid: item.journal_uuid,
+                                      article_title: item.article_title,
+                                      author_name: item.author_name,
+                                      abstract: item.abstract,
+                                      start_page_number: item.start_page_number,
+                                      end_page_number: item.end_page_number,
+                                      published_date: item.published_date,
+                                      volume_issue: item.volume_issue,
+                                      article_types: item.article_types,
+                                      uuid: item.uuid
+                                    })))}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{ textDecoration: "none", color: "inherit" }}
+                                  >
+                                    Abstract <span style={{ color: "green" }}>✔</span>
+                                  </a>
+                                ) : (
+                                  <span>Abstract <span style={{ color: "red" }}>✖</span></span>
+                                )}
                               </th>
-                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
-                                <Link to="/html-preview" state={item}>
-                                  HTML <span style={{ color: "green" }}>✔</span>
-                                </Link>
-                              </th>
+                                                                                             <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                  <a
+                                    href={`/html-preview?data=${encodeURIComponent(JSON.stringify(item))}`}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      navigate("/html-preview", { state: item });
+                                    }}
+                                    onMouseEnter={() => {
+                                      storeDataForNewTab(item, 'html');
+                                    }}
+                                    onContextMenu={() => {
+                                      storeDataForNewTab(item, 'html');
+                                    }}
+                                    onAuxClick={(e) => {
+                                      // Middle click or right-click
+                                      if (e.button === 1 || e.button === 2) {
+                                        storeDataForNewTab(item, 'html');
+                                      }
+                                    }}
+                                    style={{ cursor: "pointer", textDecoration: "none", color: "inherit" }}
+                                  >
+                                    HTML <span style={{ color: "green" }}>✔</span>
+                                  </a>
+                                </th>
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                 {item?.pdf_url ? (
                                   <a
@@ -577,13 +644,23 @@ const fixUrlProtocol = (url: string | undefined): string | undefined => {
                                   </Link>
                                 )}
                               </th>
-                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
-                                <Link to="/upload-pdf" state={item}>
-                                  <span style={{ display: "flex" }}>
-                                    Upload PDF <FiUpload color="" />
-                                  </span>
-                                </Link>
-                              </th>
+                                                                                             <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                  <a
+                                    href="/upload-pdf"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      navigate("/upload-pdf", { state: item });
+                                    }}
+                                    onMouseEnter={() => {
+                                      storeDataForNewTab(item, 'pdf');
+                                    }}
+                                    style={{ cursor: "pointer", textDecoration: "none", color: "inherit" }}
+                                  >
+                                    <span style={{ display: "flex" }}>
+                                      Upload PDF <FiUpload color="" />
+                                    </span>
+                                  </a>
+                                </th>
                               {item.authors.length > 0 ? (
                                 <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                   <a
