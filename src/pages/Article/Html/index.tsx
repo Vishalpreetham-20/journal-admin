@@ -232,69 +232,71 @@ import {
     );
   }
 
-  
-
-    
-   
-    
-    
-  
+  // Validate that we have the required fields
+  if (!HtmlPreviewData.journal_uuid) {
+    console.error("Missing journal_uuid in data:", HtmlPreviewData);
     return (
-      <>
-        
-        
-            {/* BEGIN: Form Validation */}
-            <PreviewComponent className="intro-y box">
-             
-                <>
-                  <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
-                    <h2 className="mr-auto text-base font-medium">
-                      Article previw HTML
-                    </h2>
-                    {/* <Link to="/article-preview" state={HtmlPreviewData.journal_uuid}> */}
-                    <a href={`/article-preview?journalUUID=${encodeURIComponent(Base64.encode(HtmlPreviewData?.journal_uuid || ''))}`}  rel="noopener noreferrer">
-                      <Button variant="primary">
-                          <Lucide icon="CornerUpLeft" />
-                      </Button>
-                    </a>
-                    {/* </Link> */}
-                  </div>
-                  <div className="p-5">
-                    <Preview>
-                        <div className="col-span-12 mt-5">
-                            <h1 style={{fontSize:18, color:"#838990"}}><b>{HtmlPreviewData?.article_title || 'No Title'}</b></h1>
-                        </div>
-                        <div className="col-span-12 mt-2">
-                                <b>{HtmlPreviewData?.author_name || 'No Author'} </b>
-                        </div>
-                        <div className="col-span-12 mt-2">
-                                <b>Correspondence : </b>Tnley Deraj, Department Of Molecular Biology University Of Punjab, Lahore Pakistan. Email: <span style={{color:"#3387e9"}}>sana.s@gmail.com</span>
-                        </div>
-                        {HtmlPreviewData?.fulltexts?.map((item, index) =>
-                             <div key={index}>
-                             <div className="col-span-12 mt-3">
-                                   <h1><b>{item?.heading_details?.[0]?.heading || 'No Heading'} </b></h1><b />
-                             </div>
-                             <div className="col-span-12 mt-5">
-                             <div dangerouslySetInnerHTML={{ __html: item?.content || '' }} />    
-                             </div>
-                           </div>
-                        )
-                         
-                        }                      
-                     
-                    </Preview>
-                    
-                  </div>
-                </>
-      
-            </PreviewComponent>
-            {/* END: Form Validation */}
-           
-         
-      </>
+      <div className="flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+        <h2 className="mr-auto text-base font-medium" style={{ color: "red" }}>
+          Invalid article data. Missing required information.
+        </h2>
+        <Button variant="primary" onClick={() => window.close()}>
+          <Lucide icon="CornerUpLeft" />
+        </Button>
+      </div>
     );
   }
+
+  return (
+    <>
+      {/* BEGIN: Form Validation */}
+      <PreviewComponent className="intro-y box">
+        <>
+          <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
+            <h2 className="mr-auto text-base font-medium">
+              Article previw HTML
+            </h2>
+            {/* <Link to="/article-preview" state={HtmlPreviewData.journal_uuid}> */}
+            <a href={`/article-preview?journalUUID=${encodeURIComponent(Base64.encode(HtmlPreviewData?.journal_uuid || ''))}`}  rel="noopener noreferrer">
+              <Button variant="primary">
+                  <Lucide icon="CornerUpLeft" />
+              </Button>
+            </a>
+            {/* </Link> */}
+          </div>
+          <div className="p-5">
+            <Preview>
+                <div className="col-span-12 mt-5">
+                    <h1 style={{fontSize:18, color:"#838990"}}><b>{HtmlPreviewData?.article_title || 'No Title'}</b></h1>
+                </div>
+                <div className="col-span-12 mt-2">
+                        <b>{HtmlPreviewData?.author_name || 'No Author'} </b>
+                </div>
+                <div className="col-span-12 mt-2">
+                        <b>Correspondence : </b>Tnley Deraj, Department Of Molecular Biology University Of Punjab, Lahore Pakistan. Email: <span style={{color:"#3387e9"}}>sana.s@gmail.com</span>
+                </div>
+                {HtmlPreviewData?.fulltexts?.map((item, index) =>
+                     <div key={index}>
+                     <div className="col-span-12 mt-3">
+                           <h1><b>{item?.heading_details?.[0]?.heading || 'No Heading'} </b></h1><b />
+                     </div>
+                     <div className="col-span-12 mt-5">
+                     <div dangerouslySetInnerHTML={{ __html: item?.content || '' }} />    
+                     </div>
+                   </div>
+                )
+                 
+                }                      
+             
+            </Preview>
+            
+          </div>
+        </>
+      </PreviewComponent>
+      {/* END: Form Validation */}
+    </>
+  );
+}
   
   export default Main;
   

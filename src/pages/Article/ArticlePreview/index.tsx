@@ -496,15 +496,149 @@ function Main() {
   const storeDataForNewTab = (item: ArticlePreviewInterface, type: 'html' | 'pdf') => {
     const key = type === 'html' ? 'html-preview-state' : 'upload-pdf-state';
     try {
-      localStorage.setItem(key, JSON.stringify(item));
+      // Check if the data is too large for localStorage (limit to 5MB)
+      const dataString = JSON.stringify(item);
+      const dataSize = new Blob([dataString]).size;
+      const maxSize = 5 * 1024 * 1024; // 5MB limit
+      
+      if (dataSize > maxSize) {
+        console.warn(`Article data too large (${dataSize} bytes), storing minimal data only`);
+        // Store only essential data to prevent localStorage overflow
+        const minimalData = {
+          _id: item._id,
+          uuid: item.uuid,
+          journal_uuid: item.journal_uuid,
+          article_title: item.article_title,
+          author_name: item.author_name,
+          abstract: item.abstract?.substring(0, 1000), // Limit abstract size
+          doi: item.doi,
+          published_date: item.published_date,
+          start_page_number: item.start_page_number,
+          end_page_number: item.end_page_number,
+          // Store only first few authors to reduce size
+          authors: item.authors?.slice(0, 3) || [],
+          // Store only first few fulltexts to reduce size
+          fulltexts: item.fulltexts?.slice(0, 2) || []
+        };
+        localStorage.setItem(key, JSON.stringify(minimalData));
+      } else {
+        localStorage.setItem(key, dataString);
+      }
+      
       console.log(`Stored ${type} data for new tab:`, item);
       // Also store with a timestamp to ensure it's fresh
       localStorage.setItem(`${key}-timestamp`, Date.now().toString());
     } catch (error) {
       console.error(`Error storing ${type} data:`, error);
+      // Fallback: store only essential data
+      try {
+        const fallbackData = {
+          _id: item._id,
+          uuid: item.uuid,
+          journal_uuid: item.journal_uuid,
+          article_title: item.article_title
+        };
+        localStorage.setItem(key, JSON.stringify(fallbackData));
+      } catch (fallbackError) {
+        console.error('Fallback storage also failed:', fallbackError);
+      }
     }
   };
 
+  // Function to create safe URL for large data
+  const createSafeUrl = (item: ArticlePreviewInterface, type: 'html' | 'pdf') => {
+    try {
+      const dataString = JSON.stringify(item);
+      const dataSize = new Blob([dataString]).size;
+      const maxUrlSize = 2048; // 2KB limit for URL
+      
+      if (dataSize > maxUrlSize) {
+        // Use a minimal data approach for large articles
+        const minimalData = {
+          _id: item._id,
+          uuid: item.uuid,
+          journal_uuid: item.journal_uuid,
+          article_title: item.article_title?.substring(0, 200), // Limit title length
+          author_name: item.author_name?.substring(0, 100), // Limit author name
+          doi: item.doi
+        };
+        return `/${type === 'html' ? 'html-preview' : 'upload-pdf'}?data=${encodeURIComponent(JSON.stringify(minimalData))}`;
+      } else {
+        return `/${type === 'html' ? 'html-preview' : 'upload-pdf'}?data=${encodeURIComponent(dataString)}`;
+      }
+    } catch (error) {
+      console.error('Error creating safe URL:', error);
+      // Return a basic URL without data
+      return `/${type === 'html' ? 'html-preview' : 'upload-pdf'}`;
+    }
+  };
+
+  // Function to create safe abstract URL
+  const createSafeAbstractUrl = (item: ArticlePreviewInterface) => {
+    try {
+      const abstractData = {
+        _id: item._id,
+        journal_uuid: item.journal_uuid,
+        article_title: item.article_title?.substring(0, 200), // Limit title length
+        author_name: item.author_name?.substring(0, 100), // Limit author name
+        abstract: item.abstract?.substring(0, 2000), // Limit abstract size
+        start_page_number: item.start_page_number,
+        end_page_number: item.end_page_number,
+        published_date: item.published_date,
+        volume_issue: item.volume_issue?.slice(0, 1), // Limit to first volume/issue
+        article_types: item.article_types?.slice(0, 1), // Limit to first article type
+        uuid: item.uuid
+      };
+      
+      const dataString = JSON.stringify(abstractData);
+      const dataSize = new Blob([dataString]).size;
+      const maxUrlSize = 2048; // 2KB limit for URL
+      
+      if (dataSize > maxUrlSize) {
+        // Use minimal data for very large abstracts
+        const minimalAbstractData = {
+          _id: item._id,
+          journal_uuid: item.journal_uuid,
+          article_title: item.article_title?.substring(0, 100),
+          author_name: item.author_name?.substring(0, 50),
+          abstract: item.abstract?.substring(0, 500),
+          uuid: item.uuid
+        };
+        return `/abstract?article=${encodeURIComponent(Base64.encode(JSON.stringify(minimalAbstractData)))}`;
+      } else {
+        return `/abstract?article=${encodeURIComponent(Base64.encode(JSON.stringify(abstractData)))}`;
+      }
+    } catch (error) {
+      console.error('Error creating safe abstract URL:', error);
+      // Return a basic URL without data
+      return `/abstract`;
+    }
+  };
+
+  // Function to create safe URLs for author-list and full-text
+  const createSafeDataUrl = (item: ArticlePreviewInterface, type: 'author-list' | 'full-text') => {
+    try {
+      const data = {
+        article_uuid: item.uuid,
+        journal_uuid: item.journal_uuid,
+      };
+      
+      const dataString = JSON.stringify(data);
+      const encodedData = btoa(dataString);
+      const url = `/${type}?data=${encodeURIComponent(encodedData)}`;
+      
+      // Check if URL is too long
+      if (url.length > 2048) {
+        console.warn(`URL too long for ${type}, using minimal data`);
+        return `/${type}`;
+      }
+      
+      return url;
+    } catch (error) {
+      console.error(`Error creating safe ${type} URL:`, error);
+      return `/${type}`;
+    }
+  };
 
 
   return (
@@ -580,19 +714,7 @@ function Main() {
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                 {item.abstract ? (
                                   <a
-                                    href={`/abstract?article=${encodeURIComponent(Base64.encode(JSON.stringify({
-                                      _id: item._id,
-                                      journal_uuid: item.journal_uuid,
-                                      article_title: item.article_title,
-                                      author_name: item.author_name,
-                                      abstract: item.abstract,
-                                      start_page_number: item.start_page_number,
-                                      end_page_number: item.end_page_number,
-                                      published_date: item.published_date,
-                                      volume_issue: item.volume_issue,
-                                      article_types: item.article_types,
-                                      uuid: item.uuid
-                                    })))}`}
+                                    href={createSafeAbstractUrl(item)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     style={{ textDecoration: "none", color: "inherit" }}
@@ -603,30 +725,30 @@ function Main() {
                                   <span>Abstract <span style={{ color: "red" }}>✖</span></span>
                                 )}
                               </th>
-                                                                                             <th style={{ borderRight: "1px solid black", padding: "5px" }}>
-                                  <a
-                                    href={`/html-preview?data=${encodeURIComponent(JSON.stringify(item))}`}
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      navigate("/html-preview", { state: item });
-                                    }}
-                                    onMouseEnter={() => {
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <a
+                                  href={createSafeUrl(item, 'html')}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigate("/html-preview", { state: item });
+                                  }}
+                                  onMouseEnter={() => {
+                                    storeDataForNewTab(item, 'html');
+                                  }}
+                                  onContextMenu={() => {
+                                    storeDataForNewTab(item, 'html');
+                                  }}
+                                  onAuxClick={(e) => {
+                                    // Middle click or right-click
+                                    if (e.button === 1 || e.button === 2) {
                                       storeDataForNewTab(item, 'html');
-                                    }}
-                                    onContextMenu={() => {
-                                      storeDataForNewTab(item, 'html');
-                                    }}
-                                    onAuxClick={(e) => {
-                                      // Middle click or right-click
-                                      if (e.button === 1 || e.button === 2) {
-                                        storeDataForNewTab(item, 'html');
-                                      }
-                                    }}
-                                    style={{ cursor: "pointer", textDecoration: "none", color: "inherit" }}
-                                  >
-                                    HTML <span style={{ color: "green" }}>✔</span>
-                                  </a>
-                                </th>
+                                    }
+                                  }}
+                                  style={{ cursor: "pointer", textDecoration: "none", color: "inherit" }}
+                                >
+                                  HTML <span style={{ color: "green" }}>✔</span>
+                                </a>
+                              </th>
                               <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                 {item?.pdf_url ? (
                                   <a
@@ -644,34 +766,27 @@ function Main() {
                                   </Link>
                                 )}
                               </th>
-                                                                                             <th style={{ borderRight: "1px solid black", padding: "5px" }}>
-                                  <a
-                                    href="/upload-pdf"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      navigate("/upload-pdf", { state: item });
-                                    }}
-                                    onMouseEnter={() => {
-                                      storeDataForNewTab(item, 'pdf');
-                                    }}
-                                    style={{ cursor: "pointer", textDecoration: "none", color: "inherit" }}
-                                  >
-                                    <span style={{ display: "flex" }}>
-                                      Upload PDF <FiUpload color="" />
-                                    </span>
-                                  </a>
-                                </th>
+                              <th style={{ borderRight: "1px solid black", padding: "5px" }}>
+                                <a
+                                  href={createSafeUrl(item, 'pdf')}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    navigate("/upload-pdf", { state: item });
+                                  }}
+                                  onMouseEnter={() => {
+                                    storeDataForNewTab(item, 'pdf');
+                                  }}
+                                  style={{ cursor: "pointer", textDecoration: "none", color: "inherit" }}
+                                >
+                                  <span style={{ display: "flex" }}>
+                                    Upload PDF <FiUpload color="" />
+                                  </span>
+                                </a>
+                              </th>
                               {item.authors.length > 0 ? (
                                 <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                   <a
-                                    href={`/author-list?data=${encodeURIComponent(
-                                      btoa(
-                                        JSON.stringify({
-                                          article_uuid: item.uuid,
-                                          journal_uuid: item.journal_uuid,
-                                        })
-                                      )
-                                    )}`}
+                                    href={createSafeDataUrl(item, 'author-list')}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
@@ -681,14 +796,7 @@ function Main() {
                               ) : (
                                 <th style={{ borderRight: "1px solid black", padding: "5px" }}>
                                   <a
-                                    href={`/author-list?data=${encodeURIComponent(
-                                      btoa(
-                                        JSON.stringify({
-                                          article_uuid: item.uuid,
-                                          journal_uuid: item.journal_uuid,
-                                        })
-                                      )
-                                    )}`}
+                                    href={createSafeDataUrl(item, 'author-list')}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
@@ -699,14 +807,7 @@ function Main() {
                               {item.fulltexts.length > 0 ? (
                                 <th style={{ padding: "5px" }}>
                                   <a
-                                    href={`/full-text?data=${encodeURIComponent(
-                                      btoa(
-                                        JSON.stringify({
-                                          article_uuid: item.uuid,
-                                          journal_uuid: item.journal_uuid,
-                                        })
-                                      )
-                                    )}`}
+                                    href={createSafeDataUrl(item, 'full-text')}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
@@ -716,14 +817,7 @@ function Main() {
                               ) : (
                                 <th style={{ padding: "5px" }}>
                                   <a
-                                    href={`/full-text?data=${encodeURIComponent(
-                                      btoa(
-                                        JSON.stringify({
-                                          article_uuid: item.uuid,
-                                          journal_uuid: item.journal_uuid,
-                                        })
-                                      )
-                                    )}`}
+                                    href={createSafeDataUrl(item, 'full-text')}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                   >
