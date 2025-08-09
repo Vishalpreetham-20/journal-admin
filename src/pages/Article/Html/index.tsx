@@ -273,7 +273,31 @@ import {
                         <b>{HtmlPreviewData?.author_name || 'No Author'} </b>
                 </div>
                 <div className="col-span-12 mt-2">
-                        <b>Correspondence : </b>Tnley Deraj, Department Of Molecular Biology University Of Punjab, Lahore Pakistan. Email: <span style={{color:"#3387e9"}}>sana.s@gmail.com</span>
+                       <div>
+                         <b>corresponding:</b>
+                         <div>
+                           {HtmlPreviewData?.authors && HtmlPreviewData.authors.length > 0 ? (
+                             HtmlPreviewData.authors
+                               .filter((item) => item.author_type === "corresponding")
+                               .length > 0 ? (
+                                 HtmlPreviewData.authors
+                                   .filter((item) => item.author_type === "corresponding")
+                                   .map((item, idx) => (
+                                     <span key={idx}>
+                                       {item.author_name}
+                                       {item.department ? `, ${item.department}` : ""}
+                                       {item.email_1 ? `, ${item.email_1}` : ""}
+                                       <br />
+                                     </span>
+                                   ))
+                               ) : (
+                                 <span>No corresponding authors</span>
+                               )
+                           ) : (
+                             <span>No corresponding authors</span>
+                           )}
+                         </div>
+                       </div>
                 </div>
                 {HtmlPreviewData?.fulltexts?.map((item, index) =>
                      <div key={index}>
