@@ -365,9 +365,12 @@ function Main() {
                         className="flex items-center mr-3" 
                         href={`/article-edit?data=${encodeURIComponent(JSON.stringify(item))}`}
                         onClick={(e) => {
-                          e.preventDefault();
-                          // Navigate programmatically for normal clicks
-                          window.location.href = `/article-edit?data=${encodeURIComponent(JSON.stringify(item))}`;
+                          // Only prevent default for normal left clicks, allow new tab to work
+                          if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                            e.preventDefault();
+                            // Navigate programmatically for normal clicks
+                            window.location.href = `/article-edit?data=${encodeURIComponent(JSON.stringify(item))}`;
+                          }
                         }}
                       >
                         <FiEdit color="text-primary"/>
