@@ -368,8 +368,53 @@ function Main() {
                           // Only prevent default for normal left clicks, allow new tab to work
                           if (e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
                             e.preventDefault();
-                            // Navigate programmatically for normal clicks
-                            window.location.href = `/article-edit?data=${encodeURIComponent(JSON.stringify(item))}`;
+                            
+                            try {
+                              // Safe JSON serialization to prevent malformed URLs
+                              const safeStringify = (obj: any) => {
+                                const seen = new WeakSet();
+                                return JSON.stringify(obj, (key, value) => {
+                                  if (typeof value === 'object' && value !== null) {
+                                    if (seen.has(value)) {
+                                      return '[Circular Reference]';
+                                    }
+                                    seen.add(value);
+                                  }
+                                  // Handle undefined, null, and special values
+                                  if (value === undefined) return null;
+                                  if (value === null) return null;
+                                  if (typeof value === 'string' && value.includes('\u0000')) {
+                                    return value.replace(/\u0000/g, ''); // Remove null characters
+                                  }
+                                  return value;
+                                });
+                              };
+                              
+                              const dataString = safeStringify(item);
+                              const encodedData = encodeURIComponent(dataString);
+                              
+                              // Navigate programmatically for normal clicks
+                              window.location.href = `/article-edit?data=${encodedData}`;
+                            } catch (error) {
+                              console.error('Error preparing article data:', error);
+                              // Fallback: navigate with minimal data
+                              try {
+                                const minimalData = {
+                                  uuid: item.uuid,
+                                  journal_uuid: item.journal_uuid,
+                                  article_title: item.article_title || '',
+                                  slug: item.slug || '',
+                                  issue_type: item.issue_type || 'regular'
+                                };
+                                const fallbackString = JSON.stringify(minimalData);
+                                const fallbackEncoded = encodeURIComponent(fallbackString);
+                                window.location.href = `/article-edit?data=${fallbackEncoded}`;
+                              } catch (fallbackError) {
+                                console.error('Fallback also failed:', fallbackError);
+                                // Last resort: navigate without data
+                                window.location.href = '/article-edit';
+                              }
+                            }
                           }
                         }}
                       >

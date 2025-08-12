@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && cross-env NODE_OPTIONS=\"--max-old-space-size=8192\" vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -84,6 +84,7 @@
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.16",
     "clsx": "^2.1.0",
+    "cross-env": "^10.0.0",
     "lodash": "^4.17.21",
     "postcss": "^8.4.47",
     "postcss-advanced-variables": "^3.0.1",

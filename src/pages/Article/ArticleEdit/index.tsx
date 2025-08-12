@@ -21,7 +21,7 @@ import "react-image-upload/dist/index.css";
 import API_BASE_URL from "@/stores/constant";
 import { toastSuccess, toastFailed } from "@/stores/services/toats";
 import TomSelect from "@/components/Base/TomSelect";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicExtended from "ckeditor5-build-classic-extended";
 import "@/styles/custom.css";
@@ -194,30 +194,114 @@ function MyCustomHeadingsPlugin(editor: { config: { set: (arg0: string, arg1: an
 function Main() {
     const navigate = useNavigate();
     const location = useLocation();
-    console.log(location.state, "location.state")
     const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
     
     // Handle both state and URL parameters
-    let articlesEditData: FormEditData;
-    if (location.state) {
-        articlesEditData = location.state;
-    } else {
-        // Check for URL parameters
-        const queryParams = new URLSearchParams(location.search);
-        const encodedData = queryParams.get('data');
-        if (encodedData) {
-            try {
-                articlesEditData = JSON.parse(decodeURIComponent(encodedData));
-            } catch (error) {
-                console.error('Error parsing URL data:', error);
-                navigate('/article-list');
-                return;
-            }
+    const articlesEditData = useMemo(() => {
+        let data: FormEditData;
+        if (location.state) {
+            data = location.state;
         } else {
-            // No data available, redirect to article list
-            navigate('/article-list');
-            return;
+            // Check for URL parameters
+            const queryParams = new URLSearchParams(location.search);
+            const encodedData = queryParams.get('data');
+            if (encodedData) {
+                try {
+                    // Safe decode with error handling
+                    let decodedData: string;
+                    try {
+                        decodedData = decodeURIComponent(encodedData);
+                    } catch (decodeError) {
+                        // Try alternative decoding methods silently
+                        try {
+                            decodedData = decodeURIComponent(encodedData.replace(/\+/g, ' '));
+                        } catch (altError) {
+                            // Try unescape as last resort
+                            decodedData = unescape(encodedData);
+                        }
+                    }
+                    
+                    data = JSON.parse(decodedData);
+                } catch (error) {
+                    console.error('Error parsing URL data:', error);
+                    navigate('/article-list');
+                    return null;
+                }
+            } else {
+                // No data available, redirect to article list
+                navigate('/article-list');
+                return null;
+            }
         }
+        
+        // Validate that we have the essential data
+        if (!data || !data.uuid) {
+            console.error('Invalid article data:', data);
+            navigate('/article-list');
+            return null;
+        }
+        
+        // Ensure all required fields have default values to prevent crashes
+        const safeData: FormEditData = {
+            journal_uuid: data.journal_uuid || '',
+            volume_issue_uuid: data.volume_issue_uuid || '',
+            article_type_uuid: data.article_type_uuid || '',
+            slug: data.slug || '',
+            article_access_types: data.article_access_types || '',
+            month: data.month || '',
+            year: data.year || '',
+            journal_short_name: data.journal_short_name || '',
+            article_title: data.article_title || '',
+            keyword: data.keyword || '',
+            related_journal_highlights: data.related_journal_highlights || [],
+            author_name: data.author_name || '',
+            abstract: data.abstract || '',
+            start_page_number: data.start_page_number || '',
+            end_page_number: data.end_page_number || '',
+            received_date: data.received_date || '',
+            manuscript_number: data.manuscript_number || '',
+            editor_assigned: data.editor_assigned || '',
+            pre_qc_number: data.pre_qc_number || '',
+            reviewed_date: data.reviewed_date || '',
+            qc_number: data.qc_number || '',
+            revised_date: data.revised_date || '',
+            revised_manuscript_number: data.revised_manuscript_number || '',
+            accepted_date: data.accepted_date || '',
+            published_date: data.published_date || '',
+            article_citation: data.article_citation || '',
+            article_copyright: data.article_copyright || '',
+            sources_of_funding: data.sources_of_funding || '',
+            competing_interests: data.competing_interests || '',
+            supplimentory_file: data.supplimentory_file || '',
+            article_old_id: data.article_old_id || '',
+            old_pdf_name: data.old_pdf_name || '',
+            image: data.image || '',
+            is_active: data.is_active || '1',
+            image_url: data.image_url || '',
+            uuid: data.uuid,
+            issue_type: data.issue_type || 'regular'
+        };
+        
+        return safeData;
+    }, [location.state, location.search, navigate]);
+    
+    // Early return if no valid data to prevent blank page
+    if (!articlesEditData) {
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <div className="text-center">
+                    <div className="text-danger text-6xl mb-4">⚠️</div>
+                    <h2 className="text-2xl font-bold mb-2">Invalid Article Data</h2>
+                    <p className="text-gray-600 mb-4">The article data could not be loaded properly.</p>
+                    <Button 
+                        variant="primary" 
+                        onClick={() => navigate('/article-list')}
+                    >
+                        Return to Article List
+                    </Button>
+                </div>
+            </div>
+        );
     }
     
     const [phone, setPhone] = useState("");
@@ -230,7 +314,6 @@ function Main() {
 
     const [selectIssue, setSelectIssue] = useState<string>(articlesEditData?.issue_type);
 
-
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -241,6 +324,44 @@ function Main() {
             });
         }
     }, [abstractData]);
+
+    useEffect(() => {
+        const journalList = async () => {
+            try {
+                const accessToken = localStorage.getItem('accessToken');
+                const response = await fetch(`${API_BASE_URL}/journal/dropdownList`, {
+                    method: 'GET',
+                    headers: {
+                        'authorization': `Bearer ${accessToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    throw new Error(JSON.parse(errorMessage).message);
+                }
+                const data = await response.json();
+                setJournalData(data?.data);
+            } catch (error: any) {
+                toastFailed(error.message);
+            }
+        }
+        journalList();
+        
+        // Only set these values if they haven't been set yet
+        if (!journalId || journalId === "undefined") {
+            setJournalId(articlesEditData?.journal_uuid || "");
+        }
+        if (!abstractData) {
+            setAbstractData(articlesEditData.abstract || "");
+        }
+        if (!keywordData) {
+            setKeywordData(articlesEditData.keyword || "");
+        }
+        if (articlesEditData?.related_journal_highlights) {
+            setValue("related_journal_highlights", articlesEditData.related_journal_highlights);
+        }
+    }, [articlesEditData?.uuid]); // Only depend on the UUID to prevent infinite loops
 
 
 
@@ -290,33 +411,6 @@ function Main() {
 
 
 
-    useEffect(() => {
-        const journalList = async () => {
-            try {
-                const accessToken = localStorage.getItem('accessToken');
-                const response = await fetch(`${API_BASE_URL}/journal/dropdownList`, {
-                    method: 'GET',
-                    headers: {
-                        'authorization': `Bearer ${accessToken}`
-                    }
-                });
-
-                if (!response.ok) {
-                    const errorMessage = await response.text();
-                    throw new Error(JSON.parse(errorMessage).message);
-                }
-                const data = await response.json();
-                setJournalData(data?.data);
-            } catch (error: any) {
-                toastFailed(error.message);
-            }
-        }
-        journalList();
-        setJournalId(articlesEditData?.journal_uuid)
-        setAbstractData(articlesEditData.abstract)
-        setKeywordData(articlesEditData.keyword)
-        setValue("related_journal_highlights", articlesEditData.related_journal_highlights)
-    }, [])
     useEffect(() => {
         if (journalId && journalId !== "undefined") {
             const volumeIssueList = async () => {
@@ -620,15 +714,7 @@ function Main() {
             shouldNotGroupWhenFull: false
         }
     });
-    useEffect(() => {
-        setJournalId(articlesEditData?.journal_uuid || "");
-        setAbstractData(articlesEditData?.abstract || "");
-        setKeywordData(articlesEditData?.keyword || "");
-        setSelectIssue(articlesEditData?.issue_type || "regular");
-        setValue("issue_type", articlesEditData?.issue_type || "regular", { shouldValidate: true });
-        setValue("article_type_uuid", articlesEditData?.article_type_uuid || "", { shouldValidate: true });
-        setValue("related_journal_highlights", articlesEditData?.related_journal_highlights || [], { shouldValidate: true });
-    }, [articlesEditData, setValue]);
+
 
     return (
         <>
