@@ -23,3 +23,19 @@
 .custom-checkbox-select input[type="checkbox"] {
     margin-right: 50px;
 }
+
+/* CKEditor Link Styling - Ensure links always appear with blue color and underline */
+.ckeditor-content a,
+.ck-content a,
+.ck-editor__editable a,
+.editor-wrapper a {
+    color: #0066cc !important;   /* force blue */
+    text-decoration: underline;
+}
+
+/* Additional specificity for CKEditor 5 */
+.ck.ck-editor__main .ck-content a,
+.ck.ck-editor__main .ck-editor__editable a {
+    color: #0066cc !important;   /* force blue */
+    text-decoration: underline;
+}

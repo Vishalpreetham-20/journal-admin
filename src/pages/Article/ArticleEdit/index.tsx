@@ -35,39 +35,39 @@ interface JournalDataInterface {
 interface FormData {
     journal_uuid?: string;
     issue_type: string;
-    // volume_issue_uuid?: string;
-    // article_type_uuid?: string;
-    // article_access_types?: string;
-    // month: string;
-    // year: string;
-    // journal_short_name: string;
+    volume_issue_uuid?: string;
+    article_type_uuid?: string;
+    article_access_types?: string;
+    month?: string;
+    year?: string;
+    journal_short_name?: string;
     article_title: string;
-    // slug: string;
-    // keyword: string;
-    // related_journal_highlights?: any;
-    // author_name: string;
-    // abstract: string;
-    // start_page_number: string;
-    // end_page_number: string;
-    // received_date: string;
-    // manuscript_number: string;
-    // editor_assigned: string;
-    // pre_qc_number: string;
-    // reviewed_date: string;
-    // qc_number: string;
-    // revised_date: string;
-    // revised_manuscript_number: string;
-    // accepted_date?: any;
-    // published_date: string;
-    // article_citation: string;
-    // article_copyright: string;
-    // sources_of_funding?: any;
-    // competing_interests?: string;
-    // supplimentory_file?: any;
-    // article_old_id?: any;
-    // old_pdf_name?: any;
-    // image?: any;
-    // is_active: string
+    slug?: string;
+    keyword?: string;
+    related_journal_highlights?: any;
+    author_name?: string;
+    abstract?: string;
+    start_page_number?: string;
+    end_page_number?: string;
+    received_date?: string;
+    manuscript_number?: string;
+    editor_assigned?: string;
+    pre_qc_number?: string;
+    reviewed_date?: string;
+    qc_number?: string;
+    revised_date?: string;
+    revised_manuscript_number?: string;
+    accepted_date?: any;
+    published_date?: string;
+    article_citation?: string;
+    article_copyright?: string;
+    sources_of_funding?: any;
+    competing_interests?: string;
+    supplimentory_file?: any;
+    article_old_id?: any;
+    old_pdf_name?: any;
+    image?: any;
+    is_active?: string;
 }
 
 interface FormEditData {
@@ -312,7 +312,7 @@ function Main() {
     const [articleTypeData, setArticleTypeData] = useState<articleTypeInterface[]>([]);
     const [journalHightLightData, setJournalHighlightData] = useState<journalHighlightInterface[]>([]);
 
-    const [selectIssue, setSelectIssue] = useState<string>(articlesEditData?.issue_type);
+    const [selectIssue, setSelectIssue] = useState<string>(articlesEditData?.issue_type || 'regular');
 
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -360,6 +360,22 @@ function Main() {
         }
         if (articlesEditData?.related_journal_highlights) {
             setValue("related_journal_highlights", articlesEditData.related_journal_highlights);
+        }
+        // Ensure issue_type is set in the form
+        if (articlesEditData?.issue_type) {
+            setValue("issue_type", articlesEditData.issue_type);
+            setSelectIssue(articlesEditData.issue_type);
+        }
+        
+        // Ensure all form values are properly set
+        if (articlesEditData) {
+            setValue("journal_uuid", articlesEditData.journal_uuid || "");
+            setValue("volume_issue_uuid", articlesEditData.volume_issue_uuid || "");
+            setValue("article_type_uuid", articlesEditData.article_type_uuid || "");
+            setValue("article_access_types", articlesEditData.article_access_types || "");
+            setValue("month", articlesEditData.month || "");
+            setValue("year", articlesEditData.year || "");
+            setValue("is_active", articlesEditData.is_active || "true");
         }
     }, [articlesEditData?.uuid]); // Only depend on the UUID to prevent infinite loops
 
@@ -572,6 +588,7 @@ function Main() {
         resolver: yupResolver(schema),
         defaultValues: {
             journal_uuid: articlesEditData.journal_uuid,
+            issue_type: articlesEditData.issue_type || 'regular',
             volume_issue_uuid: articlesEditData.volume_issue_uuid,
             article_type_uuid: articlesEditData.article_type_uuid,
             article_access_types: articlesEditData.article_access_types,
@@ -628,33 +645,31 @@ function Main() {
             setValue("related_journal_highlights", selectedJournals.filter(uuid => uuid !== value));
         }
     };
-
-    const onSubmit = async (data1: FormData) => {
+    
+    const onSubmit = async (data1: any) => {
         console.log("Form Data:", data1);
-        const result = await trigger();
-        if (result) {
-
-            try {
-                const accessToken = localStorage.getItem('accessToken');
-                const response = await fetch(`${API_BASE_URL}/admin/ArticleUpdate/${articlesEditData.uuid}`, {
-                    method: 'PUT',
-                    body: JSON.stringify(data1),
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'authorization': `Bearer ${accessToken}`
-                    }
-                });
-                if (!response.ok) {
-                    const errorMessage = await response.text();
-                    throw new Error(JSON.parse(errorMessage).message);
+        console.log("Form Errors:", errors);
+        console.log("Current selectIssue:", selectIssue);
+        try {
+            const accessToken = localStorage.getItem('accessToken');
+            const response = await fetch(`${API_BASE_URL}/admin/ArticleUpdate/${articlesEditData.uuid}`, {
+                method: 'PUT',
+                body: JSON.stringify(data1),
+                headers: {
+                    'Content-Type': 'application/json',
+                    'authorization': `Bearer ${accessToken}`
                 }
-                const data = await response.json();
-                toastSuccess(data?.message)
-                navigate("/article-list")
-            } catch (error: any) {
-                toastFailed(error.message)
-                console.log(error, "roror")
+            });
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                throw new Error(JSON.parse(errorMessage).message);
             }
+            const data = await response.json();
+            toastSuccess(data?.message)
+            navigate("/article-list")
+        } catch (error: any) {
+            toastFailed(error.message)
+            console.log(error, "roror")
         }
     };
 
@@ -690,7 +705,7 @@ function Main() {
         console.log({ onDele: file });
         setValue('image', '')
     }
-
+    
     const handlePhoneChange = (value: any) => {
         setPhone(value);
     };
@@ -747,7 +762,6 @@ function Main() {
 
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("journal_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
@@ -755,13 +769,13 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
-                                                value={articlesEditData.journal_uuid}
+                                                value={watch("journal_uuid") || ""}
                                                 onChange={(event) => {
                                                     setValue("journal_uuid", event.target.value);
                                                     setJournalId(event.target.value);
                                                 }}
                                             >
-                                                <option>Select Journal </option>
+                                                <option value="">Select Journal</option>
                                                 {journalData.map((item) => (
                                                     <option key={item.uuid} value={item.uuid}>{item.journal_name}</option>
                                                 ))}
@@ -786,7 +800,6 @@ function Main() {
                                                 Issue Type <span className="text-danger">*</span>
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("issue_type")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
@@ -794,11 +807,11 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-issue-type"
-                                                value={selectIssue} // Bind to selectIssue state
+                                                value={selectIssue}
                                                 onChange={(event) => {
                                                     const value = event.target.value;
-                                                    setValue("issue_type", value); // Update form value
-                                                    setSelectIssue(value); // Update state to trigger volumeIssueData fetch
+                                                    setValue("issue_type", value);
+                                                    setSelectIssue(value);
                                                 }}
                                             >
                                                 <option value="">Select Issue Type</option>
@@ -854,7 +867,6 @@ function Main() {
 
                                             </FormSelect> */}
                                             <FormSelect
-                                                {...register("volume_issue_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
@@ -862,16 +874,16 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
+                                                value={watch("volume_issue_uuid") || ""}
                                                 onChange={(event) => {
                                                     setValue("volume_issue_uuid", event.target.value);
                                                 }}
                                             >
-                                                {selectIssue === "special" ? <option>Select Special Title</option> : <option>Select Volume & Issue</option>}
+                                                <option value="">{selectIssue === "special" ? "Select Special Title" : "Select Volume & Issue"}</option>
                                                 {volumeIssueData.map((item) => (
                                                     <option
                                                         key={item.uuid}
                                                         value={item.uuid}
-                                                        selected={item.uuid === articlesEditData.volume_issue_uuid}
                                                     >
                                                         {item.issue_type === "special" ? item.title : `Volume ${item.volume} & Issue ${item.issue}`}
                                                     </option>
@@ -901,7 +913,6 @@ function Main() {
                                                 </Link>
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("article_type_uuid")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
@@ -909,17 +920,16 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
+                                                value={watch("article_type_uuid") || ""}
                                                 onChange={(event) => {
                                                     setValue("article_type_uuid", event.target.value);
-
                                                 }}
                                             >
-                                                <option>Select Article Type</option>
+                                                <option value="">Select Article Type</option>
                                                 {articleTypeData.map((item) => (
                                                     <option
                                                         key={item.uuid}
                                                         value={item.uuid}
-                                                        selected={(item.uuid === articlesEditData.article_type_uuid)}
                                                     >{item.name}</option>
                                                 ))}
                                             </FormSelect>
@@ -943,26 +953,21 @@ function Main() {
 
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("article_access_types")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
                                                     "border-danger": errors.article_access_types,
                                                 })}
                                                 aria-label=".form-select-lg example"
-                                                defaultValue={articlesEditData.article_access_types}
                                                 id="validation-form-1"
+                                                value={watch("article_access_types") || ""}
                                                 onChange={(event) => {
                                                     setValue("article_access_types", event.target.value);
-
                                                 }}
                                             >
-                                                <option>Select Article Access Type</option>
+                                                <option value="">Select Article Access Type</option>
                                                 <option key="open access" value="open access">Open Access</option>
                                                 <option key="subscription" value="subscription">Subscription</option>
-                                                {/* {months.map((item) => (
-                                                    <option key={item.key} value={item.key}>{item.value}</option>
-                                                ))} */}
                                             </FormSelect>
 
                                             {errors.article_access_types && (
@@ -984,7 +989,6 @@ function Main() {
 
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("month")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
@@ -992,13 +996,12 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 // id="validation-form-1"
-                                                defaultValue={articlesEditData.month}
+                                                value={watch("month") || ""}
                                                 onChange={(event) => {
                                                     setValue("month", event.target.value);
-
                                                 }}
                                             >
-                                                <option>Select Month</option>
+                                                <option value="">Select Month</option>
                                                 {months.map((item) => (
                                                     <option key={item.key} value={item.key}>{item.value}</option>
                                                 ))}
@@ -1023,7 +1026,6 @@ function Main() {
 
                                             </FormLabel>
                                             <FormSelect
-                                                {...register("year")}
                                                 formSelectSize="sm"
                                                 className={clsx({
                                                     "sm": "mt-2 mr-2",
@@ -1031,13 +1033,12 @@ function Main() {
                                                 })}
                                                 aria-label=".form-select-lg example"
                                                 // id="validation-form-1"
-                                                defaultValue={articlesEditData.year}
+                                                value={watch("year") || ""}
                                                 onChange={(event) => {
                                                     setValue("year", event.target.value);
-
                                                 }}
                                             >
-                                                <option>Select Years</option>
+                                                <option value="">Select Years</option>
                                                 {years.map((item) => (
                                                     <option key={item.key} value={item.key}>{item.value}</option>
                                                 ))}
@@ -1918,13 +1919,11 @@ function Main() {
                                             </FormLabel>
 
                                             <FormSelect
-                                                {...register("is_active")}
                                                 className="w-full mt-3 !box sm:mt-0"
-
-                                                defaultValue={articlesEditData.is_active ? "true" : "false"}
+                                                value={watch("is_active") || ""}
                                                 onChange={(event) => { setValue("is_active", event.target.value) }}
                                             >
-                                                <option>Change Status</option>
+                                                <option value="">Change Status</option>
                                                 <option value="true">Active</option>
                                                 <option value="false">Inactive</option>
                                             </FormSelect>
