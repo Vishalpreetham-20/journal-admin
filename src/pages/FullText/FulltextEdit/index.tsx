@@ -104,6 +104,32 @@ function MyCustomHeadingsPlugin(editor: { config: { set: (arg0: string, arg1: an
     editor.config.set('heading.options', headingOptions);
 }
 
+// Custom Link Styling Plugin - Aggressive approach
+function MyCustomLinkStylingPlugin(editor: any) {
+    // Listen for when links are added to the model
+    editor.model.document.on('change:data', () => {
+        // Use setTimeout to ensure DOM is updated
+        setTimeout(() => {
+            const editorElement = document.querySelector('.ck-editor__editable');
+            if (editorElement) {
+                const links = editorElement.querySelectorAll('a');
+                links.forEach((link: HTMLElement) => {
+                    // Force blue color with maximum specificity
+                    link.style.setProperty('color', '#0066cc', 'important');
+                    link.style.setProperty('text-decoration', 'underline', 'important');
+                    link.style.setProperty('color', '#0066cc', 'important');
+                    link.style.color = '#0066cc';
+                    link.style.textDecoration = 'underline';
+                    link.classList.add('ck-link-blue');
+                    
+                    // Also set as a data attribute for additional CSS targeting
+                    link.setAttribute('data-link-color', 'blue');
+                });
+            }
+        }, 10);
+    });
+}
+
 
 function Main() {
     const navigate = useNavigate();
@@ -123,6 +149,47 @@ function Main() {
                 img.setAttribute("crossorigin", "anonymous");
             });
         }
+    }, [editorData]);
+
+    // Force link colors after editor loads and add inline styles for external display
+    // This ensures links appear blue both in the editor and when saved content is displayed elsewhere
+    useEffect(() => {
+        const forceLinkColors = () => {
+            const editorElement = containerRef.current?.querySelector('.ck-editor__editable');
+            if (editorElement) {
+                const links = editorElement.querySelectorAll('a');
+                links.forEach((link) => {
+                    const linkElement = link as HTMLElement;
+                    // Set styles for editor display with maximum force
+                    linkElement.style.setProperty('color', '#0066cc', 'important');
+                    linkElement.style.setProperty('text-decoration', 'underline', 'important');
+                    linkElement.style.setProperty('color', '#0066cc', 'important');
+                    
+                    // Add inline styles that will be saved with the content
+                    linkElement.style.color = '#0066cc';
+                    linkElement.style.textDecoration = 'underline';
+                    
+                    // Add a CSS class for additional styling
+                    linkElement.classList.add('ck-link-blue');
+                    
+                    // Set data attribute for additional targeting
+                    linkElement.setAttribute('data-link-color', 'blue');
+                    
+                    // Force override any inherited colors
+                    linkElement.style.setProperty('color', '#0066cc', 'important');
+                });
+            }
+        };
+
+        // Run immediately and after a short delay to ensure editor is loaded
+        forceLinkColors();
+        const timer = setTimeout(forceLinkColors, 100);
+        const timer2 = setTimeout(forceLinkColors, 500); // Additional check
+        
+        return () => {
+            clearTimeout(timer);
+            clearTimeout(timer2);
+        };
     }, [editorData]);
 
     const queryParams = new URLSearchParams(location.search);
@@ -184,11 +251,45 @@ function Main() {
         }
     });
 
+    // Function to process content and ensure links have proper styling
+    const processContentForSaving = (content: string): string => {
+        // Create a temporary div to parse the HTML
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = content;
+        
+        // Find all links and add inline styles
+        const links = tempDiv.querySelectorAll('a');
+        links.forEach((link) => {
+            const linkElement = link as HTMLElement;
+            // Add inline styles that will be preserved in the saved content with maximum force
+            linkElement.style.setProperty('color', '#0066cc', 'important');
+            linkElement.style.setProperty('text-decoration', 'underline', 'important');
+            linkElement.style.setProperty('color', '#0066cc', 'important');
+            linkElement.classList.add('ck-link-blue');
+            
+            // Also add the styles as regular inline styles for maximum compatibility
+            linkElement.style.color = '#0066cc';
+            linkElement.style.textDecoration = 'underline';
+            
+            // Set data attribute
+            linkElement.setAttribute('data-link-color', 'blue');
+            
+            // Force override any inherited colors
+            linkElement.style.setProperty('color', '#0066cc', 'important');
+        });
+        
+        return tempDiv.innerHTML;
+    };
+
     const onSubmit = async (payload: FormData) => {
         const result = await trigger();
         payload.article_uuid = article_uuid;
         if (result) {
             try {
+                // Process the content to ensure links have proper styling
+                const processedContent = processContentForSaving(payload.content);
+                payload.content = processedContent;
+                
                 const accessToken = localStorage.getItem('accessToken');
                 const response = await fetch(`${API_BASE_URL}/admin/FullTextUpdate/${editData.uuid}`, {
                     method: 'PUT',
@@ -312,9 +413,108 @@ function Main() {
                                             Content<span className="text-danger">*</span>
                                         </FormLabel>
                                         <div className="editor-wrapper">
+                                            <style>
+                                                {`
+                                                    /* Nuclear approach to force blue links in CKEditor */
+                                                    .editor-wrapper .ck-editor__editable a,
+                                                    .editor-wrapper .ck-content a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable a,
+                                                    .editor-wrapper .ck-editor__editable[contenteditable="true"] a,
+                                                    .editor-wrapper .ck-content[contenteditable="true"] a {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                    
+                                                    /* Override any parent element colors */
+                                                    .editor-wrapper .ck-editor__editable * a,
+                                                    .editor-wrapper .ck-content * a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content * a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable * a {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                    
+                                                    /* Force blue color for any link with href */
+                                                    .editor-wrapper .ck-editor__editable a[href],
+                                                    .editor-wrapper .ck-content a[href],
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content a[href],
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable a[href] {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                    
+                                                    /* Target specific elements that might inherit colors */
+                                                    .editor-wrapper .ck-editor__editable p a,
+                                                    .editor-wrapper .ck-content p a,
+                                                    .editor-wrapper .ck-editor__editable div a,
+                                                    .editor-wrapper .ck-content div a,
+                                                    .editor-wrapper .ck-editor__editable span a,
+                                                    .editor-wrapper .ck-content span a,
+                                                    .editor-wrapper .ck-editor__editable li a,
+                                                    .editor-wrapper .ck-content li a {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                    
+                                                    /* Hover states */
+                                                    .editor-wrapper .ck-editor__editable a:hover,
+                                                    .editor-wrapper .ck-content a:hover,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content a:hover,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable a:hover,
+                                                    .editor-wrapper .ck-editor__editable * a:hover,
+                                                    .editor-wrapper .ck-content * a:hover {
+                                                        color: #0052a3 !important;
+                                                    }
+                                                    
+                                                    /* Visited states */
+                                                    .editor-wrapper .ck-editor__editable a:visited,
+                                                    .editor-wrapper .ck-content a:visited,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content a:visited,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable a:visited,
+                                                    .editor-wrapper .ck-editor__editable * a:visited,
+                                                    .editor-wrapper .ck-content * a:visited {
+                                                        color: #0066cc !important;
+                                                    }
+                                                    
+                                                    /* Final override for any remaining cases */
+                                                    .editor-wrapper .ck-editor__editable a,
+                                                    .editor-wrapper .ck-content a {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                    
+                                                    /* Additional aggressive selectors for dark text */
+                                                    .editor-wrapper .ck-editor__editable a[data-link-color="blue"],
+                                                    .editor-wrapper .ck-content a[data-link-color="blue"],
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content a[data-link-color="blue"],
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable a[data-link-color="blue"] {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                    
+                                                    /* Force override for any inherited colors from parent elements */
+                                                    .editor-wrapper .ck-editor__editable * a,
+                                                    .editor-wrapper .ck-content * a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content * a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable * a {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                    
+                                                    /* Override any CSS custom properties */
+                                                    .editor-wrapper .ck-editor__editable a,
+                                                    .editor-wrapper .ck-content a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-content a,
+                                                    .editor-wrapper .ck.ck-editor__main .ck-editor__editable a {
+                                                        color: #0066cc !important;
+                                                        text-decoration: underline !important;
+                                                    }
+                                                `}
+                                            </style>
                                             <CKEditor
                                                 config={{
-                                                    extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin], // Custom plugin
+                                                    extraPlugins: [MyCustomUploadAdapterPlugin, MyCustomHeadingsPlugin, MyCustomLinkStylingPlugin], // Custom plugins
                                                     toolbar: {
                                                         items: [
                                                             'undo', 'redo',

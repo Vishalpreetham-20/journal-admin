@@ -24,18 +24,119 @@
     margin-right: 50px;
 }
 
-/* CKEditor Link Styling - Ensure links always appear with blue color and underline */
-.ckeditor-content a,
-.ck-content a,
+/* CKEditor Link Styling - Nuclear approach to force blue links */
+/* Target all possible CKEditor link scenarios with maximum specificity */
+
+/* Base link styling with highest specificity */
 .ck-editor__editable a,
-.editor-wrapper a {
-    color: #0066cc !important;   /* force blue */
-    text-decoration: underline;
+.ck-content a,
+.editor-wrapper a,
+.ck.ck-editor__main .ck-content a,
+.ck.ck-editor__main .ck-editor__editable a,
+.ck-editor__editable[contenteditable="true"] a,
+.ck-content[contenteditable="true"] a,
+.ckeditor-content a {
+    color: #0066cc !important;
+    text-decoration: underline !important;
 }
 
-/* Additional specificity for CKEditor 5 */
+/* Override any inherited colors from parent elements */
+.ck-editor__editable * a,
+.ck-content * a,
+.editor-wrapper * a,
+.ck.ck-editor__main .ck-content * a,
+.ck.ck-editor__main .ck-editor__editable * a {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Force blue color for any link with href attribute */
+.ck-editor__editable a[href],
+.ck-content a[href],
+.editor-wrapper a[href],
+.ck.ck-editor__main .ck-content a[href],
+.ck.ck-editor__main .ck-editor__editable a[href] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Override any CSS custom properties or inherited colors */
+.ck-editor__editable a,
+.ck-content a,
+.editor-wrapper a,
 .ck.ck-editor__main .ck-content a,
 .ck.ck-editor__main .ck-editor__editable a {
-    color: #0066cc !important;   /* force blue */
-    text-decoration: underline;
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Target specific elements that might have different colors */
+.ck-editor__editable p a,
+.ck-content p a,
+.ck-editor__editable div a,
+.ck-content div a,
+.ck-editor__editable span a,
+.ck-content span a,
+.ck-editor__editable li a,
+.ck-content li a {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Hover states */
+.ck-editor__editable a:hover,
+.ck-content a:hover,
+.editor-wrapper a:hover,
+.ck.ck-editor__main .ck-content a:hover,
+.ck.ck-editor__main .ck-editor__editable a:hover,
+.ck-editor__editable * a:hover,
+.ck-content * a:hover {
+    color: #0052a3 !important;
+}
+
+/* Visited states */
+.ck-editor__editable a:visited,
+.ck-content a:visited,
+.editor-wrapper a:visited,
+.ck.ck-editor__main .ck-content a:visited,
+.ck.ck-editor__main .ck-editor__editable a:visited,
+.ck-editor__editable * a:visited,
+.ck-content * a:visited {
+    color: #0066cc !important;
+}
+
+/* Force override for any remaining cases */
+.ck-editor__editable a,
+.ck-content a {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* CSS class for links that will be saved with content - works on external websites */
+.ck-link-blue {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Additional styling for links when displayed on external websites */
+.ck-link-blue:hover {
+    color: #0052a3 !important;
+}
+
+.ck-link-blue:visited {
+    color: #0066cc !important;
+}
+
+/* Data attribute selectors for additional targeting */
+a[data-link-color="blue"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+a[data-link-color="blue"]:hover {
+    color: #0052a3 !important;
+}
+
+a[data-link-color="blue"]:visited {
+    color: #0066cc !important;
 }
