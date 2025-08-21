@@ -566,6 +566,11 @@ function Main() {
                                                       .editor-wrapper .ck-content * a:visited {
                                                           color: #0066cc !important;
                                                       }
+                                                          .editor-wrapper .ck-content a,
+                                                      .editor-wrapper .ck-content a * {
+                                                        color: #0066cc !important;
+                                                       text-decoration: underline !important;
+                                                    }  
                                                       
                                                       /* Final override for any remaining cases */
                                                       .editor-wrapper .ck-editor__editable a,

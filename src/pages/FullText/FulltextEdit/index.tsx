@@ -22,6 +22,7 @@ import { useState, useEffect, useRef } from "react";
 import "@/styles/custom.css";
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import ClassicExtended from "ckeditor5-build-classic-extended";
+import { watch } from "fs";
 
 interface ArticleHeadingInterface {
     _id: string,
@@ -164,6 +165,7 @@ function MyCustomLinkStylingPlugin(editor: any) {
 function Main() {
     const navigate = useNavigate();
     const location = useLocation();
+    console.log(location.state,'location.state')
     const [editorData, setEditorData] = useState<string>('');
     const [articleHeadingData, setArticleHeadingData] = useState<ArticleHeadingInterface[]>([]);
     const journal_uuid: string = location.state.journal_uuid;
@@ -299,6 +301,7 @@ function Main() {
         trigger,
         reset,
         setValue,
+        watch,
         formState: { errors },
     } = useForm({
         mode: "onChange",
@@ -469,6 +472,7 @@ function Main() {
                                                     "sm": "mt-2 mr-2",
                                                     "border-danger": errors.heading_uuid,
                                                 })}
+                                                value={watch("heading_uuid") || ""}
                                                 aria-label=".form-select-lg example"
                                                 id="validation-form-1"
                                                 onChange={(event) => {
@@ -540,6 +544,16 @@ function Main() {
                                                         color: #0066cc !important;
                                                         text-decoration: underline !important;
                                                     }
+                                                      editor-wrapper .ck-content a,
+                                                      .editor-wrapper .ck-content a * {
+                                                        color: #0066cc !important;
+                                                       text-decoration: underline !important;
+                                                    }  
+                                                       .editor-wrapper .ck-content a,
+                                                      .editor-wrapper .ck-content a * {
+                                                        color: #0066cc !important;
+                                                       text-decoration: underline !important;
+                                                    }  
                                                     
                                                     /* Override any parent element colors */
                                                     .editor-wrapper .ck-editor__editable * a,
