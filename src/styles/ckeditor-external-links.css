@@ -1,1 +1,259 @@
+/* ===== CKEditor External Links CSS ===== */
+/* Include this CSS file on any website that displays CKEditor content */
+/* This ensures links appear blue with underlines regardless of the website's CSS */
 
+/* Global override for any link with CKEditor attributes */
+html body a[data-ck-link-id],
+html body a.ck-link-blue,
+html body a.ck-external-link,
+html body a.ck-forced-blue,
+html body a[data-link-color="blue"],
+html body a[data-force-blue="true"],
+html body a[data-external-link="true"],
+html body a[data-ck-styled="true"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0066cc !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+    font-weight: inherit !important;
+    font-style: inherit !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Override any inherited colors from parent elements */
+html body * a[data-ck-link-id],
+html body * a.ck-link-blue,
+html body * a.ck-external-link,
+html body * a.ck-forced-blue,
+html body * a[data-link-color="blue"],
+html body * a[data-force-blue="true"],
+html body * a[data-external-link="true"],
+html body * a[data-ck-styled="true"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0066cc !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+    font-weight: inherit !important;
+    font-style: inherit !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Hover states for external websites */
+html body a[data-ck-link-id]:hover,
+html body a.ck-link-blue:hover,
+html body a.ck-external-link:hover,
+html body a.ck-forced-blue:hover,
+html body a[data-link-color="blue"]:hover,
+html body a[data-force-blue="true"]:hover,
+html body a[data-external-link="true"]:hover,
+html body a[data-ck-styled="true"]:hover {
+    color: #0052a3 !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0052a3 !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+}
+
+/* Visited states for external websites */
+html body a[data-ck-link-id]:visited,
+html body a.ck-link-blue:visited,
+html body a.ck-external-link:visited,
+html body a.ck-forced-blue:visited,
+html body a[data-link-color="blue"]:visited,
+html body a[data-force-blue="true"]:visited,
+html body a[data-external-link="true"]:visited,
+html body a[data-ck-styled="true"]:visited {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0066cc !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+}
+
+/* Nuclear approach - target any element with our attributes regardless of context */
+a[data-ck-link-id],
+a.ck-link-blue,
+a.ck-external-link,
+a.ck-forced-blue,
+a[data-link-color="blue"],
+a[data-force-blue="true"],
+a[data-external-link="true"],
+a[data-ck-styled="true"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0066cc !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+    font-weight: inherit !important;
+    font-style: inherit !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Override any CSS custom properties that might affect color */
+a[data-ck-link-id],
+a.ck-link-blue,
+a.ck-external-link,
+a.ck-forced-blue,
+a[data-link-color="blue"],
+a[data-force-blue="true"],
+a[data-external-link="true"],
+a[data-ck-styled="true"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0066cc !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+    font-weight: inherit !important;
+    font-style: inherit !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    --color: #0066cc !important;
+    --text-color: #0066cc !important;
+    --link-color: #0066cc !important;
+}
+
+/* Force override for any inherited colors from parent elements */
+* a[data-ck-link-id],
+* a.ck-link-blue,
+* a.ck-external-link,
+* a.ck-forced-blue,
+* a[data-link-color="blue"],
+* a[data-force-blue="true"],
+* a[data-external-link="true"],
+* a[data-ck-styled="true"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0066cc !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+    font-weight: inherit !important;
+    font-style: inherit !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Final nuclear approach - target any link with our attributes anywhere */
+a[data-ck-link-id],
+a.ck-link-blue,
+a.ck-external-link,
+a.ck-forced-blue,
+a[data-link-color="blue"],
+a[data-force-blue="true"],
+a[data-external-link="true"],
+a[data-ck-styled="true"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+    text-decoration-color: #0066cc !important;
+    text-decoration-thickness: 1px !important;
+    text-decoration-style: solid !important;
+    font-weight: inherit !important;
+    font-style: inherit !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    display: inline !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    --color: #0066cc !important;
+    --text-color: #0066cc !important;
+    --link-color: #0066cc !important;
+}
+
+/* ===== SIMPLE AND DIRECT APPROACH FOR EXTERNAL WEBSITES ===== */
+/* This is the most basic and reliable way to ensure blue links on any website */
+
+/* Target any link with our specific style attribute */
+a[style*="color: #0066cc"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Target any link with our classes */
+a.ck-link-blue,
+a.ck-external-link,
+a.ck-forced-blue {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Target any link with our data attributes */
+a[data-link-color="blue"],
+a[data-force-blue="true"],
+a[data-external-link="true"],
+a[data-ck-styled="true"] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Universal override for any link with our attributes */
+a[data-ck-link-id] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Force override for any inherited colors */
+* a[style*="color: #0066cc"],
+* a.ck-link-blue,
+* a.ck-external-link,
+* a.ck-forced-blue,
+* a[data-link-color="blue"],
+* a[data-force-blue="true"],
+* a[data-external-link="true"],
+* a[data-ck-styled="true"],
+* a[data-ck-link-id] {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}
+
+/* Hover states */
+a[style*="color: #0066cc"]:hover,
+a.ck-link-blue:hover,
+a.ck-external-link:hover,
+a.ck-forced-blue:hover,
+a[data-link-color="blue"]:hover,
+a[data-force-blue="true"]:hover,
+a[data-external-link="true"]:hover,
+a[data-ck-styled="true"]:hover,
+a[data-ck-link-id]:hover {
+    color: #0052a3 !important;
+    text-decoration: underline !important;
+}
+
+/* Visited states */
+a[style*="color: #0066cc"]:visited,
+a.ck-link-blue:visited,
+a.ck-external-link:visited,
+a.ck-forced-blue:visited,
+a[data-link-color="blue"]:visited,
+a[data-force-blue="true"]:visited,
+a[data-external-link="true"]:visited,
+a[data-ck-styled="true"]:visited,
+a[data-ck-link-id]:visited {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+}

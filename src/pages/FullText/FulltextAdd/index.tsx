@@ -324,55 +324,38 @@ function Main() {
 
   // Function to process content and ensure links have proper styling
   const processContentForSaving = (content: string): string => {
-    // Create a temporary div to parse the HTML
+    // Create a temporary div to parse the HTML properly
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = content;
     
-    // Find all links and add inline styles
+    // Find all links and clean them up
     const links = tempDiv.querySelectorAll('a');
     links.forEach((link) => {
       const linkElement = link as HTMLElement;
       
-      // Clean existing inline styles that might conflict
-      const existingStyle = linkElement.getAttribute('style') || '';
-      const cleanedStyle = existingStyle
-        .split(';')
-        .filter(rule => {
-          const property = rule.split(':')[0]?.trim().toLowerCase();
-          return !['color', 'text-decoration', 'text-decoration-color', 'text-decoration-thickness', 'text-decoration-style'].includes(property);
-        })
-        .join(';');
+      // Get the href and target attributes
+      const href = linkElement.getAttribute('href');
+      const target = linkElement.getAttribute('target');
       
-      // Create a comprehensive style string that will override any external CSS
-      const linkStyleString = `
-        color: #0066cc !important;
-        text-decoration: underline !important;
-        text-decoration-color: #0066cc !important;
-        text-decoration-thickness: 1px !important;
-        text-decoration-style: solid !important;
-        font-weight: inherit !important;
-        font-style: inherit !important;
-        background-color: transparent !important;
-        border: none !important;
-        outline: none !important;
-      `.replace(/\s+/g, ' ').trim();
+      // Get the text content (this will remove all HTML tags inside the link)
+      const textContent = linkElement.textContent || linkElement.innerText || '';
       
-      // Combine cleaned existing styles with our link styles
-      const finalStyleString = cleanedStyle ? `${cleanedStyle}; ${linkStyleString}` : linkStyleString;
+      // Create new attributes
+      const newAttributes = [];
+      if (href) newAttributes.push(`href="${href}"`);
+      if (target) newAttributes.push(`target="${target}"`);
       
-      // Set the comprehensive style attribute
-      linkElement.setAttribute('style', finalStyleString);
+      // Create the comprehensive style and class attributes
+      const styleAttr = 'style="color: #0066cc !important; text-decoration: underline !important; text-decoration-color: #0066cc !important; text-decoration-thickness: 1px !important; text-decoration-style: solid !important; font-weight: inherit !important; font-style: inherit !important; background-color: transparent !important; border: none !important; outline: none !important; display: inline !important; visibility: visible !important; opacity: 1 !important;"';
+      const classAttr = 'class="ck-link-blue ck-external-link ck-forced-blue"';
+      const dataAttrs = 'data-link-color="blue" data-force-blue="true" data-external-link="true" data-ck-styled="true" data-ck-color="#0066cc"';
+      const uniqueId = `data-ck-link-id="link-${Date.now()}-${Math.random().toString(36).substr(2, 9)}"`;
       
-      // Add multiple CSS classes for maximum compatibility
-      linkElement.classList.add('ck-link-blue', 'ck-external-link', 'ck-forced-blue');
+      // Replace the entire link with a clean version
+      const newLinkHTML = `<a ${newAttributes.join(' ')} ${styleAttr} ${classAttr} ${dataAttrs} ${uniqueId}>${textContent}</a>`;
       
-      // Add multiple data attributes for additional targeting
-      linkElement.setAttribute('data-link-color', 'blue');
-      linkElement.setAttribute('data-force-blue', 'true');
-      linkElement.setAttribute('data-external-link', 'true');
-      
-      // Add a unique identifier for this link
-      linkElement.setAttribute('data-ck-link-id', `link-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
+      // Replace the link element with the new HTML
+      linkElement.outerHTML = newLinkHTML;
     });
     
     return tempDiv.innerHTML;
@@ -386,27 +369,7 @@ function Main() {
         // Process the content to ensure links have proper styling
         let processedContent = processContentForSaving(payload.content);
         
-        // Additional processing to ensure styles are preserved with comprehensive override
-        processedContent = processedContent.replace(
-          /<a([^>]*)>/g,
-          (match, attributes) => {
-            // Clean existing style attributes that might conflict
-            const cleanedAttributes = attributes.replace(
-              /style\s*=\s*["'][^"']*["']/g,
-              ''
-            ).replace(
-              /class\s*=\s*["'][^"']*["']/g,
-              ''
-            );
-            
-            // Create comprehensive style and class attributes
-            const comprehensiveStyle = 'style="color: #0066cc !important; text-decoration: underline !important; text-decoration-color: #0066cc !important; text-decoration-thickness: 1px !important; text-decoration-style: solid !important; font-weight: inherit !important; font-style: inherit !important; background-color: transparent !important; border: none !important; outline: none !important;"';
-            const comprehensiveClass = 'class="ck-link-blue ck-external-link ck-forced-blue"';
-            const dataAttributes = 'data-link-color="blue" data-force-blue="true" data-external-link="true"';
-            
-            return `<a${cleanedAttributes} ${comprehensiveStyle} ${comprehensiveClass} ${dataAttributes}>`;
-          }
-        );
+        // Content is already processed in processContentForSaving function
         
         payload.content = processedContent;
         
@@ -566,6 +529,11 @@ function Main() {
                                                       .editor-wrapper .ck-content * a:visited {
                                                           color: #0066cc !important;
                                                       }
+                                                          .editor-wrapper .ck-content a,
+                                                      .editor-wrapper .ck-content a * {
+                                                        color: #0066cc !important;
+                                                       text-decoration: underline !important;
+                                                    }  
                                                       
                                                       /* Final override for any remaining cases */
                                                       .editor-wrapper .ck-editor__editable a,
