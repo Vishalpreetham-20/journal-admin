@@ -369,16 +369,23 @@ function Main() {
         // Process the content to ensure links have proper styling
         let processedContent = processContentForSaving(payload.content);
         
-        // Content is already processed in processContentForSaving function
+        // Create FormData for multipart/form-data submission
+        const formData = new FormData();
         
-        payload.content = processedContent;
+        // Add regular form fields
+        formData.append('article_uuid', articleUUID);
+        formData.append('heading_uuid', payload.heading_uuid || '');
+        formData.append('sort_order', payload.sort_order?.toString() || '0');
+        
+        // Create a Blob from the processed content and append as file
+        const contentBlob = new Blob([processedContent], { type: 'text/plain' });
+        formData.append('content_file', contentBlob, 'data.txt');
         
         const accessToken = localStorage.getItem('accessToken');
         const response = await fetch(`${API_BASE_URL}/admin/FullTextAdd`, {
           method: 'POST',
-          body: JSON.stringify(payload),
+          body: formData,
           headers: {
-            'Content-Type': 'application/json',
             'authorization': `Bearer ${accessToken}`
           }
         });
