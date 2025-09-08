@@ -1,6 +1,6 @@
 import { map } from "lodash";
 import clsx from "clsx";
-import { useState, useRef, useEffect, ChangeEvent } from "react";
+import { useState, useRef, useEffect, ChangeEvent, useCallback, useMemo, memo } from "react";
 
 import Button from "@/components/Base/Button";
 import Pagination from "@/components/Base/Pagination";
@@ -161,8 +161,12 @@ function Main() {
   const [journalId, setJournalId] = useState<string | null>(null);
   const [articleInpress, setArticleInpress] = useState<ArticleInpress[]>([]);
   const [articleMovetoMonths, setArticleMovetoMonths] = useState<ArticleMovetoMonths[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
 
-  console.log(articleMovetoMonths, 'dhveghfvs');
+  // console.log(articleMovetoMonths, 'dhveghfvs');
 
 
 
@@ -170,8 +174,22 @@ function Main() {
     if (encodedData) {
       const decodedData = Base64.decode(encodedData);
       setJournalId(decodedData);
+      
+      // Immediately check for cached data when opening in new tab
+      const cacheKey = `article-preview-${decodedData}-`;
+      const cachedData = localStorage.getItem(cacheKey);
+      const cacheTimestamp = localStorage.getItem(`${cacheKey}-timestamp`);
+      const now = Date.now();
+      const cacheExpiry = 2 * 60 * 1000; // 2 minutes cache
+
+      if (cachedData && cacheTimestamp && (now - parseInt(cacheTimestamp)) < cacheExpiry) {
+        // Use cached data immediately for instant loading
+        const parsedData = JSON.parse(cachedData);
+        dispatch({ type: 'articlePreview/articlePreviewListSuccess', payload: parsedData });
+        console.log('Loaded from cache instantly');
+      }
     }
-  }, [encodedData]);
+  }, [encodedData, dispatch]);
 
 
 
@@ -182,11 +200,12 @@ function Main() {
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
-  const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
   const articlePreviewListData: ArticlePreviewInterface[] = useSelector((state: RootState) => (state.articlePreview?.articlePreviewData != undefined) ? state.articlePreview?.articlePreviewData : []);
+  const articlePreviewLoading = useSelector((state: RootState) => state.articlePreview?.loading || false);
+  const articlePreviewError = useSelector((state: RootState) => state.articlePreview?.error || null);
 
 
-  console.log(articlePreviewListData, "articlePreview")
+  // console.log(articlePreviewListData, "articlePreview")
 
   const [journalData, setJournalData] = useState<JournalDataInterface[]>([]);
   const [classificationUUID, setClassificationUUID] = useState("");
@@ -197,17 +216,21 @@ function Main() {
   ];
 
 
-  console.log(articlePreviewListData, "dddd");
+  // console.log(articlePreviewListData, "dddd");
 
 
 
 
-  // Group articles by volume and issue
-  const groupedArticlesArray: GroupedArticles[] = React.useMemo(() => {
+  // Group articles by volume and issue - optimized with better memoization
+  const groupedArticlesArray: GroupedArticles[] = useMemo(() => {
+    if (!articlePreviewListData || articlePreviewListData.length === 0) {
+      return [];
+    }
+
     const grouped = articlePreviewListData.reduce(
       (acc: Record<string, GroupedArticles>, item: ArticlePreviewInterface) => {
-        const volume = item.volume_issue.length > 0 ? item.volume_issue[0].volume : "";
-        const issue = item.volume_issue.length > 0 ? item.volume_issue[0].issue : "";
+        const volume = item.volume_issue?.length > 0 ? item.volume_issue[0].volume : "";
+        const issue = item.volume_issue?.length > 0 ? item.volume_issue[0].issue : "";
         const key = `${volume}-${issue}`;
         if (!acc[key]) {
           acc[key] = { volume, issue, articles: [] };
@@ -217,18 +240,39 @@ function Main() {
       },
       {} as Record<string, GroupedArticles>
     );
+    
     return Object.values(grouped).sort((a, b) => {
-      const volumeComparison = parseInt(a.volume || "0") - parseInt(b.volume || "0");
-      if (volumeComparison !== 0) return volumeComparison;
-      return parseInt(a.issue || "0") - parseInt(b.issue || "0");
+      const volumeA = parseInt(a.volume || "0");
+      const volumeB = parseInt(b.volume || "0");
+      const issueA = parseInt(a.issue || "0");
+      const issueB = parseInt(b.issue || "0");
+      
+      if (volumeA !== volumeB) return volumeA - volumeB;
+      return issueA - issueB;
     });
   }, [articlePreviewListData]);
 
-  console.log(groupedArticlesArray, 'groupedArticlesArray');
+  // console.log(groupedArticlesArray, 'groupedArticlesArray');
 
-  useEffect(() => {
-    const journalList = async () => {
-      try {
+  // Memoized journal name lookup
+  const journalName = useMemo(() => {
+    return journalData.find(journal => journal.uuid === journalId)?.journal_name || '';
+  }, [journalData, journalId]);
+
+  // Memoized journal data fetching with caching
+  const fetchJournalData = useCallback(async () => {
+    try {
+      // Check cache first
+      const cachedData = localStorage.getItem('journal-dropdown-cache');
+      const cacheTimestamp = localStorage.getItem('journal-dropdown-cache-timestamp');
+      const now = Date.now();
+      const cacheExpiry = 10 * 60 * 1000; // 10 minutes for journal data
+
+      if (cachedData && cacheTimestamp && (now - parseInt(cacheTimestamp)) < cacheExpiry) {
+        setJournalData(JSON.parse(cachedData));
+        return;
+      }
+
         const accessToken = localStorage.getItem('accessToken');
         const response = await fetch(`${API_BASE_URL}/journal/dropdownList`, {
           method: 'GET',
@@ -243,30 +287,88 @@ function Main() {
         }
         const data = await response.json();
         setJournalData(data?.data);
+      
+      // Cache the data
+      localStorage.setItem('journal-dropdown-cache', JSON.stringify(data?.data));
+      localStorage.setItem('journal-dropdown-cache-timestamp', now.toString());
       } catch (error: any) {
+      console.error('Error fetching journal data:', error);
         toastFailed(error.message);
       }
-    }
-    journalList();
-  }, [])
+  }, []);
+
+  useEffect(() => {
+    fetchJournalData();
+  }, [fetchJournalData])
   // Handle page change
 
 
-  useEffect(() => {
-    dispatch(articlePreviewList(search, journalId))
-  }, [search, journalId]);
+  // Ultra-fast article preview fetching with immediate cache
+  const debouncedFetchArticles = useCallback(
+    (() => {
+      let timeoutId: NodeJS.Timeout;
+      return (searchTerm: string, journalId: string | null) => {
+        if (journalId) {
+          // Immediate cache check - no debounce for cache hits
+          const cacheKey = `article-preview-${journalId}-${searchTerm}`;
+          const cachedData = localStorage.getItem(cacheKey);
+          const cacheTimestamp = localStorage.getItem(`${cacheKey}-timestamp`);
+          const now = Date.now();
+          const cacheExpiry = 2 * 60 * 1000; // 2 minutes cache
 
-  // Store data for all articles when they load (for new tab scenarios)
+          if (cachedData && cacheTimestamp && (now - parseInt(cacheTimestamp)) < cacheExpiry) {
+            // Use cached data immediately - no delay
+            const parsedData = JSON.parse(cachedData);
+            dispatch({ type: 'articlePreview/articlePreviewListSuccess', payload: parsedData });
+            return;
+          }
+        }
+
+        // Only debounce for network requests
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          if (journalId) {
+            // Cancel previous request
+            if (abortControllerRef.current) {
+              abortControllerRef.current.abort();
+            }
+            
+            // Create new abort controller
+            abortControllerRef.current = new AbortController();
+            
+            setIsLoading(true);
+            setError(null);
+            dispatch(articlePreviewList(searchTerm, journalId, abortControllerRef.current.signal));
+          }
+        }, 50); // Ultra-fast 50ms debounce for network requests only
+      };
+    })(),
+    [dispatch]
+  );
+
   useEffect(() => {
-    if (articlePreviewListData.length > 0) {
-      // Store data for all articles
-      articlePreviewListData.forEach((article, index) => {
-        storeDataForNewTab(article, 'html');
-        storeDataForNewTab(article, 'pdf');
-        console.log(`Stored data for article ${index + 1}:`, article.article_title);
-      });
+    debouncedFetchArticles(search, journalId);
+    
+    // Cleanup function
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, [search, journalId, debouncedFetchArticles]);
+
+  // Update loading state based on Redux state
+  useEffect(() => {
+    setIsLoading(articlePreviewLoading);
+    if (articlePreviewError) {
+      setError(articlePreviewError);
     }
-  }, [articlePreviewListData]);
+  }, [articlePreviewLoading, articlePreviewError]);
+
+  // Removed background refresh for faster loading
+
+  // Avoid bulk localStorage writes on load to keep UI responsive
+  // Data for new tabs will be stored lazily on user interaction (hover/click)
 
   interface payload {
     is_move_to_months?: Boolean,
@@ -288,7 +390,7 @@ function Main() {
       }
     });
   };
-  console.log(articleInpress, 'ssss')
+  // console.log(articleInpress, 'ssss')
 
 
   // Update or insert article in the months array
@@ -492,42 +594,41 @@ function Main() {
     return url;
   };
 
-  // Function to store data for new tab scenarios
-  const storeDataForNewTab = (item: ArticlePreviewInterface, type: 'html' | 'pdf') => {
+  // Function to store data for new tab scenarios - optimized
+  const storeDataForNewTab = useCallback((item: ArticlePreviewInterface, type: 'html' | 'pdf') => {
     const key = type === 'html' ? 'html-preview-state' : 'upload-pdf-state';
     try {
-      // Check if the data is too large for localStorage (limit to 5MB)
-      const dataString = JSON.stringify(item);
-      const dataSize = new Blob([dataString]).size;
-      const maxSize = 5 * 1024 * 1024; // 5MB limit
-      
-      if (dataSize > maxSize) {
-        console.warn(`Article data too large (${dataSize} bytes), storing minimal data only`);
-        // Store only essential data to prevent localStorage overflow
+      // Always store minimal data to prevent localStorage issues
         const minimalData = {
           _id: item._id,
           uuid: item.uuid,
           journal_uuid: item.journal_uuid,
-          article_title: item.article_title,
-          author_name: item.author_name,
-          abstract: item.abstract?.substring(0, 1000), // Limit abstract size
+        article_title: item.article_title?.substring(0, 200), // Limit title length
+        author_name: item.author_name?.substring(0, 100), // Limit author name
+        abstract: item.abstract?.substring(0, 500), // Limit abstract size
           doi: item.doi,
           published_date: item.published_date,
           start_page_number: item.start_page_number,
           end_page_number: item.end_page_number,
-          // Store only first few authors to reduce size
-          authors: item.authors?.slice(0, 3) || [],
-          // Store only first few fulltexts to reduce size
-          fulltexts: item.fulltexts?.slice(0, 2) || []
-        };
-        localStorage.setItem(key, JSON.stringify(minimalData));
-      } else {
-        localStorage.setItem(key, dataString);
-      }
+        // Store only essential author info
+        authors: item.authors?.slice(0, 2).map(author => ({
+          _id: author._id,
+          author_name: author.author_name?.substring(0, 50),
+          email_1: author.email_1,
+          uuid: author.uuid
+        })) || [],
+        // Store only essential fulltext info
+        fulltexts: item.fulltexts?.slice(0, 1).map(fulltext => ({
+          _id: fulltext._id,
+          heading_uuid: fulltext.heading_uuid,
+          uuid: fulltext.uuid
+        })) || []
+      };
       
-      console.log(`Stored ${type} data for new tab:`, item);
-      // Also store with a timestamp to ensure it's fresh
+      localStorage.setItem(key, JSON.stringify(minimalData));
       localStorage.setItem(`${key}-timestamp`, Date.now().toString());
+      
+      console.log(`Stored ${type} data for new tab:`, item.article_title);
     } catch (error) {
       console.error(`Error storing ${type} data:`, error);
       // Fallback: store only essential data
@@ -536,14 +637,14 @@ function Main() {
           _id: item._id,
           uuid: item.uuid,
           journal_uuid: item.journal_uuid,
-          article_title: item.article_title
+          article_title: item.article_title?.substring(0, 100)
         };
         localStorage.setItem(key, JSON.stringify(fallbackData));
       } catch (fallbackError) {
         console.error('Fallback storage also failed:', fallbackError);
       }
     }
-  };
+  }, []);
 
   // Function to create safe URL for large data
   const createSafeUrl = (item: ArticlePreviewInterface, type: 'html' | 'pdf') => {
@@ -645,7 +746,7 @@ function Main() {
     <>
       <div className=" flex flex-col items-center p-5 border-b sm:flex-row border-slate-200/60 dark:border-darkmode-400">
         <h2 className="mr-auto text-base font-medium" style={{ color: "green" }}>
-          {journalData.find(journal => journal.uuid === journalId)?.journal_name}
+          {journalName}
         </h2>
         <Link to="/article-list">
           <Button variant="primary">
@@ -658,11 +759,37 @@ function Main() {
 
       {/* BEGIN: Data List */}
       <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{ width: '100%', overflowX: 'auto' }}>
+        {/* Loading State */}
+        {isLoading && (
+          <div className="flex items-center justify-center p-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span className="ml-2 text-gray-600">Loading articles...</span>
+          </div>
+        )}
+
+
+        {/* Error State */}
+        {error && !isLoading && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <strong className="font-bold">Error: </strong>
+            <span className="block sm:inline">{error}</span>
+            <button 
+              onClick={() => {
+                setError(null);
+                debouncedFetchArticles(search, journalId);
+              }}
+              className="ml-2 bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 rounded text-sm"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         <Table
           className="border-separate overflow-auto border-spacing-y-[10px] -mt-2"
           style={{ backgroundColor: "white", padding: 10 }}
         >
-          {groupedArticlesArray.length > 0 ? (
+          {!isLoading && !error && groupedArticlesArray.length > 0 ? (
             map(groupedArticlesArray, (group: GroupedArticles, groupIndex: number) => (
               <React.Fragment key={groupIndex}>
                 <thead>
@@ -937,13 +1064,13 @@ function Main() {
                 </tbody>
               </React.Fragment>
             ))
-          ) : (
+          ) : !isLoading && !error ? (
             <tr>
               <td colSpan={3}>
                 <center>No Record Found</center>
               </td>
             </tr>
-          )}
+          ) : null}
         </Table>
         <div className="bg-gray-100 text-gray-800 rounded-md p-4 shadow-lg sticky bottom-0 left-0 right-0 flex items-center">
           {/* {articleMovetoMonths.filter(article => article.is_move_to_months).length >=2 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">

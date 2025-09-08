@@ -216,7 +216,43 @@ function Main() {
                           <Lucide icon="ArrowUpRight" /> Preview
                       </Button>
                     </Link> */}
-                    <a href={`/article-preview?journalUUID=${ Base64.encode(journalUUID)}`} target="_blank" rel="noopener noreferrer">
+                    <a 
+                      href={`/article-preview?journalUUID=${ Base64.encode(journalUUID)}`} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        // Preload data for the new tab
+                        const encodedJournalUUID = Base64.encode(journalUUID);
+                        const cacheKey = `article-preview-${journalUUID}-`;
+                        
+                        // Check if we already have cached data
+                        const existingCache = localStorage.getItem(cacheKey);
+                        const cacheTimestamp = localStorage.getItem(`${cacheKey}-timestamp`);
+                        const now = Date.now();
+                        const cacheExpiry = 2 * 60 * 1000; // 2 minutes cache
+                        
+                        if (!existingCache || !cacheTimestamp || (now - parseInt(cacheTimestamp)) >= cacheExpiry) {
+                          // Preload data in background
+                          const accessToken = localStorage.getItem('accessToken');
+                          fetch(`${API_BASE_URL}/admin/perviewlist?journal_uuid=${journalUUID}&search=`, {
+                            method: 'GET',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              'authorization': `Bearer ${accessToken}`
+                            }
+                          })
+                          .then(response => response.json())
+                          .then(data => {
+                            // Cache the data for the new tab
+                            localStorage.setItem(cacheKey, JSON.stringify(data?.data));
+                            localStorage.setItem(`${cacheKey}-timestamp`, now.toString());
+                          })
+                          .catch(error => {
+                            console.log('Preload failed:', error);
+                          });
+                        }
+                      }}
+                    >
                         <Button variant="warning">
                             <Lucide icon="ArrowUpRight" /> Preview
                         </Button>
