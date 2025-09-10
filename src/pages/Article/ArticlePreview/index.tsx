@@ -164,6 +164,7 @@ function Main() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const topRef = useRef<HTMLDivElement | null>(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
   const [search, setSearch] = useState<string>("");
 
@@ -279,35 +280,37 @@ function Main() {
 
   // console.log(groupedArticlesArray, 'groupedArticlesArray');
 
-  // Incremental rendering to avoid blocking on very large lists
-  const [visibleGroupsCount, setVisibleGroupsCount] = useState<number>(10);
+  // Client-side pagination over grouped results
+  const totalGroups = groupedArticlesArray.length;
+  const totalPages = Math.max(1, Math.ceil(totalGroups / itemsPerPage));
+  const startIndex = Math.max(0, (currentPage - 1) * itemsPerPage);
+  const endIndex = Math.min(startIndex + itemsPerPage, totalGroups);
+  const paginatedGroups = groupedArticlesArray.slice(startIndex, endIndex);
 
-  useEffect(() => {
-    // Reset visible count when data changes
-    const total = groupedArticlesArray.length || 0;
-    let current = Math.min(10, total);
-    setVisibleGroupsCount(current);
-
-    let cancelled = false;
-
-    const step = () => {
-      if (cancelled) return;
-      if (current >= total) return;
-      current = Math.min(current + 10, total);
-      setVisibleGroupsCount(current);
-      if (!cancelled && current < total) {
-        setTimeout(step, 16);
-      }
-    };
-
-    if (current < total) {
-      setTimeout(step, 16);
+  const scrollToTop = useCallback(() => {
+    if (topRef.current && typeof topRef.current.scrollIntoView === 'function') {
+      topRef.current.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  }, []);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [groupedArticlesArray.length]);
+  const goToPage = useCallback((page: number) => {
+    const clamped = Math.max(1, Math.min(page, totalPages));
+    setCurrentPage(clamped);
+    scrollToTop();
+  }, [totalPages, scrollToTop]);
+
+  // Reset to first page when dataset changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [journalId, search]);
+
+  // Clamp current page when total changes
+  useEffect(() => {
+    const pages = Math.max(1, Math.ceil(groupedArticlesArray.length / itemsPerPage));
+    if (currentPage > pages) setCurrentPage(pages);
+  }, [groupedArticlesArray.length, itemsPerPage, currentPage]);
 
   // Memoized journal name lookup
   const journalName = useMemo(() => {
@@ -808,12 +811,30 @@ function Main() {
             <Lucide icon="CornerUpLeft" />
           </Button>
         </Link>
+        <div className="ml-3 flex items-center">
+          <span className="mr-2 text-sm text-slate-600">Volume/Issue groups per page</span>
+          <FormSelect
+            className="w-24"
+            value={itemsPerPage}
+            onChange={(e: any) => {
+              const next = parseInt(e.target.value || '10', 10);
+              setItemsPerPage(next);
+              setCurrentPage(1);
+              scrollToTop();
+            }}
+          >
+            <option value={5}>5</option>
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </FormSelect>
+        </div>
       </div>
 
 
 
       {/* BEGIN: Data List */}
-      <div className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{ width: '100%', overflowX: 'auto' }}>
+      <div ref={topRef} className="col-span-12 overflow-auto intro-y lg:overflow-visible" style={{ width: '100%', overflowX: 'auto' }}>
         {/* Loading State */}
         {isLoading && (
           <div className="flex items-center justify-center p-8">
@@ -845,7 +866,7 @@ function Main() {
           style={{ backgroundColor: "white", padding: 10 }}
         >
           {!isLoading && !error && groupedArticlesArray.length > 0 ? (
-            map(groupedArticlesArray.slice(0, visibleGroupsCount), (group: GroupedArticles, groupIndex: number) => (
+            map(paginatedGroups, (group: GroupedArticles, groupIndex: number) => (
               <React.Fragment key={groupIndex}>
                 <thead>
                   <tr style={{ borderBottom: "1px solid #ddd" }}>
@@ -1126,17 +1147,43 @@ function Main() {
               </td>
             </tr>
           ) : null}
-          {/* Show progressive loading hint when more groups are queued */}
-          {!isLoading && !error && visibleGroupsCount < groupedArticlesArray.length && (
-            <tr>
-              <td colSpan={3}>
-                <div className="flex items-center justify-center p-4 text-slate-600">
-                  Loading more...
-                </div>
-              </td>
-            </tr>
-          )}
         </Table>
+        {/* Frontend Pagination Controls */}
+        {!isLoading && !error && totalGroups > 0 && (
+          <div className="flex items-center justify-between mt-3">
+            <div className="text-sm text-slate-600">
+              Showing {totalGroups === 0 ? 0 : startIndex + 1}–{endIndex} of {totalGroups} groups
+            </div>
+            <Pagination>
+              <li>
+                <Button
+                  onClick={() => goToPage(currentPage - 1)}
+                  disabled={currentPage <= 1}
+                >
+                  Prev
+                </Button>
+              </li>
+              {Array.from({ length: totalPages }).map((_, i) => (
+                <li key={i}>
+                  <Button
+                    className={i + 1 === currentPage ? 'dark:bg-darkmode-400' : ''}
+                    onClick={() => goToPage(i + 1)}
+                  >
+                    {i + 1}
+                  </Button>
+                </li>
+              ))}
+              <li>
+                <Button
+                  onClick={() => goToPage(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+                >
+                  Next
+                </Button>
+              </li>
+            </Pagination>
+          </div>
+        )}
         <div className="bg-gray-100 text-gray-800 rounded-md p-4 shadow-lg sticky bottom-0 left-0 right-0 flex items-center">
           {/* {articleMovetoMonths.filter(article => article.is_move_to_months).length >=2 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
             MOVE ALL TO MONTHS
