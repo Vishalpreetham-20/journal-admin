@@ -165,6 +165,7 @@ function Main() {
   const [error, setError] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
+  const [search, setSearch] = useState<string>("");
 
   // console.log(articleMovetoMonths, 'dhveghfvs');
 
@@ -176,27 +177,51 @@ function Main() {
       setJournalId(decodedData);
       
       // Immediately check for cached data when opening in new tab
-      const cacheKey = `article-preview-${decodedData}-`;
-      const cachedData = localStorage.getItem(cacheKey);
-      const cacheTimestamp = localStorage.getItem(`${cacheKey}-timestamp`);
+      const prefix = `article-preview-${decodedData}-`;
+      const exactKey = `${prefix}${search || ""}`;
       const now = Date.now();
       const cacheExpiry = 2 * 60 * 1000; // 2 minutes cache
 
-      if (cachedData && cacheTimestamp && (now - parseInt(cacheTimestamp)) < cacheExpiry) {
-        // Use cached data immediately for instant loading
-        const parsedData = JSON.parse(cachedData);
-        dispatch({ type: 'articlePreview/articlePreviewListSuccess', payload: parsedData });
-        console.log('Loaded from cache instantly');
+      // 1) Try exact key (matches current search)
+      const exactData = localStorage.getItem(exactKey);
+      const exactTsRaw = localStorage.getItem(`${exactKey}-timestamp`);
+      const exactTs = exactTsRaw ? parseInt(exactTsRaw) : 0;
+      if (exactData && exactTs && (now - exactTs) < cacheExpiry) {
+        try {
+          dispatch({ type: 'articlePreview/articlePreviewListSuccess', payload: JSON.parse(exactData) });
+          return;
+        } catch (_) {}
+      }
+
+      // 2) Fallback: find most recent cached for this journal (any search)
+      let bestData: string | null = null;
+      let bestTs = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith(prefix) && !key.endsWith('-timestamp')) {
+            const tsRaw = localStorage.getItem(`${key}-timestamp`);
+            const ts = tsRaw ? parseInt(tsRaw) : 0;
+            if (ts && (now - ts) < cacheExpiry && ts > bestTs) {
+              bestTs = ts;
+              bestData = localStorage.getItem(key);
+            }
+          }
+        }
+      } catch (_) {}
+      if (bestData) {
+        try {
+          dispatch({ type: 'articlePreview/articlePreviewListSuccess', payload: JSON.parse(bestData) });
+        } catch (_) {}
       }
     }
-  }, [encodedData, dispatch]);
+  }, [encodedData, dispatch, search]);
 
 
 
   const [currentPage, setCurrentPage] = useState<number>(1);
 
   const [itemsPerPage, setItemsPerPage] = useState<number>(10);
-  const [search, setSearch] = useState<string>("");
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
@@ -253,6 +278,36 @@ function Main() {
   }, [articlePreviewListData]);
 
   // console.log(groupedArticlesArray, 'groupedArticlesArray');
+
+  // Incremental rendering to avoid blocking on very large lists
+  const [visibleGroupsCount, setVisibleGroupsCount] = useState<number>(10);
+
+  useEffect(() => {
+    // Reset visible count when data changes
+    const total = groupedArticlesArray.length || 0;
+    let current = Math.min(10, total);
+    setVisibleGroupsCount(current);
+
+    let cancelled = false;
+
+    const step = () => {
+      if (cancelled) return;
+      if (current >= total) return;
+      current = Math.min(current + 10, total);
+      setVisibleGroupsCount(current);
+      if (!cancelled && current < total) {
+        setTimeout(step, 16);
+      }
+    };
+
+    if (current < total) {
+      setTimeout(step, 16);
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [groupedArticlesArray.length]);
 
   // Memoized journal name lookup
   const journalName = useMemo(() => {
@@ -790,7 +845,7 @@ function Main() {
           style={{ backgroundColor: "white", padding: 10 }}
         >
           {!isLoading && !error && groupedArticlesArray.length > 0 ? (
-            map(groupedArticlesArray, (group: GroupedArticles, groupIndex: number) => (
+            map(groupedArticlesArray.slice(0, visibleGroupsCount), (group: GroupedArticles, groupIndex: number) => (
               <React.Fragment key={groupIndex}>
                 <thead>
                   <tr style={{ borderBottom: "1px solid #ddd" }}>
@@ -1071,6 +1126,16 @@ function Main() {
               </td>
             </tr>
           ) : null}
+          {/* Show progressive loading hint when more groups are queued */}
+          {!isLoading && !error && visibleGroupsCount < groupedArticlesArray.length && (
+            <tr>
+              <td colSpan={3}>
+                <div className="flex items-center justify-center p-4 text-slate-600">
+                  Loading more...
+                </div>
+              </td>
+            </tr>
+          )}
         </Table>
         <div className="bg-gray-100 text-gray-800 rounded-md p-4 shadow-lg sticky bottom-0 left-0 right-0 flex items-center">
           {/* {articleMovetoMonths.filter(article => article.is_move_to_months).length >=2 &&<button onClick={()=>submitData("updateArticleMovetoMonths")} className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded mr-2">
