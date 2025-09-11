@@ -234,7 +234,7 @@ function Main() {
                         if (!existingCache || !cacheTimestamp || (now - parseInt(cacheTimestamp)) >= cacheExpiry) {
                           // Preload data in background
                           const accessToken = localStorage.getItem('accessToken');
-                          fetch(`${API_BASE_URL}/admin/perviewlist?journal_uuid=${journalUUID}&search=`, {
+                          fetch(`${API_BASE_URL}/admin/perviewlist?journal_uuid=${journalUUID}&search=&page=0&limit=10`, {
                             method: 'GET',
                             headers: {
                               'Content-Type': 'application/json',

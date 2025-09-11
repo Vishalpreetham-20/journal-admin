@@ -1,7 +1,6 @@
 import { map } from "lodash";
 import clsx from "clsx";
 import { useState, useRef, useEffect, ChangeEvent, useCallback, useMemo, memo } from "react";
-
 import Button from "@/components/Base/Button";
 import Pagination from "@/components/Base/Pagination";
 import { FormInput, FormSelect } from "@/components/Base/Form";
@@ -226,7 +225,26 @@ function Main() {
   const [deleteItemUUID, setDeleteItemUUID] = useState("");
   const [deleteConfirmationModal, setDeleteConfirmationModal] = useState(false);
   const deleteButtonRef = useRef(null);
-  const articlePreviewListData: ArticlePreviewInterface[] = useSelector((state: RootState) => (state.articlePreview?.articlePreviewData != undefined) ? state.articlePreview?.articlePreviewData : []);
+  const articlePreviewState: any = useSelector((state: RootState) => state.articlePreview?.articlePreviewData);
+  const { articlePreviewListData, backendTotalItems }: { articlePreviewListData: ArticlePreviewInterface[]; backendTotalItems: number } = useMemo(() => {
+    let list: ArticlePreviewInterface[] = [];
+    let count = 0;
+    const raw = articlePreviewState;
+    if (Array.isArray(raw)) {
+      list = raw as ArticlePreviewInterface[];
+      count = list.length;
+    } else if (raw && raw.data) {
+      const inner = raw.data;
+      if (Array.isArray(inner)) {
+        list = inner as ArticlePreviewInterface[];
+        count = list.length;
+      } else if (inner && Array.isArray(inner.data)) {
+        list = inner.data as ArticlePreviewInterface[];
+        count = Number(inner.count) || 0;
+      }
+    }
+    return { articlePreviewListData: list, backendTotalItems: count };
+  }, [articlePreviewState]);
   const articlePreviewLoading = useSelector((state: RootState) => state.articlePreview?.loading || false);
   const articlePreviewError = useSelector((state: RootState) => state.articlePreview?.error || null);
 
@@ -267,25 +285,16 @@ function Main() {
       {} as Record<string, GroupedArticles>
     );
     
-    return Object.values(grouped).sort((a, b) => {
-      const volumeA = parseInt(a.volume || "0");
-      const volumeB = parseInt(b.volume || "0");
-      const issueA = parseInt(a.issue || "0");
-      const issueB = parseInt(b.issue || "0");
-      
-      if (volumeA !== volumeB) return volumeA - volumeB;
-      return issueA - issueB;
-    });
+    // Respect backend ordering within a page; overall newest-first is handled by flipping backend page index
+    return Object.values(grouped);
   }, [articlePreviewListData]);
 
   // console.log(groupedArticlesArray, 'groupedArticlesArray');
 
-  // Client-side pagination over grouped results
-  const totalGroups = groupedArticlesArray.length;
-  const totalPages = Math.max(1, Math.ceil(totalGroups / itemsPerPage));
-  const startIndex = Math.max(0, (currentPage - 1) * itemsPerPage);
-  const endIndex = Math.min(startIndex + itemsPerPage, totalGroups);
-  const paginatedGroups = groupedArticlesArray.slice(startIndex, endIndex);
+  // Backend-driven pagination: API returns only the current page of articles
+  const totalPages = Math.max(1, Math.ceil(backendTotalItems / itemsPerPage));
+  const startIndex = backendTotalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+  const endIndex = Math.min(currentPage * itemsPerPage, backendTotalItems);
 
   const scrollToTop = useCallback(() => {
     if (topRef.current && typeof topRef.current.scrollIntoView === 'function') {
@@ -301,16 +310,47 @@ function Main() {
     scrollToTop();
   }, [totalPages, scrollToTop]);
 
+  // Windowed pagination numbers with ellipses (responsive)
+  const getPageNumbers = useCallback(() => {
+    const maxPageLinks = 7; // window size
+    if (totalPages <= maxPageLinks) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: (number | '…')[] = [];
+    const half = Math.floor(maxPageLinks / 2);
+    let start = Math.max(1, currentPage - half);
+    let end = Math.min(totalPages, start + maxPageLinks - 1);
+    if (end - start + 1 < maxPageLinks) {
+      start = Math.max(1, end - maxPageLinks + 1);
+    }
+    if (start > 1) {
+      pages.push(1);
+      if (start > 2) pages.push('…');
+    }
+    for (let p = start; p <= end; p++) pages.push(p);
+    if (end < totalPages) {
+      if (end < totalPages - 1) pages.push('…');
+      pages.push(totalPages);
+    }
+    return pages;
+  }, [currentPage, totalPages]);
+
+  // Simple zero-based backend page index (backend controls order)
+  const computeEffectiveBackendPage = useCallback(() => {
+    return Math.max(0, currentPage - 1);
+  }, [currentPage]);
+
   // Reset to first page when dataset changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [journalId, search]);
+  }, [journalId, search, itemsPerPage]);
 
   // Clamp current page when total changes
   useEffect(() => {
-    const pages = Math.max(1, Math.ceil(groupedArticlesArray.length / itemsPerPage));
+    if (!backendTotalItems || backendTotalItems <= 0) return; // avoid resetting while loading/unknown
+    const pages = Math.max(1, Math.ceil(backendTotalItems / itemsPerPage));
     if (currentPage > pages) setCurrentPage(pages);
-  }, [groupedArticlesArray.length, itemsPerPage, currentPage]);
+  }, [backendTotalItems, itemsPerPage, currentPage]);
 
   // Memoized journal name lookup
   const journalName = useMemo(() => {
@@ -396,24 +436,35 @@ function Main() {
             
             setIsLoading(true);
             setError(null);
-            dispatch(articlePreviewList(searchTerm, journalId, abortControllerRef.current.signal));
+            dispatch(articlePreviewList(searchTerm, journalId, abortControllerRef.current.signal, computeEffectiveBackendPage(), itemsPerPage));
           }
         }, 50); // Ultra-fast 50ms debounce for network requests only
       };
     })(),
-    [dispatch]
+    [dispatch, currentPage, itemsPerPage, computeEffectiveBackendPage]
   );
 
+  // Fetch on search changes (debounced)
   useEffect(() => {
     debouncedFetchArticles(search, journalId);
-    
-    // Cleanup function
     return () => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
     };
   }, [search, journalId, debouncedFetchArticles]);
+
+  // Immediate fetch on page/limit changes (no debounce to keep pager snappy)
+  useEffect(() => {
+    if (!journalId) return;
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    abortControllerRef.current = new AbortController();
+    setIsLoading(true);
+    setError(null);
+    dispatch(articlePreviewList(search, journalId, abortControllerRef.current.signal, computeEffectiveBackendPage(), itemsPerPage));
+  }, [currentPage, itemsPerPage, journalId]);
 
   // Update loading state based on Redux state
   useEffect(() => {
@@ -545,7 +596,7 @@ function Main() {
       }
       const data = await response.json();
       toastSuccess(data?.message)
-      dispatch(articlePreviewList(search, journalId))
+      dispatch(articlePreviewList(search, journalId, undefined, computeEffectiveBackendPage(), itemsPerPage))
     } catch (error: any) {
       toastFailed(error.message);
     }
@@ -812,7 +863,7 @@ function Main() {
           </Button>
         </Link>
         <div className="ml-3 flex items-center">
-          <span className="mr-2 text-sm text-slate-600">Volume/Issue groups per page</span>
+          <span className="mr-2 text-sm text-slate-600">Items per page</span>
           <FormSelect
             className="w-24"
             value={itemsPerPage}
@@ -826,7 +877,6 @@ function Main() {
             <option value={5}>5</option>
             <option value={10}>10</option>
             <option value={20}>20</option>
-            <option value={50}>50</option>
           </FormSelect>
         </div>
       </div>
@@ -866,7 +916,7 @@ function Main() {
           style={{ backgroundColor: "white", padding: 10 }}
         >
           {!isLoading && !error && groupedArticlesArray.length > 0 ? (
-            map(paginatedGroups, (group: GroupedArticles, groupIndex: number) => (
+            map(groupedArticlesArray, (group: GroupedArticles, groupIndex: number) => (
               <React.Fragment key={groupIndex}>
                 <thead>
                   <tr style={{ borderBottom: "1px solid #ddd" }}>
@@ -1148,11 +1198,11 @@ function Main() {
             </tr>
           ) : null}
         </Table>
-        {/* Frontend Pagination Controls */}
-        {!isLoading && !error && totalGroups > 0 && (
+        {/* Pagination Controls (backend-driven) */}
+        {!isLoading && !error && backendTotalItems > 0 && (
           <div className="flex items-center justify-between mt-3">
             <div className="text-sm text-slate-600">
-              Showing {totalGroups === 0 ? 0 : startIndex + 1}–{endIndex} of {totalGroups} groups
+              Showing {backendTotalItems === 0 ? 0 : startIndex}–{endIndex} of {backendTotalItems}
             </div>
             <Pagination>
               <li>
@@ -1163,14 +1213,19 @@ function Main() {
                   Prev
                 </Button>
               </li>
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <li key={i}>
-                  <Button
-                    className={i + 1 === currentPage ? 'dark:bg-darkmode-400' : ''}
-                    onClick={() => goToPage(i + 1)}
-                  >
-                    {i + 1}
-                  </Button>
+              {getPageNumbers().map((p, idx) => (
+                <li key={`${p}-${idx}`}>
+                  {p === '…' ? (
+                    <Button disabled>…</Button>
+                  ) : (
+                    <Button
+                      className={p === currentPage ? 'bg-primary text-white dark:bg-primary' : ''}
+                      onClick={() => goToPage(p as number)}
+                      aria-current={p === currentPage ? 'page' : undefined}
+                    >
+                      {p}
+                    </Button>
+                  )}
                 </li>
               ))}
               <li>

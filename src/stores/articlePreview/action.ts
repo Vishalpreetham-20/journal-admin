@@ -14,14 +14,16 @@ type AppThunk<ReturnType = void> = ThunkAction<
 export const articlePreviewList = (
   search : string,
   journalUUID : any,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  page: number = 0,
+  limit: number = 10
 ): AppThunk<void> => async (dispatch, getState) => {
   dispatch(articlePreviewListRequest());
   try {
     const accessToken = localStorage.getItem('accessToken');
     
     // Call your login API here
-    const response = await fetch(`${API_BASE_URL}/admin/perviewlist?journal_uuid=${journalUUID}&search=${search}`, {
+    const response = await fetch(`${API_BASE_URL}/admin/perviewlist?journal_uuid=${journalUUID}&search=${encodeURIComponent(search)}&page=${page}&limit=${limit}` , {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -37,15 +39,16 @@ export const articlePreviewList = (
     const data = await response.json();
 
     // Simple caching
-    const cacheKey = `article-preview-${journalUUID}-${search}`;
+    const cacheKey = `article-preview-${journalUUID}-${search}-p${page}-l${limit}`;
     localStorage.setItem(cacheKey, JSON.stringify(data?.data));
     localStorage.setItem(`${cacheKey}-timestamp`, Date.now().toString());
 
-    dispatch(articlePreviewListSuccess(data?.data));
+    dispatch(articlePreviewListSuccess(data));
     // toastSuccess(data?.message)
   } catch (error:any) {
     // Don't show error toast for aborted requests
-    if (error.name !== 'AbortError') {
+    const message: string = error?.message || '';
+    if (error.name !== 'AbortError' && !/aborted/i.test(message)) {
       toastFailed(error.message);
       dispatch(articlePreviewListFailure(error.message));
     }
