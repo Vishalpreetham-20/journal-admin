@@ -810,6 +810,35 @@ function Main() {
           </Button>
         </Link>
         <div className="ml-3 flex items-center">
+          <div className="relative mr-2">
+            <FormInput
+              type="text"
+              className="w-72 pl-10 pr-10 !box"
+              placeholder="Search..."
+              value={search}
+              onChange={(e: any) => setSearch(e.target.value)}
+              onKeyDown={(e: any) => {
+                if (e.key === 'Enter') {
+                  setCurrentPage(1);
+                }
+              }}
+            />
+            <Lucide
+              icon="Search"
+              className="absolute inset-y-0 left-0 w-4 h-4 my-auto ml-3 text-slate-500"
+            />
+          </div>
+          <Button
+            variant="primary"
+            className="ml-1"
+            onClick={() => {
+              setCurrentPage(1);
+            }}
+          >
+            Search
+          </Button>
+        </div>
+        <div className="ml-6 flex items-center">
           <span className="mr-2 text-sm text-slate-600">Items per page</span>
           <FormSelect
             className="w-24"
