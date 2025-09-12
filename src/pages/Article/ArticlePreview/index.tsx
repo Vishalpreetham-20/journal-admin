@@ -305,10 +305,10 @@ function Main() {
   }, []);
 
   const goToPage = useCallback((page: number) => {
-    const clamped = Math.max(1, Math.min(page, totalPages));
+    const clamped = Math.max(1, page); // don't clamp upper bound with possibly-stale totalPages
     setCurrentPage(clamped);
     scrollToTop();
-  }, [totalPages, scrollToTop]);
+  }, [scrollToTop]);
 
   // Windowed pagination numbers with ellipses (responsive)
   const getPageNumbers = useCallback(() => {
@@ -401,70 +401,17 @@ function Main() {
   // Handle page change
 
 
-  // Ultra-fast article preview fetching with immediate cache
-  const debouncedFetchArticles = useCallback(
-    (() => {
-      let timeoutId: NodeJS.Timeout;
-      return (searchTerm: string, journalId: string | null) => {
-        if (journalId) {
-          // Immediate cache check - no debounce for cache hits
-          const cacheKey = `article-preview-${journalId}-${searchTerm}`;
-          const cachedData = localStorage.getItem(cacheKey);
-          const cacheTimestamp = localStorage.getItem(`${cacheKey}-timestamp`);
-          const now = Date.now();
-          const cacheExpiry = 2 * 60 * 1000; // 2 minutes cache
-
-          if (cachedData && cacheTimestamp && (now - parseInt(cacheTimestamp)) < cacheExpiry) {
-            // Use cached data immediately - no delay
-            const parsedData = JSON.parse(cachedData);
-            dispatch({ type: 'articlePreview/articlePreviewListSuccess', payload: parsedData });
-            return;
-          }
-        }
-
-        // Only debounce for network requests
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => {
-          if (journalId) {
-            // Cancel previous request
+  // Single fetch effect for journal/search/page/limit
+  useEffect(() => {
+    if (!journalId) return;
             if (abortControllerRef.current) {
               abortControllerRef.current.abort();
             }
-            
-            // Create new abort controller
             abortControllerRef.current = new AbortController();
-            
             setIsLoading(true);
             setError(null);
-            dispatch(articlePreviewList(searchTerm, journalId, abortControllerRef.current.signal, computeEffectiveBackendPage(), itemsPerPage));
-          }
-        }, 50); // Ultra-fast 50ms debounce for network requests only
-      };
-    })(),
-    [dispatch, currentPage, itemsPerPage, computeEffectiveBackendPage]
-  );
-
-  // Fetch on search changes (debounced)
-  useEffect(() => {
-    debouncedFetchArticles(search, journalId);
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, [search, journalId, debouncedFetchArticles]);
-
-  // Immediate fetch on page/limit changes (no debounce to keep pager snappy)
-  useEffect(() => {
-    if (!journalId) return;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    abortControllerRef.current = new AbortController();
-    setIsLoading(true);
-    setError(null);
     dispatch(articlePreviewList(search, journalId, abortControllerRef.current.signal, computeEffectiveBackendPage(), itemsPerPage));
-  }, [currentPage, itemsPerPage, journalId]);
+  }, [journalId, search, currentPage, itemsPerPage, dispatch, computeEffectiveBackendPage]);
 
   // Update loading state based on Redux state
   useEffect(() => {
@@ -902,7 +849,10 @@ function Main() {
             <button 
               onClick={() => {
                 setError(null);
-                debouncedFetchArticles(search, journalId);
+                if (abortControllerRef.current) abortControllerRef.current.abort();
+                abortControllerRef.current = new AbortController();
+                setIsLoading(true);
+                dispatch(articlePreviewList(search, journalId, abortControllerRef.current.signal, computeEffectiveBackendPage(), itemsPerPage));
               }}
               className="ml-2 bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 rounded text-sm"
             >
@@ -1218,20 +1168,20 @@ function Main() {
                   {p === '…' ? (
                     <Button disabled>…</Button>
                   ) : (
-                    <Button
+                  <Button
                       className={p === currentPage ? 'bg-primary text-white dark:bg-primary' : ''}
                       onClick={() => goToPage(p as number)}
                       aria-current={p === currentPage ? 'page' : undefined}
-                    >
+                  >
                       {p}
-                    </Button>
+                  </Button>
                   )}
                 </li>
               ))}
               <li>
                 <Button
                   onClick={() => goToPage(currentPage + 1)}
-                  disabled={currentPage >= totalPages}
+                  disabled={totalPages > 0 ? currentPage >= totalPages : false}
                 >
                   Next
                 </Button>

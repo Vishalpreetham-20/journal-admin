@@ -23,7 +23,8 @@ export const articlePreviewList = (
     const accessToken = localStorage.getItem('accessToken');
     
     // Call your login API here
-    const response = await fetch(`${API_BASE_URL}/admin/perviewlist?journal_uuid=${journalUUID}&search=${encodeURIComponent(search)}&page=${page}&limit=${limit}` , {
+    const url = `${API_BASE_URL}/admin/perviewlist?journal_uuid=${journalUUID}&search=${encodeURIComponent(search)}&page=${page}&limit=${limit}`;
+    const response = await fetch(url , {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
